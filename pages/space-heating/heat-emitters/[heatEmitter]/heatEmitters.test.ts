@@ -76,7 +76,7 @@ beforeEach(() => {
 });
 describe("Heat emitters", () => {
 	const user = userEvent.setup();
-	
+
 	let store: ReturnType<typeof useEcaasStore>;
 
 	beforeEach(() => {
@@ -121,6 +121,44 @@ describe("Heat emitters", () => {
 		mockFetch.mockReset();
 	});
 	describe("Wet distribution system", () => {
+		test("hides air to air heat pumps from wet distribution heat sources", async () => {
+			store.$patch({
+				spaceHeating: {
+					heatSource: {
+						data: [
+							{ data: { id: "airToAir", name: "Air to air", typeOfHeatSource: "heatPump", typeOfHeatPump: "airSource", sinkType: "Air" } },
+							{ data: { id: "water", name: "Air to water", typeOfHeatSource: "heatPump", typeOfHeatPump: "airSource", sinkType: "Water" } },
+							{ data: { id: "boiler", name: "Boiler", typeOfHeatSource: "boiler" } },
+						],
+					},
+				},
+			});
+			await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("create") });
+			await user.click(screen.getByTestId("typeOfHeatEmitter_wetDistributionSystem"));
+
+			expect(screen.queryByTestId("heatSource_airToAir")).toBeNull();
+			expect(screen.getByTestId("heatSource_water")).toBeDefined();
+			expect(screen.getByTestId("heatSource_boiler")).toBeDefined();
+
+			await user.click(screen.getByTestId("typeOfHeatEmitter_warmAirHeater"));
+			expect(screen.getByTestId("heatSource_airToAir")).toBeDefined();
+
+			store.$patch({
+				spaceHeating: {
+					heatSource: {
+						data: [
+							{ data: { id: "air", name: "Air to air", typeOfHeatSource: "heatPump", typeOfHeatPump: "airSource", sinkType: "Air" } },
+						],
+					},
+				},
+			});
+			await user.click(screen.getByTestId("typeOfHeatEmitter_wetDistributionSystem"));
+			expect(screen.queryByTestId("heatSource_airToAir")).toBeNull();
+			const link = screen.getByRole("link", { name: "Click here to add a heat source" });
+			expect(link.getAttribute("href")).toBe("/space-heating/heat-source/create");
+			expect(screen.getByText("No compatible heat sources added")).toBeDefined();
+		});
+
 		test("Wet distribution system section displays when wet distribution system is selected", async () => {
 			await renderSuspended(HeatEmitterForm, {
 				route: heatEmittersRoute("create"),
@@ -405,7 +443,7 @@ describe("Heat emitters", () => {
 					throw new Error("Emitters field is missing in heat emitter data");
 				}
 			});
-			
+
 			test("cancel removes a newly added emitter", async () => {
 				store.$patch({
 					spaceHeating: {
@@ -679,7 +717,7 @@ describe("Heat emitters", () => {
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
 
 				await user.click(screen.getByTestId("emitter_edit_0"));
-			
+
 				expect(screen.getByTestId<HTMLInputElement>("emitterName_0").value).toBe("My radiator");
 				expect(screen.getByTestId<HTMLInputElement>("typeOfHeatEmitter_0_radiator").hasAttribute("checked")).toBe(true);
 				expect(screen.getByTestId<HTMLInputElement>("numOfRadiators_0").value).toBe("4");
@@ -727,20 +765,20 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-		
+
 				mockFetch.mockReturnValue({
 					data: ref(fanCoilProductWithFuelType),
 				});
-		
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
 				await user.click(screen.getByTestId("saveEmitter_0"));
-		
+
 				const error = screen.getByTestId("incompatibleEnergySourceError");
 				expect(error).toBeDefined();
 				expect(error.textContent).toContain(
 					"This product uses LPG (Liquid petroleum gas) - bulk which hasn't been added as an energy source for this dwelling.",
 				);
-		
+
 				const link = screen.getByRole("link", { name: "General details" });
 				expect(link).toBeDefined();
 				expect(link.getAttribute("href")).toBe("/dwelling-details/general-details");
@@ -818,7 +856,7 @@ describe("Heat emitters", () => {
 					).toBeNull();
 				});
 			});
-		
+
 			test("does not show an error when the fan coil product fuel has been added to general details", async () => {
 				store.$patch({
 					spaceHeating: {
@@ -834,20 +872,20 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-		
+
 				mockFetch.mockReturnValue({
 					data: ref(fanCoilProductWithFuelType),
 				});
-		
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
 
 				await user.click(screen.getByTestId("saveEmitter_0"));
-		
+
 				expect(
 					screen.queryByTestId("incompatibleEnergySourceError"),
 				).toBeNull();
 			});
-		
+
 			test("does not show an error when the fan coil product fuel is electricity", async () => {
 				const fanCoilProductWithElectricityFuelType: Partial<FanCoilProduct> = {
 					id: "1001",
@@ -871,15 +909,15 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-		
+
 				mockFetch.mockReturnValue({
 					data: ref(fanCoilProductWithElectricityFuelType),
 				});
-		
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-				
+
 				await user.click(screen.getByTestId("saveEmitter_0"));
-		
+
 				expect(
 					screen.queryByTestId("incompatibleEnergySourceError"),
 				).toBeNull();
@@ -905,7 +943,7 @@ describe("Heat emitters", () => {
 						},
 					],
 				};
-			
+
 				store.$patch({
 					spaceHeating: {
 						heatEmitters: {
@@ -920,16 +958,16 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-			
+
 				mockFetch.mockReturnValue({
 					data: ref(fanCoilProductWithFuelType),
 				});
-			
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-			
+
 				await user.click(screen.getByTestId("saveEmitter_0"));
 				await user.click(screen.getByTestId("saveAndComplete"));
-			
+
 				const errorSummary = await screen.findByTestId("heatEmitterErrorSummary");
 				expect(errorSummary.textContent).toContain("Design flow rate is required");
 				expect(errorSummary.textContent).toContain("Design flow temperature is required");
@@ -941,12 +979,12 @@ describe("Heat emitters", () => {
 					name: "Standard radiator",
 					typeOfHeatEmitter: "radiator" as const,
 				};
-	
+
 				const wetDistributionSystemWithRadiatorEmitter: HeatEmittingData = {
 					...wetDistributionSystem,
 					emitters: [incompleteRadiator],
 				};
-	
+
 				store.$patch({
 					spaceHeating: {
 						heatEmitters: {
@@ -959,31 +997,31 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				await user.click(screen.getByTestId("saveAndComplete"));
-	
+
 				const system = store.spaceHeating.heatEmitters.data[0];
-	
+
 				expect(system?.complete).toBe(false);
 			});
-	
+
 			test("marks wet distribution system as complete when all emitters are complete", async () => {
 				const completeRadiator = {
 					id: "1234",
 					name: "Standard radiator",
 					typeOfHeatEmitter: "radiator" as const,
 					productReference: "1000",
-					length: unitValue(2500, millimetre),		
+					length: unitValue(2500, millimetre),
 					numOfRadiators: 1,
 				};
-	
+
 				const wetDistributionSystemWithRadiatorEmitter: HeatEmittingData = {
 					...wetDistributionSystem,
 					emitters: [completeRadiator],
 				};
-	
+
 				store.$patch({
 					spaceHeating: {
 						heatEmitters: {
@@ -996,35 +1034,35 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				await user.click(screen.getByTestId("saveAndComplete"));
-	
+
 				expect(store.spaceHeating.heatEmitters.data[0]?.complete).toBe(true);
 			});
-	
+
 			test("doesn't mark wet distribution system as complete when one of multiple emitters is incomplete", async () => {
 				const completeRadiator = {
 					id: "1234",
 					name: "Standard radiator",
 					typeOfHeatEmitter: "radiator" as const,
 					productReference: "1000",
-					length: unitValue(2500, millimetre),		
+					length: unitValue(2500, millimetre),
 					numOfRadiators: 1,
 				};
-			
+
 				const incompleteFanCoil = {
 					id: "5678",
 					name: "Fan Coil",
 					typeOfHeatEmitter: "fanCoil" as const,
 				};
-	
+
 				const wetDistributionSystemWithEmitters: HeatEmittingData = {
 					...wetDistributionSystem,
 					emitters: [completeRadiator, incompleteFanCoil],
 				};
-	
+
 				store.$patch({
 					spaceHeating: {
 						heatEmitters: {
@@ -1037,20 +1075,20 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				await user.click(screen.getByTestId("saveAndComplete"));
-	
+
 				expect(store.spaceHeating.heatEmitters.data[0]?.complete).toBe(false);
 			});
-	
+
 			test("doesn't mark wet distribution system as complete when there are no emitters", async () => {
 				const wetDistributionSystemWithNoEmitters: HeatEmittingData = {
 					...wetDistributionSystem,
 					emitters: [],
 				};
-	
+
 				store.$patch({
 					spaceHeating: {
 						heatEmitters: {
@@ -1063,26 +1101,26 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				await user.click(screen.getByTestId("saveAndComplete"));
-	
+
 				expect(store.spaceHeating.heatEmitters.data[0]?.complete).toBe(false);
 			});
-	
+
 			test("shows an error in the gov error summary linking to the emitters section when an emitter is incomplete", async () => {
 				const incompleteRadiator = {
 					id: "1234",
 					name: "Standard radiator",
 					typeOfHeatEmitter: "radiator" as const,
 				};
-	
+
 				const wetDistributionSystemWithRadiatorEmitter: HeatEmittingData = {
 					...wetDistributionSystem,
 					emitters: [incompleteRadiator],
 				};
-	
+
 				store.$patch({
 					spaceHeating: {
 						heatEmitters: {
@@ -1095,25 +1133,25 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				await user.click(screen.getByTestId("saveAndComplete"));
-	
+
 				const errorSummary = await screen.findByTestId(
 					"heatEmitterErrorSummary",
 				);
-	
+
 				expect(errorSummary.textContent).toContain(
 					"Complete all fields in the Emitters section before marking the heat emitters section as complete.",
 				);
-	
+
 				const link = errorSummary.querySelector("a");
-	
+
 				expect(link).not.toBeNull();
 				expect(link?.getAttribute("href")).toBe("#emittersSection");
 			});
-	
+
 			test("shows all parent validation errors, incompatible energy source error and emitters error in error summary when incomplete/incompatible", async () => {
 				const wetDistributionSystemWithIncompleteEmitter: Partial<HeatEmittingData> = {
 					id: "1234",
@@ -1133,7 +1171,7 @@ describe("Heat emitters", () => {
 						},
 					],
 				};
-	
+
 				store.$patch({
 					spaceHeating: {
 						heatEmitters: {
@@ -1153,27 +1191,27 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				mockFetch.mockReturnValue({
 					data: ref(fanCoilProductWithFuelType),
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				await user.click(screen.getByTestId("saveEmitter_0"));
 				await user.click(screen.getByTestId("saveAndComplete"));
-	
+
 				const errorSummary = await screen.findByTestId("heatEmitterErrorSummary");
 				expect(errorSummary.textContent).toContain("Design flow rate is required");
 				expect(errorSummary.textContent).toContain("Design flow temperature is required");
 				expect(errorSummary.textContent).toContain("This product uses LPG (Liquid petroleum gas) - bulk which hasn't been added as an energy source for this dwelling.");
 				expect(errorSummary.textContent).toContain("Complete all fields in the Emitters section before marking the heat emitters section as complete.");
-	
+
 				const emitterErrorLink = Array.from(errorSummary.querySelectorAll("a")).find((link) => link.textContent?.includes("Complete all fields in the Emitters section"));
 				expect(emitterErrorLink).not.toBeNull();
 				expect(emitterErrorLink?.getAttribute("href")).toBe("#emittersSection");
 			});
-	
+
 			it("disables editing other emitters while an emitter is being edited", async () => {
 				store.$patch({
 					spaceHeating: {
@@ -1185,16 +1223,16 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				await user.click(screen.getByTestId("emitter_edit_0"));
-	
+
 				const emitter2Edit = screen.getByTestId("emitter_edit_1");
-	
+
 				expect(emitter2Edit.getAttribute("aria-disabled")).toBe("true");
 			});
-	
+
 			it("disables removing other emitters while an emitter is being edited", async () => {
 				store.$patch({
 					spaceHeating: {
@@ -1206,16 +1244,16 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				await user.click(screen.getByTestId("emitter_edit_0"));
-	
+
 				const emitter2Remove = screen.getByTestId("emitter_remove_1");
-	
+
 				expect(emitter2Remove.getAttribute("aria-disabled")).toBe("true");
 			});
-	
+
 			it("keeps the current emitter open when editing another emitter is attempted", async () => {
 				store.$patch({
 					spaceHeating: {
@@ -1227,18 +1265,18 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				await user.click(screen.getByTestId("emitter_edit_0"));
-	
+
 				await user.click(screen.getByTestId("emitter_edit_1"));
-	
+
 				expect(screen.getByTestId("numOfRadiators_0")).toBeDefined();
-	
+
 				expect(screen.queryByTestId("numOfFanCoils_1")).toBeNull();
 			});
-	
+
 			it("does not remove another emitter while an emitter is being edited", async () => {
 				store.$patch({
 					spaceHeating: {
@@ -1250,19 +1288,19 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				await user.click(screen.getByTestId("emitter_edit_0"));
-	
+
 				await user.click(screen.getByTestId("emitter_remove_1"));
-	
+
 				const system = store.spaceHeating.heatEmitters.data[0]?.data as WetDistributionSystemData;
-	
+
 				expect(system.emitters).toHaveLength(2);
 				expect(system.emitters[1]?.id).toBe("emitter2");
 			});
-	
+
 			it("allows another emitter to be edited after saving the current emitter", async () => {
 				const wetDistributionSystemWithTwoEmitters: HeatEmittingData = {
 					...wetDistributionSystem,
@@ -1284,7 +1322,7 @@ describe("Heat emitters", () => {
 						},
 					],
 				};
-	
+
 				store.$patch({
 					spaceHeating: {
 						heatEmitters: {
@@ -1295,18 +1333,18 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				await user.click(screen.getByTestId("emitter_edit_0"));
-	
+
 				await user.click(screen.getByTestId("saveEmitter_0"));
-	
+
 				await user.click(screen.getByTestId("emitter_edit_1"));
-	
+
 				expect(screen.getByTestId("emitter-editor-1")).toBeDefined();
 			});
-	
+
 			it("allows another emitter to be edited after cancelling the current emitter", async () => {
 				const wetDistributionSystemWithTwoEmitters: HeatEmittingData = {
 					...wetDistributionSystem,
@@ -1327,7 +1365,7 @@ describe("Heat emitters", () => {
 						},
 					],
 				};
-	
+
 				store.$patch({
 					spaceHeating: {
 						heatEmitters: {
@@ -1338,35 +1376,35 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				await user.click(screen.getByTestId("emitter_edit_0"));
-	
+
 				expect(screen.getByTestId("emitter_cancel_0")).toBeDefined();
-	
+
 				await user.click(screen.getByTestId("emitter_cancel_0"));
-	
+
 				expect(screen.getByTestId("emitter_edit_0")).toBeDefined();
 				expect(screen.getByTestId("emitter_edit_1")).toBeDefined();
-	
+
 				await user.click(screen.getByTestId("emitter_edit_1"));
-	
+
 				expect(screen.getByTestId("numOfFanCoils_1")).toBeDefined();
 			});
-	
+
 			it("automatically opens an incomplete emitter when returning to the page", async () => {
 				const incompleteRadiator = {
 					id: "1234",
 					name: "Radiator",
 					typeOfHeatEmitter: "radiator" as const,
 				};
-	
+
 				const wetDistributionSystemWithIncompleteEmitter: HeatEmittingData = {
 					...wetDistributionSystem,
 					emitters: [incompleteRadiator],
 				};
-	
+
 				store.$patch({
 					spaceHeating: {
 						heatEmitters: {
@@ -1379,13 +1417,13 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				expect(screen.getByTestId("emitter-editor-0")).toBeDefined();
 				expect(screen.getByTestId("typeOfHeatEmitter_0")).toBeDefined();
 			});
-	
+
 			it("does not automatically open a complete emitter", async () => {
 				const completeRadiator = {
 					id: "1234",
@@ -1395,12 +1433,12 @@ describe("Heat emitters", () => {
 					productReference: "1000",
 					length: unitValue(2500, millimetre),
 				};
-	
+
 				const wetDistributionSystemWithCompleteEmitter: HeatEmittingData = {
 					...wetDistributionSystem,
 					emitters: [completeRadiator],
 				};
-	
+
 				store.$patch({
 					spaceHeating: {
 						heatEmitters: {
@@ -1413,9 +1451,9 @@ describe("Heat emitters", () => {
 						},
 					},
 				});
-	
+
 				await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-	
+
 				expect(screen.queryByTestId("emitter-editor-0")).toBeNull();
 				expect(screen.getByTestId("emitter_edit_0")).toBeDefined();
 			});
@@ -1563,35 +1601,35 @@ describe("Heat emitters", () => {
 					},
 				},
 			});
-		
+
 			mockFetch.mockReturnValue({
 				data: ref(electricStorageHeaterProduct),
 			});
-		
+
 			await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-		
+
 			await user.click(screen.getByTestId("saveAndComplete"));
 
 			expect(store.spaceHeating.heatEmitters.data[0]?.complete).toBe(false);
 			expect(store.spaceHeating.heatEmitters.complete).toBe(false);
-		
+
 			const error = screen.getByTestId("incompatibleEnergySourceError");
 			expect(error).toBeDefined();
 			expect(error.textContent).toContain(
 				"This product uses Mains gas which hasn't been added as an energy source for this dwelling.",
 			);
-		
+
 			const link = screen.getByRole("link", { name: "General details" });
 			expect(link).toBeDefined();
 			expect(link.getAttribute("href")).toBe("/dwelling-details/general-details");
-		
+
 			const errorSummary = screen.getByTestId("heatEmitterErrorSummary");
 			const errorSummaryLink = within(errorSummary).getByRole("link", {
 				name: /This product uses Mains gas/,
 			});
 			expect(errorSummaryLink.getAttribute("href")).toBe("#emittersSection");
 		});
-		
+
 		test("shows both validation errors and incompatible energy source error", async () => {
 			const electricStorageHeaterWithMissingField: Partial<HeatEmittingData> = {
 				id: "esh_1",
@@ -1599,7 +1637,7 @@ describe("Heat emitters", () => {
 				typeOfHeatEmitter: "electricStorageHeater",
 				productReference: "ESH-123",
 			};
-		
+
 			store.$patch({
 				spaceHeating: {
 					heatEmitters: {
@@ -1607,26 +1645,26 @@ describe("Heat emitters", () => {
 					},
 				},
 			});
-		
+
 			mockFetch.mockReturnValue({
 				data: ref(electricStorageHeaterProduct),
 			});
-		
+
 			await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-		
+
 			await user.click(screen.getByTestId("saveAndComplete"));
-		
+
 			const errorSummary = await screen.findByTestId("heatEmitterErrorSummary");
-		
+
 			expect(errorSummary.textContent).toContain(
 				"Number of storage heaters is required",
 			);
-		
+
 			expect(errorSummary.textContent).toContain(
 				"This product uses Mains gas which hasn't been added as an energy source for this dwelling.",
 			);
 		});
-		
+
 		test("does not show an error when the electric storage heater product fuel has been added to general details", async () => {
 			store.$patch({
 				spaceHeating: {
@@ -1642,20 +1680,20 @@ describe("Heat emitters", () => {
 					},
 				},
 			});
-		
+
 			mockFetch.mockReturnValue({
 				data: ref(electricStorageHeaterProduct),
 			});
-		
+
 			await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-		
+
 			await user.click(screen.getByTestId("saveAndComplete"));
-		
+
 			expect(
 				screen.queryByTestId("incompatibleEnergySourceError"),
 			).toBeNull();
 		});
-		
+
 		test("does not show an error when the electric storage heater product fuel is electricity", async () => {
 			const electricStorageHeaterProductWithElectricityFuelType: Partial<ElectricStorageHeaterProduct> = {
 				id: "1001",
@@ -1679,21 +1717,21 @@ describe("Heat emitters", () => {
 					},
 				},
 			});
-		
+
 			mockFetch.mockReturnValue({
 				data: ref(electricStorageHeaterProductWithElectricityFuelType),
 			});
-		
+
 			await renderSuspended(HeatEmitterForm, { route: heatEmittersRoute("0") });
-		
+
 			await user.click(screen.getByTestId("saveAndComplete"));
-		
+
 			expect(
 				screen.queryByTestId("incompatibleEnergySourceError"),
 			).toBeNull();
 		});
 
-		
+
 	});
 
 	describe("Radiator", () => {
@@ -2103,7 +2141,7 @@ describe("Heat emitters", () => {
 				designFlowTemp: LOWER_BOUND_FLOW_TEMP,
 				designTempDiffAcrossEmitters: 10,
 				hasVariableFlowRate: false,
-				designFlowRate: 20, 
+				designFlowRate: 20,
 				percentageRecirculated: 20,
 				emitters: [],
 				typeOfHeatEmitter: "wetDistributionSystem",
@@ -2132,7 +2170,7 @@ describe("Heat emitters", () => {
 			error = screen.queryByTestId("designFlowTemp_error");
 			expect(error).toBeNull();
 		});
-	});	
+	});
 	describe("partially saving data", () => {
 		it("saves updated form data to store automatically", async () => {
 			const validWetDistribtion: HeatEmittingData = {
@@ -2206,7 +2244,7 @@ describe("Heat emitters", () => {
 			expect(store.spaceHeating.heatEmitters.complete).toBe(false);
 		});
 	});
-	
+
 	describe("Autoselect first heat source", () => {
 		test("first heat source is autoselected when only one heat source exists", async () => {
 			store.$patch({
