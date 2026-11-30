@@ -212,6 +212,14 @@ const wwhrsMap = new Map(wwhrs);
 					:disabled="hasPackagedProduct(model)"
 				/>
 				<FormKit type="hidden" name="areaOfHeatExchangerInPcdb" />
+				<FieldsHotWaterHeatSources
+					id="heatSourceId"
+					name="heatSourceId"
+					label="Heat source"
+					help="Select the relevant heat source that has been added previously"
+					validation="required"
+					:exclude-types="['combiBoiler', 'pointOfUse']"
+				/>
 				<FormKit
 					v-if="model.typeOfWaterStorage === 'hotWaterCylinder' && heatSourceIsHeatPump() && !model.areaOfHeatExchangerInPcdb"
 					id="areaOfHeatExchanger"
@@ -222,14 +230,7 @@ const wwhrsMap = new Map(wwhrs);
 					validation="required"
 					data-field="PreHeatedWaterSource['preheated tank'].heat_exchanger_surface_area"
 				/>
-				<FieldsHotWaterHeatSources
-					id="heatSourceId"
-					name="heatSourceId"
-					label="Heat source"
-					help="Select the relevant heat source that has been added previously"
-					validation="required"
-					:exclude-types="['combiBoiler', 'pointOfUse']"
-				/>
+				
 				<FormKit
 					id="coldWaterSource"
 					type="govRadios"
