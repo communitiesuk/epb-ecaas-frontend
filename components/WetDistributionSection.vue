@@ -4,9 +4,10 @@ import { ecoClasses, ecoDesignControllerOptions } from "#imports";
 import type { AnyPcdbProduct } from "~/pcdb/pcdb.types";
 import { designFlowTempWetDistributionZod, tempDiffEmitDsgnWetDistributionZod } from "~/stores/ecaasStore.schema";
 import { zodTypeAsFormKitValidation } from "~/utils/zodToFormKitValidation";
+import type { HeatSourceToExclude } from "./fields/HeatSources.vue";
 
 const store = useEcaasStore();
-
+const exclude: HeatSourceToExclude[] = ["AirToAirHeatPump"];
 const props = defineProps<{
 	model: WetDistributionSystemData;
 	index: number;
@@ -61,7 +62,6 @@ async function validateEmittersFuel() {
 			}
 		}
 	}
-
 	props.onIncompatibleEnergySource?.(false);
 }
 
@@ -87,7 +87,12 @@ watch(
 		name="heatSource"
 		label="Heat source"
 		help="Select the relevant heat source that has been added previously"
-		data-field="SpaceHeatSystem.*.HeatSource" />
+		data-field="SpaceHeatSystem.*.HeatSource"
+		:exclude="exclude">
+		<GovDetails summary-text="Help with this input">
+			<p class="govuk-body">Air to air heat pumps are not shown in this list, as they cannot provide hot water to heat the wet distribution network.</p>
+		</GovDetails>
+	</FieldsHeatSources>
 	<hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">	
 	<WetDistributionEmittersSection
 		:index="index"

@@ -504,6 +504,52 @@ describe("Heat source products page", () => {
 		expect(store.domesticHotWater.waterStorage.data[0]?.data).toEqual(cylinder);
 	});
 
+	test("stores sinktype when a heat pump is selected", async () => {
+		const product: DisplayProduct = {
+			displayProduct: true,
+			id: "1000",
+			brandName: "HEM Default",
+			modelName: "Air-to-air heat pump",
+			technologyType: "AirSourceHeatPump",
+		};
+		const productDetails: Partial<HeatPumpProduct> = {
+			id: product.id,
+			brandName: product.brandName,
+			modelName: product.modelName,
+			technologyType: "AirSourceHeatPump",
+			sourceType: "OutsideAir",
+			sinkType: "Air",
+		};
+
+		store.$patch({
+			spaceHeating: {
+				heatSource: {
+					data: [{
+						data: {
+							id: "463c94f6-566c-49b2-af27-222222222",
+							name: "Heat source 1",
+							typeOfHeatSource: "heatPump",
+						},
+					}],
+				},
+			},
+		});
+		mockRoute.mockReturnValue({
+			params: { heatSource: "0", products: "heat-pump" },
+			path: "/0/heat-pump",
+		});
+
+		mockFetch.mockReturnValueOnce({ data: ref({ data: [product] }) });
+		mockFetch.mockReturnValue({ data: ref(productDetails) });
+
+		await renderSuspended(Products);
+		await user.click(screen.getByTestId("selectProductButton_0"));
+
+		await waitFor(() => {
+			expect((store.spaceHeating.heatSource.data[0]?.data as { sinkType: string }).sinkType).toBe("Air");
+		});
+	});
+
 	test("only shows non booster heat pumps when a heat network has not been added", async () => {
 		mockRoute.mockReturnValue({
 			params: {
