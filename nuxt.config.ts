@@ -108,6 +108,8 @@ export default defineNuxtConfig({
 		},
 	},
 
+	build: { transpile: ["pinia"] },
+
 	nitro: process.env.BUILD_FOR_AWS_LAMBDA
 		? {
 			preset: "aws-lambda",

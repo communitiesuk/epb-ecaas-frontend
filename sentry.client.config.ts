@@ -12,5 +12,7 @@ if (environment && sentryDsn) {
 		environment: `cpl-frontend-${environment ?? "development"}`,
 		debug: false,
 		tunnel: "/api/tunnel",
+		integrations: [Sentry.piniaIntegration(usePinia())],
+		normalizeDepth: 10,
 	});
 }
