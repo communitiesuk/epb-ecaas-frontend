@@ -109,6 +109,7 @@ export default defineNuxtConfig({
 	},
 
 	build: { transpile: ["pinia"] },
+	alias: { pinia: "/node_modules/pinia/dist/pinia.mjs" },
 
 	nitro: process.env.BUILD_FOR_AWS_LAMBDA
 		? {
