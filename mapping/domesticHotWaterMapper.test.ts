@@ -1208,6 +1208,70 @@ describe("domestic hot water mapper", () => {
 				},
 			);
 
+			it("falls back to the space heating heat pump's max flow temp when an automatically created DHW heat source has none", async () => {
+				const dhwCreatedAutomatically = {
+					data: {
+						id: heatSourceId,
+						isExistingHeatSource: true,
+						createdAutomatically: true,
+						heatSourceId: existingHeatPump.data.id,
+					},
+					complete: true,
+				} as const satisfies EcaasForm<DomesticHotWaterHeatSourceData>;
+
+				store.$patch({
+					dwellingDetails: {
+						generalSpecifications: {
+							data: {
+								typeOfDwelling: "flat",
+							},
+							complete: true,
+						},
+					},
+					spaceHeating: {
+						heatNetworks: {
+							data: [heatNetwork],
+							complete: true,
+						},
+						heatSource: {
+							data: [existingHeatPump],
+							complete: true,
+						},
+					},
+					domesticHotWater: {
+						heatSources: {
+							data: [dhwCreatedAutomatically],
+							complete: true,
+						},
+						waterStorage: {
+							data: [smartHotWaterTank],
+							complete: true,
+						},
+						pipework: {
+							data: [],
+							complete: true,
+						},
+					},
+				});
+
+				const result = mapHotWaterSourcesData(resolveState(store.$state));
+
+				expect(result).toEqual(expect.objectContaining({
+					HotWaterSource: {
+						"hw cylinder": expect.objectContaining({
+							HeatSource: {
+								[existingHeatPump.data.name]: {
+									heater_position: smartHotWaterTank.data.heaterPosition,
+									name: existingHeatPump.data.name,
+									type: "HeatSourceWet",
+									temp_flow_limit_upper: existingHeatPump.data.maxFlowTemp.amount,
+								},
+							},
+						}),
+					},
+				}));
+			});
+
 			it("throws an explicit error when there is no DHW heat source", async () => {
 				store.$patch({
 					spaceHeating: {

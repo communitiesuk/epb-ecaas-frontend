@@ -456,10 +456,16 @@ function getTempFlowLimitUpper(
 	dhwHeatSource: DomesticHotWaterHeatSourceData,
 	actualHeatSource: ReturnType<typeof getActualHeatSourceFromDHWHeatSource>,
 ) {
+	const actualHeatSourceMaxFlowTemp = actualHeatSource && "maxFlowTemp" in actualHeatSource
+		? actualHeatSource.maxFlowTemp?.amount
+		: undefined;
+
 	if (!dhwHeatSource.isExistingHeatSource) {
-		return actualHeatSource && "maxFlowTemp" in actualHeatSource ? actualHeatSource.maxFlowTemp?.amount : undefined;
+		return actualHeatSourceMaxFlowTemp;
 	} else {
-		return dhwHeatSource.maxFlowTemp?.amount;
+		// Existing heat sources (e.g. ones created automatically from a packaged space heating heat pump)
+		// may not have their own max flow temperature, so fall back to the referenced heat source's value.
+		return dhwHeatSource.maxFlowTemp?.amount ?? actualHeatSourceMaxFlowTemp;
 	}
 }
 

@@ -94,6 +94,7 @@ export function useHeatSources() {
 						isExistingHeatSource: true,
 						createdAutomatically: true,
 						heatSourceId: heatSource.id,
+						...(heatSource.maxFlowTemp !== undefined ? { maxFlowTemp: heatSource.maxFlowTemp } : {}),
 					};
 
 					state.domesticHotWater.heatSources.data.push({
@@ -131,6 +132,7 @@ export function useHeatSources() {
 						isExistingHeatSource: true,
 						createdAutomatically: true,
 						heatSourceId: heatSource.id,
+						...(heatSource.maxFlowTemp !== undefined ? { maxFlowTemp: heatSource.maxFlowTemp } : {}),
 					};
 
 					state.domesticHotWater.heatSources.data.push({
