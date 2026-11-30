@@ -190,4 +190,28 @@ describe("wetDistributionSystem Zod schema", () => {
 			},
 		).toThrow();
 	});
+
+	it.each([5, 51])("rejects a max outdoor temperature of %s", (maxOutdoorTemp) => {
+		expect(
+			() => {
+				wetDistributionSystemSchema.parse({ ...wetDistribution, maxOutdoorTemp });
+			},
+		).toThrow();
+	});
+
+	it.each([-61, 31])("rejects a min outdoor temperature of %s", (minOutdoorTemp) => {
+		expect(
+			() => {
+				wetDistributionSystemSchema.parse({ ...wetDistribution, minOutdoorTemp });
+			},
+		).toThrow();
+	});
+
+	it.each([19, 121])("rejects a min flow temperature of %s", (minFlowTemp) => {
+		expect(
+			() => {
+				wetDistributionSystemSchema.parse({ ...wetDistribution, minFlowTemp });
+			},
+		).toThrow();
+	});
 });
