@@ -87,9 +87,30 @@ const assessorIsRegistered = async (node: FormKitNode): Promise<boolean> => {
 	}
 };
 
-const handleSubmit = async () => {
+const isSubmitting = ref(false);
+const submitError = ref<string | null>(null);
+
+const handleSubmit = async (formData: BrelReportFormData) => {
 	clearErrors();
-	await navigateTo(getUrl("getBrelEmailConfirmation"));
+	submitError.value = null;
+	isSubmitting.value = true;
+
+	try {
+		await $fetch("/api/brel-report/request", {
+			method: "POST",
+			body: {
+				...formData,
+				assessorEmail: confirmedAssessorEmail.value,
+			},
+		});
+
+		await navigateTo(getUrl("getBrelEmailConfirmation"));
+	} catch {
+		submitError.value =
+			"There was a problem generating your BREL report. Please try again.";
+	} finally {
+		isSubmitting.value = false;
+	}
 };
 </script>
 
@@ -224,10 +245,15 @@ const handleSubmit = async () => {
 			<p>The BREL report will be emailed to the email address associated with your assessor ID.</p>
 		</GovInset>
 
+		<p v-if="submitError" class="govuk-error-message" role="alert">
+			<span class="govuk-visually-hidden">Error:</span> {{ submitError }}
+		</p>
+
 		<div class="govuk-button-group govuk-!-margin-top-6">
 			<FormKit
 				type="govButton"
-				label="Get BREL report"
+				:label="isSubmitting ? 'Generating BREL report...' : 'Get BREL report'"
+				:disabled="isSubmitting"
 				test-id="getBrelReport"
 				:ignore="true"
 			/>
