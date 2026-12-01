@@ -1445,7 +1445,7 @@ const heatPumpHotWaterDataZod = nestedDiscriminatedUnion(
 					"exhaustAirMixed",
 					"hybridHeatPump",
 				]),
-				energySupply: fuelTypeZod,
+				energySupply: fuelTypeZod.optional(), // TODO: confirm - mapper auto supplies "mains elec even if provided."
 			}),
 		] satisfies Tuple,
 	},
