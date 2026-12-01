@@ -8,7 +8,7 @@ mockNuxtImport("navigateTo", () => {
 	return navigateToMock;
 });
 
-describe.skip("clear data page", () => {
+describe("clear data page", () => {
 	let store: ReturnType<typeof useEcaasStore>;
 
 	beforeEach(() => {
