@@ -91,9 +91,10 @@ const isSubmitting = ref(false);
 const submitError = ref<string | null>(null);
 
 const handleSubmit = async (formData: BrelReportFormData) => {
+	if (isSubmitting.value) return;
+	isSubmitting.value = true;
 	clearErrors();
 	submitError.value = null;
-	isSubmitting.value = true;
 
 	try {
 		await $fetch("/api/brel-report/request", {
