@@ -1,5 +1,7 @@
+import { createResolver } from "@nuxt/kit";
 import type { NuxtPage } from "nuxt/schema";
 import yn from "yn";
+const { resolve } = createResolver(import.meta.url);
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -115,7 +117,7 @@ export default defineNuxtConfig({
 	// The below alias forces the ESM build of pinia.
 	// We'll have to remove this once we're on Pinia 4 (ESM-only).
 	// See: https://github.com/vuejs/pinia/commit/2ccb1843d6e07fd36d8186ad39093e54a437104f
-	alias: { pinia: "/node_modules/pinia/dist/pinia.mjs" },
+	alias: { pinia: resolve("./node_modules/pinia/dist/pinia.mjs") },
 
 	nitro: process.env.BUILD_FOR_AWS_LAMBDA
 		? {
