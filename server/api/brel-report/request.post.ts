@@ -127,7 +127,7 @@ export default defineEventHandler(async (event) => {
 		const formattedDate = now.toLocaleDateString("en-GB", {
 			day: "2-digit",
 			month: "2-digit",
-			year: "2-digit",
+			year: "numeric",
 			timeZone: "Europe/London",
 		});
 

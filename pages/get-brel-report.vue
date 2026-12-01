@@ -251,16 +251,20 @@ const handleSubmit = async (formData: BrelReportFormData) => {
 		</p>
 
 		<div class="govuk-button-group govuk-!-margin-top-6">
-			<FormKit
-				type="govButton"
-				:label="isSubmitting ? 'Generating BREL report...' : 'Get BREL report'"
+			<GovButton
+				type="submit"
 				:disabled="isSubmitting"
 				test-id="getBrelReport"
-				:ignore="true"
-			/>
-			<GovButton :href="getUrl('outputs')" secondary>
+			>
+				{{ isSubmitting ? "Generating BREL report..." : "Get BREL report" }}
+			</GovButton>
+			<GovButton :href="getUrl('outputs')" :disabled="isSubmitting" secondary>
 				Return to results
 			</GovButton>
 		</div>
+
+		<p v-if="isSubmitting" class="govuk-hint" role="status" aria-live="polite">
+			Generating your BREL report. This may take a few seconds — please do not close or refresh this page.
+		</p>
 	</FormKit>
 </template>
