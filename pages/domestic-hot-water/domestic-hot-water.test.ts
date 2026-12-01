@@ -260,7 +260,7 @@ describe("Domestic hot water", () => {
 		// 	);
 		// });
 
-		test("Displays existing water storage", async () => {
+		test("displays existing water storage and hides add more at the item limit", async () => {
 			store.$patch({
 				domesticHotWater: {
 					waterStorage: {
@@ -273,6 +273,9 @@ describe("Domestic hot water", () => {
 			await renderSuspended(DomesticHotWater);
 
 			expect(screen.getByText(hwStorage1.data.name)).toBeDefined();
+			expect(screen.getByTestId("waterStorage_edit_0").getAttribute("href"))
+				.toContain("hot-water-cylinders/0");
+			expect(screen.queryByTestId("waterStorage_add")).toBeNull();
 		});
 
 		test("water storage is removed when remove link is clicked", async () => {
@@ -311,28 +314,6 @@ describe("Domestic hot water", () => {
 			expect(within(populatedList).getByText(hwStorage1.data.name)).toBeDefined();
 			expect(within(populatedList).getByText(hwStorage3.data.name)).toBeDefined();
 			expect(within(populatedList).queryByText(hwStorage2.data.name)).toBeNull();
-		});
-
-		test("water storage is duplicated when duplicate link is clicked", async () => {
-			store.$patch({
-				domesticHotWater: {
-					waterStorage: {
-						data: [hwStorage1, hwStorage2],
-					},
-				},
-			});
-
-			await renderSuspended(DomesticHotWater);
-			await userEvent.click(screen.getByTestId("waterStorage_duplicate_0"));
-			await userEvent.click(screen.getByTestId("waterStorage_duplicate_0"));
-			await userEvent.click(screen.getByTestId("waterStorage_duplicate_2"));
-			await userEvent.click(screen.getByTestId("waterStorage_duplicate_2"));
-			expect(screen.queryAllByTestId("waterStorage_item").length).toBe(6);
-			expect(screen.getByText(hwStorage1.data.name)).toBeDefined();
-			expect(screen.getByText(`${hwStorage1.data.name} (1)`)).toBeDefined();
-			expect(screen.getByText(`${hwStorage1.data.name} (2)`)).toBeDefined();
-			expect(screen.getByText(`${hwStorage1.data.name} (1) (1)`)).toBeDefined();
-			expect(screen.getByText(`${hwStorage1.data.name} (1) (2)`)).toBeDefined();
 		});
 
 		it("when a water storage object is removed its id should be removed from all store items which reference it ", async () => {
@@ -1569,6 +1550,34 @@ describe("Domestic hot water", () => {
 			);
 		});
 
+		it("displays an error when multiple hot water cylinders are added without a pre-heated water tank", async () => {
+			const secondHotWaterCylinder: EcaasForm<WaterStorageData> = {
+				data: {
+					...hwStorage1.data,
+					id: "second-hot-water-cylinder",
+					name: "Jasper's Cylinder 2",
+				},
+				complete: true,
+			};
+
+			store.$patch({
+				domesticHotWater: {
+					waterStorage: {
+						data: [{ ...hwStorage1, complete: true }, secondHotWaterCylinder],
+					},
+				},
+			});
+
+			await renderSuspended(DomesticHotWater);
+			await user.click(screen.getByTestId("markAsCompleteButton"));
+
+			const errorSummary = await screen.findByTestId("domesticHotWaterErrorSummary");
+
+			expect(errorSummary.textContent).toContain(
+				"You can only have two water storage items if one is a pre-heated water tank.",
+			);
+		});
+
 		it("displays an error when more than two heat sources are added when one is connected to a pre-heated water tank", async () => {
 			store.$patch({
 				domesticHotWater: {
@@ -1766,12 +1775,10 @@ describe("Domestic hot water", () => {
 				expect(hotWaterOutlets?.complete).toBe(false);
 			});
 
-			it("marks section as not complete if an item is duplicated", async () => {
-				await user.click(screen.getByTestId("waterStorage_duplicate_0"));
+			it("marks section as not complete if a hot water outlet is duplicated", async () => {
 				await user.click(screen.getByTestId("hotWaterOutlets_duplicate_0"));
 
-				const { waterStorage, hotWaterOutlets } = store.domesticHotWater;
-				expect(waterStorage?.complete).toBe(false);
+				const { hotWaterOutlets } = store.domesticHotWater;
 				expect(hotWaterOutlets?.complete).toBe(false);
 			});
 
