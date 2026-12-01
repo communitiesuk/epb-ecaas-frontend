@@ -1234,14 +1234,19 @@ export const ecoClasses: EcoControlClassesWithExtraOptions[] = ["2", "3", "6", "
 type Tuple = [unknown, ...unknown[]];
 
 
+// bounds match the ecodesign_controller definitions in the FHS input schema
+export const minFlowTempZod = z.number().min(20).max(120);
+export const minOutdoorTempZod = z.number().min(-60).max(30);
+export const maxOutdoorTempZod = z.number().min(10).max(50);
+
 const ecoDesignControllerClassFields = {
 	discriminator: "ecoDesignControllerClass",
 	variants: [
 		z.object({
 			ecoDesignControllerClass: z.enum(["2", "3", "6", "7"]),
-			minFlowTemp: z.number(),
-			minOutdoorTemp: z.number(),
-			maxOutdoorTemp: z.number(),
+			minFlowTemp: minFlowTempZod,
+			minOutdoorTemp: minOutdoorTempZod,
+			maxOutdoorTemp: maxOutdoorTempZod,
 		}),
 		z.object({
 			ecoDesignControllerClass: z.enum(["1", "4", "5", "8"]),
