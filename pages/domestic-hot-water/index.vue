@@ -60,6 +60,7 @@ const heatSourceMaxNumberOfItems = computed(() => {
 
 function handleComplete() {
 	clearErrors();
+	checkMaxHeatSourcesExceeded();
 
 	const { waterStorage, preheatedWaterStorage, pipework, hotWaterOutlets } = store.domesticHotWater;
 
@@ -82,6 +83,21 @@ function handleComplete() {
 			id: "waterStorageRequiredError",
 			text: "Water storage must be added when the heat source is an immersion heater, solar thermal system, heat pump or regular boiler",
 			href: `${page?.url}/hot-water-cylinders/create`,
+		});
+	}
+
+	const hasPreheatedWaterTank = preheatedWaterStorage.data.length > 0;
+	const waterStorageCount = waterStorage.data.length + preheatedWaterStorage.data.length;
+
+	if (
+		waterStorage.data.length > 1 ||
+		preheatedWaterStorage.data.length > 1 ||
+		(waterStorageCount > 1 && !hasPreheatedWaterTank)
+	) {
+		addError({
+			id: "waterStorageLimitExceededError",
+			text: "You can only have two water storage items if one is a pre-heated water tank.",
+			disableLink: true,
 		});
 	}
 
@@ -334,7 +350,7 @@ checkMaxHeatSourcesExceeded();
 	<CustomList 
 		id="waterStorage"
 		title="Hot water cylinder (optional)"
-		:form-url="`${page?.url!}/hot-water-cylinders`"
+		:form-url="`${page?.url!}/hot-water-cylinders/0`"
 		:items="store.domesticHotWater.waterStorage.data
 			.filter(x => isEcaasForm(x))
 			.map(x => {
@@ -352,6 +368,7 @@ checkMaxHeatSourcesExceeded();
 			})"
 		:conflict-message="waterStorageConflictMessage"
 		:show-status="true"
+		:max-number-of-items="1"
 		@remove="(index: number) => removeEntry('waterStorage', index)"
 		@duplicate="(index: number) => duplicateEntry('waterStorage', index)"
 	/>

@@ -12,7 +12,10 @@ if (environment && sentryDsn) {
 		environment: `cpl-frontend-${environment ?? "development"}`,
 		debug: false,
 		tunnel: "/api/tunnel",
-		integrations: [Sentry.piniaIntegration(usePinia())],
+		integrations: [Sentry.piniaIntegration(usePinia(), {
+			// remove the outer 'ecaas' key before sending state to Sentry so we can import the attachements into the FE directly
+			stateTransformer: (state) => state.ecaas ?? state,
+		})],
 		normalizeDepth: 10,
 	});
 }
