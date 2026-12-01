@@ -1,12 +1,10 @@
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
-import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { NotifyClient } from "notifications-node-client";
 import mockAsBuiltData from "../../fixtures/brel-report/mock-as-built-brel-data.json";
 import mockAsDesignedData from "../../fixtures/brel-report/mock-as-designed-brel-data.json";
+import { createBrelDownloadToken } from "../../utils/brelDownloadToken";
 import { checkAssessor } from "../assessors/verify.post";
 
-const s3Client = new S3Client({ region: "eu-west-2" });
 const lambdaClient = new LambdaClient({ region: "eu-west-2" });
 
 interface BrelRequestBody {
@@ -96,16 +94,9 @@ export default defineEventHandler(async (event) => {
 			});
 		}
 
-		const { bucket, key } = lambdaResult;
-
-		const presignedUrl = await getSignedUrl(
-			s3Client,
-			new GetObjectCommand({
-				Bucket: bucket,
-				Key: key,
-			}),
-			{ expiresIn: 21600 },
-		);
+		const token = createBrelDownloadToken(lambdaResult.bucket, lambdaResult.key, 14);
+		const baseUrl = process.env.APP_BASE_URL || getRequestURL(event, { xForwardedHost: true, xForwardedProto: true }).origin;
+		const downloadLink = `${baseUrl}/api/brel-report/download/${token}`;
 
 		const templateId = isBuild
 			? process.env.GOV_NOTIFY_TEMPLATE_BUILD_ID
@@ -135,14 +126,14 @@ export default defineEventHandler(async (event) => {
 			? {
 				address: toAddressLines(formBody.dwellingAddress).join(", "),
 				site_reference: formBody.siteReference,
-				report_download_link: presignedUrl,
+				report_download_link: downloadLink,
 				time: formattedTime,
 				date: formattedDate,
 			}
 			: {
 				plot_reference: formBody.plotReference,
 				site_reference: formBody.siteReference,
-				report_download_link: presignedUrl,
+				report_download_link: downloadLink,
 				time: formattedTime,
 				date: formattedDate,
 			};

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import handler from "./request.post";
 
-const { mockLambdaSend, mockGetSignedUrl, mockSendEmail } = vi.hoisted(() => {
+const { mockLambdaSend, mockSendEmail } = vi.hoisted(() => {
 	vi.stubGlobal("defineEventHandler", (fn: unknown) => fn);
 	vi.stubGlobal("readBody", vi.fn());
 	vi.stubGlobal("createError", (err: { statusCode: number; statusMessage: string }) => {
@@ -10,10 +10,10 @@ const { mockLambdaSend, mockGetSignedUrl, mockSendEmail } = vi.hoisted(() => {
 		error.statusCode = err.statusCode;
 		return error;
 	});
+	vi.stubGlobal("getRequestURL", vi.fn(() => new URL("http://localhost:3000")));
 
 	return {
 		mockLambdaSend: vi.fn(),
-		mockGetSignedUrl: vi.fn(),
 		mockSendEmail: vi.fn(),
 	};
 });
@@ -25,19 +25,6 @@ vi.mock("@aws-sdk/client-lambda", () => ({
 	InvokeCommand: vi.fn(function (input) {
 		return input;
 	}),
-}));
-
-vi.mock("@aws-sdk/client-s3", () => ({
-	S3Client: vi.fn(function () {
-		return {};
-	}),
-	GetObjectCommand: vi.fn(function (input) {
-		return input;
-	}),
-}));
-
-vi.mock("@aws-sdk/s3-request-presigner", () => ({
-	getSignedUrl: (...args: unknown[]) => mockGetSignedUrl(...args),
 }));
 
 vi.mock("notifications-node-client", () => ({
@@ -63,6 +50,7 @@ describe("POST /api/brel-report/request", () => {
 		process.env.GOV_NOTIFY_API_KEY = "test-notify-key";
 		process.env.GOV_NOTIFY_TEMPLATE_DESIGN_ID = "design-template-uuid";
 		process.env.GOV_NOTIFY_TEMPLATE_BUILD_ID = "build-template-uuid";
+		process.env.BREL_DOWNLOAD_SECRET = "test-download-secret";
 
 		mockLambdaSend.mockResolvedValue({
 			Payload: Buffer.from(
@@ -75,7 +63,6 @@ describe("POST /api/brel-report/request", () => {
 			),
 		});
 
-		mockGetSignedUrl.mockResolvedValue("https://s3.eu-west-2.amazonaws.com/presigned-pdf-url");
 		mockSendEmail.mockResolvedValue({ data: { id: "notify-message-123" } });
 	});
 
@@ -95,7 +82,6 @@ describe("POST /api/brel-report/request", () => {
 		expect(lambdaPayload.dwelling_details.plot_reference).toBe("PLOT-01");
 		expect(lambdaPayload.report_details.assessor_id).toBe("TEST123");
 
-		expect(mockGetSignedUrl).toHaveBeenCalledTimes(1);
 		expect(mockSendEmail).toHaveBeenCalledWith(
 			"design-template-uuid",
 			expect.any(String),
@@ -103,7 +89,7 @@ describe("POST /api/brel-report/request", () => {
 				personalisation: expect.objectContaining({
 					plot_reference: "PLOT-01",
 					site_reference: "SITE-99",
-					report_download_link: "https://s3.eu-west-2.amazonaws.com/presigned-pdf-url",
+					report_download_link: expect.stringMatching(/^http:\/\/localhost:3000\/api\/brel-report\/download\/.+/),
 				}),
 			}),
 		);
@@ -135,7 +121,7 @@ describe("POST /api/brel-report/request", () => {
 				personalisation: expect.objectContaining({
 					address: "10 Downing Street, London, SW1A 2AA",
 					site_reference: "SITE-99",
-					report_download_link: "https://s3.eu-west-2.amazonaws.com/presigned-pdf-url",
+					report_download_link: expect.stringMatching(/^http:\/\/localhost:3000\/api\/brel-report\/download\/.+/),
 				}),
 			}),
 		);
