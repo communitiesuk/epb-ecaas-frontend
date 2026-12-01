@@ -10,6 +10,7 @@ const title = "Clear data";
 const store = useEcaasStore();
 
 const handleClearData = async () => {
+	throw new Error("Test: Clearing data is disabled for now.");
 	store.clearState();
 	clearLastExportDate();
 	await navigateTo("/");
