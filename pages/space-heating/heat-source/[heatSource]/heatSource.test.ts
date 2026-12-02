@@ -13,9 +13,10 @@ const spaceHeatingHeatSourceRoute = (index: string) => `/space-heating/heat-sour
 
 vi.mock("uuid");
 
-const { mockFetch, navigateToMock } = vi.hoisted(() => ({
+const { mockFetch, mockClientFetch, navigateToMock } = vi.hoisted(() => ({
 	navigateToMock: vi.fn(),
 	mockFetch: vi.fn(),
+	mockClientFetch: vi.fn(),
 }));
 
 describe("heatSource", () => {
@@ -29,10 +30,12 @@ describe("heatSource", () => {
 
 	mockNuxtImport("navigateTo", () => navigateToMock);
 	mockNuxtImport("useFetch", () => mockFetch);
+	mockNuxtImport("$fetch", () => mockClientFetch);
 
 	afterEach(() => {
 		store.$reset();
 		mockFetch.mockReset();
+		mockClientFetch.mockReset();
 		navigateToMock.mockReset();
 	});
 
@@ -1086,7 +1089,113 @@ describe("heatSource", () => {
 				expect(hotWaterHeatSources.length).toBe(0);
 				expect(waterStorageData.length).toBe(0);
 			});
+			test("changes to in progress when associated heat source PCDB selection changes", async () => {
+				const wetDistributionSystem: HeatEmittingData = {
+					id: "1234",
+					name: "Wet Distribution System 1",
+					typeOfHeatEmitter: "wetDistributionSystem",
+					heatSource: "heat-pump-id",
+					ecoDesignControllerClass: "1",
+					designFlowTemp: 55,
+					designTempDiffAcrossEmitters: 10,
+					hasVariableFlowRate: false,
+					designFlowRate: 100,
+					percentageRecirculated: 20,
+					emitters: [],
+				};
+				const originalHeapPump: Partial<HeatSourceData> = {
+					id: "heat-pump-id",
+					productReference: "some-product-reference",
+					typeOfHeatSource: "heatPump",
+				};
+				store.$patch({
+					spaceHeating: {
+						heatEmitters: {
+							data: [{
+								data: wetDistributionSystem,
+								complete: true,
+							}],
+							complete: true,
+						},
+						heatSource: {
+							data: [
+								{ data: originalHeapPump },
+							],
+						},
+					},
+				});
+				await renderSuspended(HeatSourceForm, { route: spaceHeatingHeatSourceRoute("0") });
+				const newProduct: Partial<DisplayProduct> = {
+					id: "NEW-PRODUCT-ID",
+					technologyType: "AirSourceHeatPump",
+				};
+				const { selectHeatSourceProduct } = useSelectHeatSourceProduct([], "heatPump");
+				await selectHeatSourceProduct(
+					newProduct as DisplayProduct,
+					(state) => state.spaceHeating.heatSource.data as EcaasForm<HeatSourceData>[],
+					0,
+				);
+				expect(store.spaceHeating.heatEmitters.data[0]!.complete).toBe(false);
+				expect(store.spaceHeating.heatEmitters.complete).toBe(false);
+			});
+			test("removes assiated heatpump if selected heatpump changes to air to air", async () => {
 
+				const wetDistributionSystem: HeatEmittingData = {
+					id: "1234",
+					name: "Wet Distribution System 1",
+					typeOfHeatEmitter: "wetDistributionSystem",
+					heatSource: "heat-pump-id",
+					ecoDesignControllerClass: "1",
+					designFlowTemp: 55,
+					designTempDiffAcrossEmitters: 10,
+					hasVariableFlowRate: false,
+					designFlowRate: 100,
+					percentageRecirculated: 20,
+					emitters: [],
+				};
+				const originalHeapPump: Partial<HeatSourceData> = {
+					id: "heat-pump-id",
+					productReference: "some-product-reference",
+					typeOfHeatSource: "heatPump",
+					typeOfHeatPump: "airSource",
+					sinkType: "Air",
+				};
+				store.$patch({
+					spaceHeating: {
+						heatEmitters: {
+							data: [{
+								data: wetDistributionSystem,
+								complete: true,
+							}],
+							complete: true,
+						},
+						heatSource: {
+							data: [
+								{ data: originalHeapPump },
+							],
+						},
+					},
+				});
+				await renderSuspended(HeatSourceForm, { route: spaceHeatingHeatSourceRoute("0") });
+				const newProduct: Partial<DisplayProduct> = {
+					displayProduct: true,
+					id: "NEW-PRODUCT-ID",
+					technologyType: "AirSourceHeatPump",
+				};
+				mockClientFetch.mockResolvedValue({
+					id: newProduct.id,
+					technologyType: newProduct.technologyType,
+					sinkType: "Air",
+				});
+				const { selectHeatSourceProduct } = useSelectHeatSourceProduct([], "heatPump");
+				await selectHeatSourceProduct(
+					newProduct as DisplayProduct,
+					(state) => state.spaceHeating.heatSource.data as EcaasForm<HeatSourceData>[],
+					0,
+				);
+				const emitterData = store.spaceHeating.heatEmitters.data[0]?.data;
+				expect(emitterData && "heatSource" in emitterData ? emitterData.heatSource : undefined).toBe("");
+			});
 			test("Renders HEM default product warning when default product is selected", async () => {
 				store.$patch({
 					spaceHeating: {

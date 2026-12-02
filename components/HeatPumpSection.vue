@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { getUrl, type HeatSourceData, uniqueName } from "#imports";
+import { useHeatNetworks } from "~/composables/heatNetworks";
 import type { PageId } from "~/data/pages/pages";
+import type { AnyPcdbProduct } from "~/pcdb/pcdb.types";
+import { waterCylinderConfigurationDisplay } from "~/utils/display";
 import { celsius } from "~/utils/units/temperature";
 import type { UnitValue } from "~/utils/units/types";
-import type { AnyPcdbProduct } from "~/pcdb/pcdb.types";
-import { useHeatNetworks } from "~/composables/heatNetworks";
-import { waterCylinderConfigurationDisplay } from "~/utils/display";
 
 const route = useRoute();
 const store = useEcaasStore();
