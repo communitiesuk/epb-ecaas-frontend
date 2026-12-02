@@ -56,6 +56,7 @@ const heatSources = filterHeatSources(heatSource.data, props.exclude)
 					Click here to add a heat source
 				</NuxtLink>
 			</div>
+			<slot />
 		</FormKit>
 	</ClientOnly>
 </template>
