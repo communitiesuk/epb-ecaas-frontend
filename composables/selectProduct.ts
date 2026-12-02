@@ -117,6 +117,7 @@ export function useSelectHeatSourceProduct(_products: DisplayProduct[], _heatSou
 			const data = isDisplayProduct(heatPumpProduct)
 				? await useProductData(heatPumpProduct.id, true)
 				: heatPumpProduct;
+			heatSourceData.sinkType = data && "sinkType" in data ? data.sinkType : undefined;
 			if (data != undefined && "vesselType" in data && data.vesselType) {
 				if (waterStorage.length || (source === "spaceHeating" && dhwHeatSources.length)) {
 					throw new EcaasError("DHW_HEAT_SOURCE_CONFLICT");

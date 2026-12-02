@@ -21,7 +21,7 @@ describe("domestic hot water mapper", () => {
 	afterEach(() => {
 		store.$reset();
 	});
-	
+
 	const coldWaterSourceMainsWater: Pick<FhsInputSchema, "ColdWaterSource"> = {
 		ColdWaterSource: {
 			["mains water"]: defaultColdWaterSourceData,
@@ -254,6 +254,7 @@ describe("domestic hot water mapper", () => {
 			storageCylinderVolume: { amount: 30, unit: "litres" },
 			dailyEnergyLoss: 40,
 			heaterPosition: 0.2,
+			areaOfHeatExchanger: unitValue(1, "metres square"),
 			thermostatPosition: 0.8,
 			coldWaterSource: wwhrs.data.id,
 			heatSourceId: heatPump.data.id,
@@ -1412,7 +1413,7 @@ describe("domestic hot water mapper", () => {
 						.toThrow("Selected hot water heat source requires water storage - no water storage present");
 				},
 			);
-			
+
 		});
 
 		it("throws an explicit error when a DHW heat source reference cannot find its Space Heating heat source", async () => {
@@ -1494,6 +1495,7 @@ describe("domestic hot water mapper", () => {
 							volume: 30,
 							init_temp: 20,
 							daily_losses: 40,
+							heat_exchanger_surface_area: preheatedTank.data.areaOfHeatExchanger.amount,
 							HeatSource: {
 								[heatPumpHWOnly.data.name]: {
 									heater_position: preheatedTank.data.heaterPosition,
@@ -1521,6 +1523,73 @@ describe("domestic hot water mapper", () => {
 				expect(result).toEqual(expected);
 			});
 
+			it("maps pre-heated smart hot water tanks", () => {
+				const preheatedSmartTank: EcaasForm<Extract<PreheatedWaterStorageData, { typeOfWaterStorage: "smartHotWaterTank" }>> = {
+					data: {
+						name: "Pre-heated Smart Hot Water Tank",
+						id: "a1ccebb7-0c1a-4f52-a1ae-1ea9c10f6132",
+						typeOfWaterStorage: "smartHotWaterTank",
+						productReference: "SHWT-123",
+						heaterPosition: 0.8,
+						coldWaterSource: "mainsWater",
+						heatSourceId: heatPumpHWOnly.data.id,
+					},
+					complete: true,
+				};
+
+				store.$patch({
+					domesticHotWater: {
+						heatSources: {
+							data: [heatPumpHWOnly],
+							complete: true,
+						},
+						preheatedWaterStorage: {
+							data: [preheatedSmartTank],
+							complete: true,
+						},
+						pipework: {
+							data: [{
+								data: {
+									...pipework.data,
+									waterStorage: preheatedSmartTank.data.id,
+								},
+								complete: true,
+							}],
+							complete: true,
+						},
+					},
+				});
+
+				const result = mapPreheatedWaterSourceData(resolveState(store.$state));
+
+				expect(result?.PreHeatedWaterSource?.["preheated tank"]).toEqual({
+					type: "SmartHotWaterTank",
+					ColdWaterSource: "mains water",
+					product_reference: "SHWT-123",
+					EnergySupply_pump: defaultElectricityEnergySupplyName,
+					init_temp: 20,
+					HeatSource: {
+						[heatPumpHWOnly.data.name]: {
+							heater_position: 0.8,
+							type: "HeatPump_HWOnly",
+							product_reference: heatPumpHWOnly.data.productReference,
+						},
+					},
+					primary_pipework: [
+						{
+							location: "internal",
+							internal_diameter_mm: 10,
+							external_diameter_mm: 10,
+							pipe_contents: "water",
+							length: 3,
+							insulation_thickness_mm: 5,
+							insulation_thermal_conductivity: 1,
+							surface_reflectivity: true,
+						},
+					],
+				});
+			});
+
 			it("maps pre-heated water cylinder cold water source to hot water cylinder", () => {
 				const boilerWithCylinder = {
 					data: {
@@ -1529,7 +1598,7 @@ describe("domestic hot water mapper", () => {
 						coldWaterSource: storageTank.data.id,
 						packagedProductReference: heatPumpHWOnly.data.id,
 						energySupply: "mains_gas",
-					}, 
+					},
 					complete: true,
 				} as const satisfies EcaasForm<DomesticHotWaterHeatSourceData>;
 
@@ -1860,7 +1929,7 @@ describe("domestic hot water mapper", () => {
 					HotWaterSource: "hw cylinder",
 					WWHRS: wwhrs.data.name,
 				};
-			
+
 				expect(result.HotWaterDemand?.Shower?.["shower-wwhrs-a"]).toEqual(expectedShower);
 				expect(result.WWHRS?.[wwhrs.data.name]).toEqual({
 					product_reference: "1000",

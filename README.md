@@ -23,17 +23,13 @@ The project is built using a combination of Nuxt, VueJS, FormKit (for forms) and
 Install dependencies:
 
 ```bash
-# npm
 npm install
+```
 
-# pnpm
-pnpm install
+Or clean install:
 
-# yarn
-yarn install
-
-# bun
-bun install
+```bash
+npm run clean-install
 ```
 
 ### Environment Variables
@@ -48,22 +44,50 @@ The following environment variables are required to perform a calculation. These
 | `ECAAS_API_URL`       | ECaaS API URL                   |
 
 
+### Checks & Tests
+
+Run unit tests:
+
+```bash
+npm run test
+```
+
+Run unit tests & type check:
+
+```bash
+npm run typedtest
+```
+
+Run e2e tests:
+
+```bash
+npm run e2e-test
+```
+
+Lint:
+
+```bash
+npm run lint
+```
+
+Lint & fix:
+
+```bash
+npm run lint:fix
+```
+
+Typecheck:
+
+```bash
+npm run typecheck
+```
+
 ### Development Server
 
 Start the development server on `http://localhost:3000`:
 
 ```bash
-# npm
 npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
 ### Production
@@ -71,33 +95,13 @@ bun run dev
 Build the application for production:
 
 ```bash
-# npm
 npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
 ```
 
 Locally preview production build:
 
 ```bash
-# npm
 npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
 ```
 
 Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.

@@ -6,7 +6,7 @@ import type { FloorType, MassDistributionClass } from "~/schema/aliases";
 import type { SchemaFhsComplianceResponse, SchemaJsonApiOnePointOneErrorLinks, SchemaJsonApiOnePointOneErrorSource, SchemaJsonApiOnePointOneMeta } from "~/schema/api-schema.types";
 import { addConstraints, zodUnit } from "~/utils/units/zod";
 import { standardPitchOption } from "./../utils/pitchOptions";
-import { arealHeatCapacityZod, batteryLocationZod, boilerLocationZod, colourZod, ductShapeZod, inverterTypeZod, massDistributionClassZod, mvhrLocationZod, partyWallCavityTypeZod, partyWallLiningTypeZod, photovoltaicVentilationStrategyZod, shadingObjectTypeZod, terrainClassZod, testPressureZod, ventilationShieldClassZod, waterPipeContentsTypeZod, windowTreatmentTypeZod, zodLiteralFromUnionType } from "./zod";
+import { arealHeatCapacityZod, batteryLocationZod, boilerLocationZod, colourZod, ductShapeZod, heatPumpSinkTypeZod, inverterTypeZod, massDistributionClassZod, mvhrLocationZod, partyWallCavityTypeZod, partyWallLiningTypeZod, photovoltaicVentilationStrategyZod, shadingObjectTypeZod, terrainClassZod, testPressureZod, ventilationShieldClassZod, waterPipeContentsTypeZod, windowTreatmentTypeZod, zodLiteralFromUnionType } from "./zod";
 
 export const fraction = z.number().min(0).max(1);
 const named = z.object({
@@ -1041,6 +1041,7 @@ export type PcdbProduct = z.infer<typeof pcdbProduct>;
 const heatPumpBase = pcdbPackagedProduct.extend({
 	typeOfHeatSource: z.literal("heatPump"),
 	typeOfHeatPump: typeOfHeatPump.optional(),
+	sinkType: heatPumpSinkTypeZod.optional(),
 	maxFlowTemp: zodUnit("temperature"),
 	tankVolumeDeclared: z.optional(z.number()),
 	dailyLossesDeclared: z.optional(z.number()),
@@ -1102,7 +1103,6 @@ const heatBatteryBase = pcdbProduct.extend({
 	typeOfHeatSource: z.literal("heatBattery"),
 	maxFlowTemp: zodUnit("temperature"),
 	numberOfUnits: z.number(),
-	energySupply: z.optional(fuelTypeZod),
 });
 
 const heatBatteryPcmElectric = heatBatteryBase.extend({
@@ -1116,6 +1116,7 @@ const heatBatteryPcmWet = heatBatteryBase.extend({
 });
 const heatBatteryDryCore = heatBatteryBase.extend({
 	typeOfHeatBattery: z.literal("heatBatteryDryCore"),
+	energySupply: z.optional(fuelTypeZod),
 });
 
 const heatBatteryDataZod = z.discriminatedUnion("typeOfHeatBattery", [
@@ -1444,7 +1445,7 @@ const heatPumpHotWaterDataZod = nestedDiscriminatedUnion(
 					"exhaustAirMixed",
 					"hybridHeatPump",
 				]),
-				energySupply: fuelTypeZod,
+				energySupply: fuelTypeZod.optional(), // TODO: confirm - mapper auto supplies "mains elec even if provided."
 			}),
 		] satisfies Tuple,
 	},
@@ -1518,18 +1519,31 @@ const wwhrsDataZod = pcdbProduct.extend({
 });
 
 export type WwhrsData = z.infer<typeof wwhrsDataZod>;
+const preHeatedWaterCylinderOnlyDataZod = z.object({
+	typeOfWaterStorage: z.literal("hotWaterCylinder"),
+	storageCylinderVolume: zodUnit("volume"),
+	dailyEnergyLoss: z.number(),
+	areaOfHeatExchangerInPcdb: z.optional(z.boolean()),
+	areaOfHeatExchanger: zodUnit("area").optional(),
+	thermostatPosition: fraction,
+}).extend(hasPcdbPackagedProduct.shape);
+const preHeatedSmartHotWaterTankDataZod = z.object({
+	typeOfWaterStorage: z.literal("smartHotWaterTank"),
+	productReference: z.string(),
+});
 
-const preheatedWaterStorageDataZod = namedWithId
-	.extend(hasPcdbPackagedProduct.shape)
+const preheatedWaterStorageBaseZod = namedWithId
 	.extend({
-		typeOfWaterStorage: z.literal("hotWaterCylinder"),
-		storageCylinderVolume: zodUnit("volume"),
-		dailyEnergyLoss: z.number(),
-		heaterPosition: fraction,
-		thermostatPosition: fraction,
 		coldWaterSource: z.string(),
+		heaterPosition: fraction,
 		heatSourceId: z.string(),
 	});
+const preheatedWaterStorageDataZod = z.discriminatedUnion("typeOfWaterStorage", [
+	preHeatedWaterCylinderOnlyDataZod.extend(preheatedWaterStorageBaseZod.shape),
+	preHeatedSmartHotWaterTankDataZod.extend(preheatedWaterStorageBaseZod.shape),
+]);
+
+
 
 export type PreheatedWaterStorageData = z.infer<typeof preheatedWaterStorageDataZod>;
 
