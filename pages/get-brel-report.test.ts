@@ -131,6 +131,70 @@ describe("Get BREL Report", () => {
 		expect(await screen.findByTestId("getBrelReportErrorSummary")).toBeDefined();
 	});
 
+	it("shows loading state on Get BREL button and loading status hint while generating report", async () => {
+		let resolveRequest!: () => void;
+		fetchMock.mockImplementation(async (url: string) => {
+			if (url === "/api/assessors/verify") {
+				return { isValid: true, reason: null, email: "test.assessor@homes.co.uk" };
+			}
+			if (url === "/api/brel-report/request") {
+				return new Promise<void>((resolve) => {
+					resolveRequest = resolve;
+				});
+			}
+			return {};
+		});
+
+		await renderSuspended(GetBrelReport);
+		await populateForm();
+
+		await user.type(screen.getByLabelText(/assessor name/i), "Test Assessor");
+		await user.type(screen.getByLabelText(/assessor id/i), "TEST123");
+
+		await user.click(screen.getByTestId("getBrelReport"));
+
+		await waitFor(() => {
+			const submitButton = screen.getByTestId("getBrelReport");
+			expect(submitButton.textContent).toContain("Generating BREL report...");
+			expect((submitButton as HTMLButtonElement).disabled).toBe(true);
+			expect(screen.getByRole("status").textContent).toContain(
+				"Generating your BREL report. This may take a few seconds",
+			);
+		});
+
+		resolveRequest();
+
+		await waitFor(() => {
+			expect(navigateToMock).toHaveBeenCalledWith("/get-brel-email-confirmation");
+		});
+	});
+
+	it("displays an error message when BREL report generation request fails", async () => {
+		fetchMock.mockImplementation(async (url: string) => {
+			if (url === "/api/assessors/verify") {
+				return { isValid: true, reason: null, email: "test.assessor@homes.co.uk" };
+			}
+			if (url === "/api/brel-report/request") {
+				throw new Error("Server error");
+			}
+			return {};
+		});
+
+		await renderSuspended(GetBrelReport);
+		await populateForm();
+
+		await user.type(screen.getByLabelText(/assessor name/i), "Test Assessor");
+		await user.type(screen.getByLabelText(/assessor id/i), "TEST123");
+
+		await user.click(screen.getByTestId("getBrelReport"));
+
+		const alert = await screen.findByRole("alert");
+		expect(alert.textContent).toContain(
+			"There was a problem generating your BREL report. Please try again.",
+		);
+		expect(navigateToMock).not.toHaveBeenCalled();
+	});
+
 	describe("Error Handling for Check Registered Assessor", () => {
 		test("error summary shows invalid assessor details error when invalid assessor name and id are submitted", async () => {
 			await renderSuspended(GetBrelReport);
