@@ -147,6 +147,7 @@ const expectedHouseInput: FhsInputSchema = {
 					heater_position: 0.1,
 					type: "HeatSourceWet",
 					thermostat_position: 0.33,
+					temp_flow_limit_upper: 30,
 				},
 			},
 			daily_losses: 34,
