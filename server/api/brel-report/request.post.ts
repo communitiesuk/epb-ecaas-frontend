@@ -41,6 +41,22 @@ export default defineEventHandler(async (event) => {
 		}
 
 		const isBuild = formBody.typeOfReport === "build";
+
+		const templateId = isBuild
+			? process.env.GOV_NOTIFY_TEMPLATE_BUILD_ID
+			: process.env.GOV_NOTIFY_TEMPLATE_DESIGN_ID;
+
+		if (
+			!process.env.BREL_DOWNLOAD_SECRET ||
+			!process.env.GOV_NOTIFY_API_KEY ||
+			!templateId
+		) {
+			throw createError({
+				statusCode: 500,
+				statusMessage: "BREL report environment configuration is missing",
+			});
+		}
+
 		const baseMockData = isBuild ? mockAsBuiltData : mockAsDesignedData;
 
 		const mergedReportPayload = {
@@ -98,17 +114,6 @@ export default defineEventHandler(async (event) => {
 		const baseUrl = process.env.APP_BASE_URL || getRequestURL(event, { xForwardedHost: true, xForwardedProto: true }).origin;
 		const downloadLink = `${baseUrl}/api/brel-report/download/${token}`;
 
-		const templateId = isBuild
-			? process.env.GOV_NOTIFY_TEMPLATE_BUILD_ID
-			: process.env.GOV_NOTIFY_TEMPLATE_DESIGN_ID;
-
-		if (!process.env.GOV_NOTIFY_API_KEY || !templateId) {
-			throw createError({
-				statusCode: 500,
-				statusMessage: "Gov Notify configuration is missing",
-			});
-		}
-
 		const now = new Date();
 		const formattedTime = now.toLocaleTimeString("en-GB", {
 			hour: "2-digit",
@@ -148,7 +153,7 @@ export default defineEventHandler(async (event) => {
 			success: true,
 		};
 	} catch (error) {
-		console.error("BREL request failed:", error);
+		console.error("BREL request failed:");
 		throw error;
 	}
 });
