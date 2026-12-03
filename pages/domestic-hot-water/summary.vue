@@ -399,7 +399,7 @@ const hotWaterCylinderSummary: SummarySection = {
 			"Area of heat exchanger installed": "areaOfHeatExchanger" in hwCylData ? dim(hwCylData.areaOfHeatExchanger, "metres square") : emptyValueRendering,
 			"Heater position in the cylinder": "heaterPosition" in hwCylData ? show(hwCylData.heaterPosition) : emptyValueRendering,
 			"Thermostat position in the cylinder": "thermostatPosition" in hwCylData ? show(hwCylData.thermostatPosition) : emptyValueRendering,
-			"Cold water source": displayCamelToSentenceCase(show(coldWaterSource)),
+			"Water source": displayCamelToSentenceCase(show(coldWaterSource)),
 		};
 	}),
 	editUrl: getUrl("domesticHotWater"),
@@ -415,7 +415,7 @@ const smartHotWaterCylinderSummary: SummarySection = {
 			"Name": show(smartHWCylData.name),
 			"Product reference": "productReference" in smartHWCylData ? show(smartHWCylData.productReference) : emptyValueRendering,
 			"Heater position in the cylinder": "heaterPosition" in smartHWCylData ? show(smartHWCylData.heaterPosition) : emptyValueRendering,
-			"Cold water source": displayCamelToSentenceCase(show(coldWaterSource)),
+			"Water source": displayCamelToSentenceCase(show(coldWaterSource)),
 		};
 	}),
 	editUrl: getUrl("domesticHotWater"),
@@ -446,7 +446,7 @@ const preheatedWaterCylinderSummary: SummarySection = {
 			"Storage cylinder volume": "storageCylinderVolume" in cylData ? dim(cylData.storageCylinderVolume, "litres") : emptyValueRendering,
 			"Daily standing loss": "dailyEnergyLoss" in cylData ? dim(cylData.dailyEnergyLoss, "kilowatt hours per day") : emptyValueRendering,
 			"Heater position in the cylinder": "heaterPosition" in cylData ? show(cylData.heaterPosition) : emptyValueRendering,
-			"Cold water source": displayCamelToSentenceCase(show(coldWaterSource)),
+			"Water source": displayCamelToSentenceCase(show(coldWaterSource)),
 		};
 	}),
 	editUrl: getUrl("domesticHotWater"),
