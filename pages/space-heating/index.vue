@@ -21,7 +21,7 @@ const errorMessages = computed(() => {
 	if (duplicationError.value) {
 		errors.push({
 			id: "duplicateHeatSource",
-			text: "There is another heat source that has a hot water cylinder attached as a packaged product. This cannot be duplicated as you cannot have multiple hot water heat sources or multiple hot water storage units.",
+			text: "There is already a heat source with a hot water cylinder. It cannot be duplicated as you cannot have more than one hot water cylinder.",
 		});
 	}
 
