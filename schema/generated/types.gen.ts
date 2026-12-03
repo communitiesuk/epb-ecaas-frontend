@@ -4,7 +4,7 @@ export type ClientOptions = {
 	baseUrl: "https://api.building-energy-calculator-integration.communities.gov.uk" | (string & {});
 };
 
-export type FhsComplianceResponse = {
+export type SchemaFhsComplianceResponse = {
 	/**
      * The calculated DER (Dwelling Emission Rate) of the building. Unit: kgCO₂e/m².yr.
      */
@@ -41,26 +41,26 @@ export type FhsComplianceResponse = {
      * Whether the calculated Dwelling Fabric Energy Efficiency is compliant with FHS.
      */
 	fabric_energy_efficiency_compliant: boolean;
-	energy_demand: FhsEnergyDemand;
-	delivered_energy_use: FhsDeliveredEnergyUse;
+	energy_demand: SchemaFhsEnergyDemand;
+	delivered_energy_use: SchemaFhsDeliveredEnergyUse;
 	energy_use_by_fuel: {
 		[key: string]: unknown;
 	};
 };
 
-export type FhsDeliveredEnergyUse = {
-	total: FhsEnergyPerformanceValue;
+export type SchemaFhsDeliveredEnergyUse = {
+	total: SchemaFhsEnergyPerformanceValue;
 	by_system: {
 		[key: string]: unknown;
 	};
 };
 
-export type FhsEnergyDemand = {
-	space_heating: FhsEnergyPerformanceValue;
-	space_cooling: FhsEnergyPerformanceValue;
+export type SchemaFhsEnergyDemand = {
+	space_heating: SchemaFhsEnergyPerformanceValue;
+	space_cooling: SchemaFhsEnergyPerformanceValue;
 };
 
-export type FhsEnergyPerformanceValue = {
+export type SchemaFhsEnergyPerformanceValue = {
 	/**
      * The actual measured energy performance for a particular metric. Unit: kWh/m².yr.
      */
@@ -71,16 +71,16 @@ export type FhsEnergyPerformanceValue = {
 	notional: number;
 };
 
-export type FhsErrorResponseBody = {
-	errors: JsonApiOnePointOneErrors;
-	meta: FhsMeta;
+export type SchemaFhsErrorResponseBody = {
+	errors: SchemaJsonApiOnePointOneErrors;
+	meta: SchemaFhsMeta;
 };
 
-export type FhsErrorResponseBodyNoMeta = {
-	errors: JsonApiOnePointOneErrors;
+export type SchemaFhsErrorResponseBodyNoMeta = {
+	errors: SchemaJsonApiOnePointOneErrors;
 };
 
-export type FhsMeta = {
+export type SchemaFhsMeta = {
 	/**
      * An identifier representing which version of HEM (the specification) was used, or available to be used, in this calculation.
      */
@@ -110,19 +110,19 @@ export type FhsMeta = {
 /**
  * @member name may contain any valid JSON value.
  */
-export type JsonApiOnePointOneAtMemberName = {
+export type SchemaJsonApiOnePointOneAtMemberName = {
 	[key: string]: unknown;
 };
 
 /**
  * A JSON API error object. At least of the properties must be set.
  */
-export type JsonApiOnePointOneError = {
+export type SchemaJsonApiOnePointOneError = {
 	/**
      * A unique identifier for this particular occurrence of the problem.
      */
 	id?: string;
-	links?: JsonApiOnePointOneErrorLinks;
+	links?: SchemaJsonApiOnePointOneErrorLinks;
 	/**
      * The HTTP status code applicable to this problem, expressed as a string value.
      */
@@ -139,19 +139,19 @@ export type JsonApiOnePointOneError = {
      * A human-readable explanation specific to this occurrence of the problem.
      */
 	detail?: string;
-	source?: JsonApiOnePointOneErrorSource;
-	meta?: JsonApiOnePointOneMeta;
+	source?: SchemaJsonApiOnePointOneErrorSource;
+	meta?: SchemaJsonApiOnePointOneMeta;
 };
 
 /**
  * The error links object **MAY** contain the following members: about.
  */
-export type JsonApiOnePointOneErrorLinks = {
-	about?: JsonApiOnePointOneLink;
-	type?: JsonApiOnePointOneLink;
+export type SchemaJsonApiOnePointOneErrorLinks = {
+	about?: SchemaJsonApiOnePointOneLink;
+	type?: SchemaJsonApiOnePointOneLink;
 };
 
-export type JsonApiOnePointOneErrorSource = {
+export type SchemaJsonApiOnePointOneErrorSource = {
 	/**
      * A JSON Pointer [RFC6901] to the associated entity in the request document [e.g. "/data" for a primary data object, or "/data/attributes/title" for a specific attribute].
      */
@@ -166,48 +166,48 @@ export type JsonApiOnePointOneErrorSource = {
 	header?: string;
 };
 
-export type JsonApiOnePointOneErrors = Array<JsonApiOnePointOneError>;
+export type SchemaJsonApiOnePointOneErrors = Array<SchemaJsonApiOnePointOneError>;
 
 /**
  * A link **MUST** be represented as either: a string containing the link's URL or a link object.
  */
-export type JsonApiOnePointOneLink = JsonApiOnePointOneLinkUrl | JsonApiOnePointOneLinkObject;
+export type SchemaJsonApiOnePointOneLink = SchemaJsonApiOnePointOneLinkUrl | SchemaJsonApiOnePointOneLinkObject;
 
-export type JsonApiOnePointOneLinkObject = {
-	href: JsonApiOnePointOneLinkUrl;
-	meta?: JsonApiOnePointOneMeta;
+export type SchemaJsonApiOnePointOneLinkObject = {
+	href: SchemaJsonApiOnePointOneLinkUrl;
+	meta?: SchemaJsonApiOnePointOneMeta;
 	rel?: string;
 	title?: string;
 	type?: string;
 	hreflang?: string;
-	describedby?: JsonApiOnePointOneLink;
+	describedby?: SchemaJsonApiOnePointOneLink;
 };
 
 /**
  * A string containing the link's URL.
  */
-export type JsonApiOnePointOneLinkUrl = string;
+export type SchemaJsonApiOnePointOneLinkUrl = string;
 
 /**
  * Member name may contain any valid JSON value.
  */
-export type JsonApiOnePointOneMemberName = {
+export type SchemaJsonApiOnePointOneMemberName = {
 	[key: string]: unknown;
 };
 
 /**
  * A valid string value for a JSON API member name.
  */
-export type JsonApiOnePointOneMemberNameString = string;
+export type SchemaJsonApiOnePointOneMemberNameString = string;
 
 /**
  * Nonstandard meta-information that can not be represented as an attribute or relationship.
  */
-export type JsonApiOnePointOneMeta = JsonApiOnePointOneMemberName | JsonApiOnePointOneAtMemberName;
+export type SchemaJsonApiOnePointOneMeta = SchemaJsonApiOnePointOneMemberName | SchemaJsonApiOnePointOneAtMemberName;
 
-export type Versions = "0.1.0";
+export type SchemaVersions = "0.1.0";
 
-export type FhsInputSchema = {
+export type SchemaFhsInputSchema = {
 	/**
      * Metadata for the input file
      */
@@ -305,10 +305,10 @@ export type FhsInputSchema = {
 		};
 	};
 	EnergySupply: {
-		"mains elec": ElectricityFuelProperties;
+		"mains elec": SchemaElectricityFuelProperties;
 		[key: string]: (unknown & {
 			fuel: "mains_gas" | "electricity" | "LPG_bulk" | "LPG_bottled" | "LPG_condition_11F";
-		}) | ElectricityFuelProperties;
+		}) | SchemaElectricityFuelProperties;
 	};
 	OnSiteGeneration?: {
 		[key: string]: {
@@ -342,7 +342,7 @@ export type FhsInputSchema = {
              * References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply
              */
 			EnergySupply: string;
-			shading: WindowShading;
+			shading: SchemaWindowShading;
 			/**
              * Peak power; represents the peak electrical DC power input to the inverter (unit: kW)
              */
@@ -822,15 +822,15 @@ export type FhsInputSchema = {
 /**
  * BoilerCostScheduleHybrid
  */
-export type BoilerCostScheduleHybrid = {
+export type SchemaBoilerCostScheduleHybrid = {
 	/**
      * Cost data for the fuel used by the hybrid's boiler (can be any units, typically p/kWh)
      */
-	cost_schedule_boiler: ScheduleForDouble;
+	cost_schedule_boiler: SchemaScheduleForDouble;
 	/**
      * Cost data for the fuel used by the hybrid's heat pump (can be any units, typically p/kWh)
      */
-	cost_schedule_hp: ScheduleForDouble;
+	cost_schedule_hp: SchemaScheduleForDouble;
 	/**
      * Cost Schedule Start Day
      *
@@ -845,11 +845,11 @@ export type BoilerCostScheduleHybrid = {
 	cost_schedule_time_series_step: number;
 };
 
-export type ElectricityFuelProperties = unknown & {
+export type SchemaElectricityFuelProperties = unknown & {
 	/**
      * Priority
      */
-	priority?: Array<EnergySupplyPriorityEntry>;
+	priority?: Array<SchemaEnergySupplyPriorityEntry>;
 	is_export_capable?: boolean;
 	/**
      * Maximum AC power exportable to the grid, typically a Distribution Network Operator limit enforced by a G100-compliant export limitation device. Applies to the whole supply: generation surplus and battery discharge share the limit. Generation surplus above the limit is curtailed, and battery discharge is throttled so that unexported energy is retained as charge. Omit for no limit, leaving the inverter's AC capacity as the only ceiling (unit: kW).
@@ -889,9 +889,9 @@ export type ElectricityFuelProperties = unknown & {
 /**
  * EnergySupplyPriorityEntry
  */
-export type EnergySupplyPriorityEntry = "ElectricBattery" | "diverter";
+export type SchemaEnergySupplyPriorityEntry = "ElectricBattery" | "diverter";
 
-export type HeatSource = unknown & {
+export type SchemaHeatSource = unknown & {
 	type: "ImmersionHeater" | "SolarThermalSystem" | "HeatSourceWet" | "HeatPump_HWOnly";
 	/**
      * Vertical position of the heater within the tank, as a fraction of the tank height (0 = bottom, 1 = top). Dimensionless.
@@ -903,12 +903,12 @@ export type HeatSource = unknown & {
 	thermostat_position?: number;
 };
 
-export type HotWaterOnlyHeatPumpWithIntegralTank = {
+export type SchemaHotWaterOnlyHeatPumpWithIntegralTank = {
 	type: "HeatPump_HWOnly";
 	tank_is_integral: true;
 };
 
-export type HotWaterOnlyHeatPumpWithSeparateTank = {
+export type SchemaHotWaterOnlyHeatPumpWithSeparateTank = {
 	type: "HeatPump_HWOnly";
 	tank_is_integral?: false;
 };
@@ -916,23 +916,23 @@ export type HotWaterOnlyHeatPumpWithSeparateTank = {
 /**
  * MassDistributionClass
  */
-export type MassDistributionClass = "I: Mass concentrated at internal side" | "E: Mass concentrated at external side" | "IE: Mass divided over internal and external side" | "D: Mass equally distributed" | "M: Mass concentrated inside";
+export type SchemaMassDistributionClass = "I: Mass concentrated at internal side" | "E: Mass concentrated at external side" | "IE: Mass divided over internal and external side" | "D: Mass equally distributed" | "M: Mass concentrated inside";
 
 /**
  * PartyWallCavityType
  *
  * Types of party wall cavity configurations
  */
-export type PartyWallCavityType = "solid" | "unfilled_unsealed" | "unfilled_sealed" | "filled_sealed" | "filled_unsealed";
+export type SchemaPartyWallCavityType = "solid" | "unfilled_unsealed" | "unfilled_sealed" | "filled_sealed" | "filled_unsealed";
 
 /**
  * PartyWallLiningType
  *
  * Types of party wall lining
  */
-export type PartyWallLiningType = "wet_plaster" | "dry_lined";
+export type SchemaPartyWallLiningType = "wet_plaster" | "dry_lined";
 
-export type PrimaryPipework = {
+export type SchemaPrimaryPipework = {
 	/**
      * Location of the pipework (internal or external)
      */
@@ -967,7 +967,7 @@ export type PrimaryPipework = {
 /**
  * Specific fan power, assumed inclusive of any in use factors unless SFP_in_use_factor also provided (unit: W/l/s)
  */
-export type Sfp = number;
+export type SchemaSfp = number;
 
 /**
  * ScheduleEntryForDouble
@@ -990,7 +990,7 @@ export type Sfp = number;
  * # Power level schedule
  * 2.5  # 2.5 kW constant power
  */
-export type ScheduleEntryForDouble = number | ScheduleRepeaterForDouble | string | null;
+export type SchemaScheduleEntryForDouble = number | SchemaScheduleRepeaterForDouble | string | null;
 
 /**
  * ScheduleForDouble
@@ -1000,14 +1000,14 @@ export type ScheduleEntryForDouble = number | ScheduleRepeaterForDouble | string
  * - Values are lists of ScheduleEntryForDouble
  * - The "main" entry is required
  */
-export type ScheduleForDouble = {
-	[key: string]: Array<ScheduleEntryForDouble>;
+export type SchemaScheduleForDouble = {
+	[key: string]: Array<SchemaScheduleEntryForDouble>;
 };
 
 /**
  * ScheduleRepeaterEntryForDouble
  */
-export type ScheduleRepeaterEntryForDouble = number | null;
+export type SchemaScheduleRepeaterEntryForDouble = number | null;
 
 /**
  * ScheduleRepeaterForDouble
@@ -1024,7 +1024,7 @@ export type ScheduleRepeaterEntryForDouble = number | null;
  * # Repeat power level 2.5 kW for 8 hours
  * {"repeat": 8, "value": 2.5}
  */
-export type ScheduleRepeaterForDouble = {
+export type SchemaScheduleRepeaterForDouble = {
 	/**
      * Repeat
      *
@@ -1034,15 +1034,15 @@ export type ScheduleRepeaterForDouble = {
 	/**
      * Value to repeat or schedule reference
      */
-	value: ScheduleRepeaterValueForDouble;
+	value: SchemaScheduleRepeaterValueForDouble;
 };
 
 /**
  * ScheduleRepeaterValueForDouble
  */
-export type ScheduleRepeaterValueForDouble = string | ScheduleRepeaterEntryForDouble;
+export type SchemaScheduleRepeaterValueForDouble = string | SchemaScheduleRepeaterEntryForDouble;
 
-export type SmartHotWaterTank = {
+export type SchemaSmartHotWaterTank = {
 	/**
      * Reference to the product in the HEM database
      *
@@ -1060,20 +1060,20 @@ export type SmartHotWaterTank = {
 	/**
      * List of primary pipework components connected to the smart hot water tank
      */
-	primary_pipework?: Array<PrimaryPipework>;
+	primary_pipework?: Array<SchemaPrimaryPipework>;
 	/**
      * Dictionary of heating systems connected to the smart hot water tank
      */
 	HeatSource: {
-		[key: string]: HeatSource;
+		[key: string]: SchemaHeatSource;
 	};
 	/**
      * References a key (e.g., "mains water") in $.ColdWaterSource
      */
 	ColdWaterSource: string;
-} | Tank;
+} | SchemaTank;
 
-export type StorageTank = unknown & {
+export type SchemaStorageTank = unknown & {
 	/**
      * Dictionary of heating systems connected to the storage tank
      */
@@ -1081,7 +1081,7 @@ export type StorageTank = unknown & {
 	heat_exchanger_surface_area?: number;
 };
 
-export type Tank = {
+export type SchemaTank = {
 	/**
      * References a key (e.g., "mains water") in $.ColdWaterSource
      */
@@ -1132,11 +1132,11 @@ export type Tank = {
      * Dictionary of heating systems connected to the storage tank
      */
 	HeatSource: {
-		[key: string]: HeatSource;
+		[key: string]: SchemaHeatSource;
 	};
 };
 
-export type WindowShading = Array<{
+export type SchemaWindowShading = Array<{
 	type: "obstacle" | "overhang" | "sidefinleft" | "sidefinright" | "reveal";
 	/**
      * (unit: m)
@@ -1159,7 +1159,7 @@ export type ApiMetadataResponses = {
 };
 
 export type FhsComplianceData = {
-	body: FhsInputSchema;
+	body: SchemaFhsInputSchema;
 	path?: never;
 	query?: never;
 	url: "/beta/future-homes-standard-compliance";
@@ -1169,19 +1169,19 @@ export type FhsComplianceErrors = {
 	/**
      * An error denoting that the request could not be processed by the calculator.
      */
-	422: FhsErrorResponseBody;
+	422: SchemaFhsErrorResponseBody;
 	/**
      * An error denoting that an error happened at some stage in the ECaaS engine when processing the request.
      */
-	500: FhsErrorResponseBody;
+	500: SchemaFhsErrorResponseBody;
 	/**
      * An error denoting that the request has exercised an area of the HEM engine that has not yet been implemented in the MHCLG project.
      */
-	501: FhsErrorResponseBody;
+	501: SchemaFhsErrorResponseBody;
 	/**
      * An error denoting that a calculation in the ECaaS engine took too long, and the API timed out awaiting a response.
      */
-	504: FhsErrorResponseBodyNoMeta;
+	504: SchemaFhsErrorResponseBodyNoMeta;
 };
 
 export type FhsComplianceError = FhsComplianceErrors[keyof FhsComplianceErrors];
@@ -1191,9 +1191,9 @@ export type FhsComplianceResponses = {
      * A summary of a successful HEM calculation to determine compliance with the Future Homes Standard (FHS).
      */
 	200: {
-		data: FhsComplianceResponse;
-		meta: FhsMeta;
+		data: SchemaFhsComplianceResponse;
+		meta: SchemaFhsMeta;
 	};
 };
 
-export type FhsComplianceResponse2 = FhsComplianceResponses[keyof FhsComplianceResponses];
+export type FhsComplianceResponse = FhsComplianceResponses[keyof FhsComplianceResponses];
