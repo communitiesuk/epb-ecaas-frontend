@@ -12,6 +12,7 @@
     "lint:fix": "eslint . --fix",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
+    "openapi-ts": "openapi-ts",
     "schema-ts": "npx openapi-typescript ./schema/openapi.yaml -o schema/api-schema.types.ts --path-params-as-types --make-paths-enum --root-types --default-non-nullable=false",
     "test": "vitest --typecheck",
     "typecheck": "nuxt typecheck",
@@ -52,6 +53,7 @@
   },
   "devDependencies": {
     "@formkit/inputs": "^1.6.9",
+    "@hey-api/openapi-ts": "0.99.0",
     "@nuxt/eslint": "^1.0.0",
     "@nuxt/test-utils": "^4.3.3",
     "@pinia/testing": "^1.0.2",
