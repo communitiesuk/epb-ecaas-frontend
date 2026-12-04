@@ -3,7 +3,7 @@ version: 0.2
 phases:
   pre_build:
     commands:
-      # update nodejs to version 22
+      # update nodejs to version 22 (will move to 26 when our Lambdas are all using it)
       - n 22
       
   build:

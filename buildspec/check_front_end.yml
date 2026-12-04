@@ -3,8 +3,8 @@ version: 0.2
 phases:
   pre_build:
     commands:
-      # update nodejs to version 22
-      - n 22
+      # update nodejs to version 26
+      - n 26
 
   build:
     commands:
