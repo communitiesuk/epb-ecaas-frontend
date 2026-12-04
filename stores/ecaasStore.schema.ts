@@ -1048,6 +1048,11 @@ const heatPumpBase = pcdbPackagedProduct.extend({
 	heatExchangerSurfaceAreaDeclared: z.optional(z.number()),
 });
 
+export const bufferTankDailyEnergyLossZod = addConstraints(zodUnit("energy"), { min: 0 });
+export const bufferTankVolumeZod = addConstraints(zodUnit("volume"), { min: 0 });
+export const bufferTankPumpFlowRateZod = addConstraints(zodUnit("flow rate"), { min: 0 });
+export const bufferTankPumpPowerZod = addConstraints(zodUnit("power"), { min: 0 });
+
 const heatPumpDataZod = nestedDiscriminatedUnion(
 	heatPumpBase,
 	{
@@ -1080,6 +1085,21 @@ const heatPumpDataZod = nestedDiscriminatedUnion(
 			z.object({
 				packagedWithWaterCylinder: z.literal(true),
 				waterCylinderConfiguration: typeOfWaterCylinderConfiguration,
+			}),
+		] satisfies Tuple,
+	},
+	{
+		discriminator: "hasBufferTank",
+		variants: [
+			z.object({
+				hasBufferTank: z.optional(z.literal(false)),
+			}),
+			z.object({
+				hasBufferTank: z.literal(true),
+				bufferTankDailyEnergyLoss: bufferTankDailyEnergyLossZod,
+				bufferTankVolume: bufferTankVolumeZod,
+				bufferTankPumpFlowRate: bufferTankPumpFlowRateZod,
+				bufferTankPumpPower: bufferTankPumpPowerZod,
 			}),
 		] satisfies Tuple,
 	},
