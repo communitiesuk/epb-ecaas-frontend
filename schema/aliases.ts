@@ -67,6 +67,7 @@ export type SchemaHeatPumpBackupControlType = HeatPumpFull["backup_ctrl_type"];
 export type SchemaHeatPumpSinkType = HeatPumpFull["sink_type"];
 export type SchemaHeatPumpSourceType = HeatPumpFull["source_type"];
 export type SchemaHeatSourceWetHeatPumpInput = Extract<NonNullable<FhsSchema["HeatSourceWet"]>[string], { type: "HeatPump" }>;
+export type SchemaBufferTank = NonNullable<SchemaHeatSourceWetHeatPumpInput["BufferTank"]>;
 export type SchemaHeatSourceWetBoilerInput = Extract<NonNullable<FhsSchema["HeatSourceWet"]>[string], { type: "Boiler" }>;
 export type SchemaHeatSourceWetHeatBatteryInput = Extract<NonNullable<FhsSchema["HeatSourceWet"]>[string], { type: "HeatBattery" }>;
 export type SchemaHeatSourceWetHiuInput = Extract<NonNullable<FhsSchema["HeatSourceWet"]>[string], { type: "HIU" }>;
