@@ -233,7 +233,7 @@ describe("heatSource", () => {
 			expect(screen.getByTestId("bufferTankPumpPower_error")).toBeDefined();
 		});
 
-		test("buffer tank inputs accept zero", async () => {
+		test("buffer tank inputs reject zero", async () => {
 			store.$patch({
 				spaceHeating: {
 					heatSource: {
@@ -259,7 +259,10 @@ describe("heatSource", () => {
 			await user.tab();
 			await user.click(screen.getByTestId("saveAndComplete"));
 
-			expect(navigateToMock).toHaveBeenCalledWith("/space-heating");
+			for (const id of inputIds) {
+				expect(await screen.findByTestId(`${id}_error`)).toBeDefined();
+			}
+			expect(navigateToMock).not.toHaveBeenCalled();
 		});
 
 		test("buffer tank inputs are prepopulated from unit values", async () => {
