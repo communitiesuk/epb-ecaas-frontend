@@ -5,8 +5,13 @@ import PackagedProductInset from "~/components/PackagedProductInset.vue";
 import { useHeatSources } from "~/composables/heatSources";
 import type { ErrorName } from "~/errors.types";
 import type { AnyPcdbProduct, Product } from "~/pcdb/pcdb.types";
+import { bufferTankDailyEnergyLossZod, bufferTankPumpFlowRateZod, bufferTankPumpPowerZod, bufferTankVolumeZod } from "~/stores/ecaasStore.schema";
 import { heatSourceTypesWithDisplay } from "~/utils/display";
 import { hasPackagedProduct } from "~/utils/products";
+import { litrePerMinute } from "~/utils/units/flowRate";
+import { kilowatt, kilowattHour } from "~/utils/units/power";
+import { litre } from "~/utils/units/volume";
+import { zodTypeAsFormKitValidation } from "~/utils/zodToFormKitValidation";
 
 const title = "Heat source";
 const store = useEcaasStore();
@@ -293,6 +298,50 @@ const { mounted } = useMounted();
 				@product-loaded="handleProductLoaded"
 			/>
 		</ClientOnly>
+		<template v-if="mounted && model?.typeOfHeatSource === 'heatPump'">
+			<FormKit
+				id="hasBufferTank"
+				type="govBoolean"
+				label="Is there a buffer tank?"
+				name="hasBufferTank"
+				validation="required"
+			/>
+			<template v-if="model.hasBufferTank">
+				<FormKit
+					id="bufferTankDailyEnergyLoss"
+					type="govInputWithUnit"
+					label="Daily energy loss from buffer tank"
+					help="Enter the estimated energy lost from the tank per day"
+					name="bufferTankDailyEnergyLoss"
+					:validation="zodTypeAsFormKitValidation(bufferTankDailyEnergyLossZod)"
+					:unit="kilowattHour"
+				/>
+				<FormKit
+					id="bufferTankVolume"
+					type="govInputWithUnit"
+					label="Volume of buffer tank"
+					name="bufferTankVolume"
+					:validation="zodTypeAsFormKitValidation(bufferTankVolumeZod)"
+					:unit="litre"
+				/>
+				<FormKit
+					id="bufferTankPumpFlowRate"
+					type="govInputWithUnit"
+					label="Flow rate of buffer tank pump"
+					name="bufferTankPumpFlowRate"
+					:validation="zodTypeAsFormKitValidation(bufferTankPumpFlowRateZod)"
+					:unit="litrePerMinute"
+				/>
+				<FormKit
+					id="bufferTankPumpPower"
+					type="govInputWithUnit"
+					label="Power of buffer tank pump"
+					name="bufferTankPumpPower"
+					:validation="zodTypeAsFormKitValidation(bufferTankPumpPowerZod)"
+					:unit="kilowatt"
+				/>
+			</template>
+		</template>
 		<BoilerSection
 			v-if="mounted && model?.typeOfHeatSource === 'boiler'"
 			:model="(model as BoilerModelType)"

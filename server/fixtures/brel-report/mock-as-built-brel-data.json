@@ -1,0 +1,222 @@
+{
+  "stage": "as_built",
+  "report_details": {
+    "assessor_id": "EES/012345",
+    "assessor_name": "Jane Doe",
+    "client_address": ["Acme Developments", "Pennymoor Lane", "London", "L1 2JK"],
+    "client_name": "David Smith",
+    "client_org": "Acme Developments Ltd",
+    "methodology": "HEM",
+    "regulation": "Part L March 2026",
+    "report_date": "2026-10-28"
+  },
+  "dwelling_details": {
+    "address": ["Plot 14, Highfield Meadows", "Long Lane", "Bristol", "BS1 4AA"],
+    "building_type": "house",
+    "energy_sources": ["mains_gas", "electricity", "lpg_bulk"],
+    "plot_reference": "Plot 14",
+    "site_reference": "SITE-HIGHFIELD-01",
+    "total_floor_area": 92.5
+  },
+  "key_metrics": {
+    "emission_rate": {
+      "actual": 7.12,
+      "notional": 8.45
+    },
+    "primary_energy_rate": {
+      "actual": 59.22,
+      "notional": 59.31
+    },
+    "fabric_energy_efficiency": {
+      "actual": 31.4,
+      "notional": 35.0
+    }
+  },
+  "elements": {
+    "not_met_standards": [
+      {
+        "actual": 0.37,
+        "element_name": "External Wall 1",
+        "element_type": "external_wall",
+        "explanation": "We have used a new form of insulation which is extremely effective.",
+        "guidance": "External walls should have a U-value of 0.26 W/(m²·K) or less",
+        "in_dwelling_template": "External wall 1's U-value is 0.37 W/(m²·K)",
+        "is_aggregate": false,
+        "unit": "watts_per_square_metre_kelvin"
+      }
+    ],
+    "not_met_guidance": [],
+    "check_for_errors": [
+      {
+        "actual": 3.7,
+        "element_name": "Window 1",
+        "element_type": "window",
+        "explanation": "Original single-glazed windows were kept rather than replaced.",
+        "guidance": "Windows (excluding rooflights) typically have a U-value of 1.1 W/(m²·K) or more",
+        "in_dwelling_template": "Window 1's U-value is 3.7 W/(m²·K)",
+        "is_aggregate": false,
+        "unit": "watts_per_square_metre_kelvin"
+      }
+    ],
+    "check_for_errors_guidance": []
+  },
+  "fabric": {
+    "maximum_average_u_values": {
+      "external_wall": {
+        "dwelling_weighted_average": 0.24,
+        "target_maximum": 0.3
+      },
+      "roof": {
+        "dwelling_weighted_average": 0.11,
+        "target_maximum": 0.16
+      },
+      "window": {
+        "dwelling_weighted_average": 1.2,
+        "target_maximum": 1.6
+      },
+      "door": {
+        "dwelling_weighted_average": 1.1,
+        "target_maximum": 1.6
+      }
+    },
+    "unusual_u_values": [
+      {
+        "comparison": "above_maximum",
+        "element_name": "Window 1",
+        "element_type": "window",
+        "typical_u_value_string": "0.18 - 0.26 W/(m²·K)",
+        "u_value": 3.7
+      }
+    ]
+  },
+  "air_permeability": {
+    "certificate_reference": "ATTMA-2026-99812",
+    "comparison": "meets_maximum",
+    "dwelling_air_permeability": 4.2,
+    "maximum_air_permeability": 8.0,
+    "test_type": null
+  },
+  "lighting": {
+    "light_source_efficacy": 110,
+    "lighting_name": "Main Dwelling LED Lighting",
+    "minimum_light_source_efficacy": 105
+  },
+  "pv_output": {
+    "components": [
+      {
+        "type": "pv",
+        "area": 12.5,
+        "orientation": 180,
+        "peak_power": 2.4
+      },
+      {
+        "type": "electric_battery",
+        "capacity": 5.0,
+        "efficiency": 0.92
+      },
+      {
+        "type": "diverter",
+        "attached_hot_water_cylinder": "Main Cylinder"
+      }
+    ],
+    "dwelling": 2150,
+    "pv_area": 12.5,
+    "target": 1800
+  },
+  "heat_network": {
+    "co2_emission_factor": {
+      "factor": 0.08,
+      "requirement": 0.086
+    },
+    "network": "Highfield District Heating",
+    "primary_energy_factor": {
+      "factor": 0.45,
+      "requirement": 0.5
+    },
+    "sub_network": "Phase 1 Loop",
+    "type": "district_sleeved"
+  },
+  "space_heating_appliances": {
+    "main_ashp": {
+      "type": "heat_pump",
+      "hem_product": {
+        "id": "HEM-HP-001",
+        "manufacturer": "Vaillant",
+        "model": "aroTHERM plus",
+        "model_qualifier": "7kW"
+      },
+      "maximum_flow_temperature": 45,
+      "source": "air"
+    },
+    "ground_floor_ufh": {
+      "type": "underfloor_heating",
+      "area": 34.5,
+      "eco_design_controller": "VI",
+      "flow_temperature": 35
+    }
+  },
+  "space_cooling_appliances": {
+    "living_room_ac": {
+      "hem_product": null,
+      "minimum_seasonal_energy_efficiency_ratio": 4.5,
+      "seasonal_energy_efficiency_ratio": 5.2,
+      "type": "split_unit",
+      "unit_name": "Living Zone Split AC"
+    }
+  },
+  "hot_water_systems": [
+    {
+      "type": "hot_water_tank",
+      "heat_loss_from_cylinder": 1.35,
+      "heat_loss_from_cylinder_maximum": 1.68,
+      "primary_pipework_insulated": true,
+      "volume": 210
+    },
+    {
+      "type": "immersion_heater",
+      "power": 3.0
+    }
+  ],
+  "hot_water_outlets": {
+    "baths": 1,
+    "electric_showers": 0,
+    "mixer_showers": 2,
+    "other": 3
+  },
+  "mechanical_vents": [
+    {
+      "type": "mvhr",
+      "design_flow_rate": 32.5,
+      "hem_product": {
+        "id": "HEM-VENT-042",
+        "manufacturer": "Zehnder",
+        "model": "ComfoAir Q350",
+        "model_qualifier": null
+      },
+      "specific_fan_power": 0.85,
+      "specific_fan_power_maximum": 1.4,
+      "heat_recovery_efficiency": 89,
+      "heat_recovery_efficiency_minimum": 73,
+      "measured_flow_rate": 33.0
+    }
+  ],
+  "thermal_bridging": {
+    "linear": [
+      {
+        "length": 14.2,
+        "name": "E2 Other lintels (including other steel lintels)",
+        "reference": "ACD-E2",
+        "thermal_transmittance": 0.12,
+        "thermal_transmittance_low_threshold": 0.3,
+        "type": "lintel"
+      }
+    ],
+    "point": [
+      {
+        "heat_transfer_coefficient": 0.05,
+        "name": "P1 Structural steel post",
+        "reference": null
+      }
+    ]
+  }
+}

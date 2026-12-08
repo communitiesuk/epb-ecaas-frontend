@@ -1,5 +1,5 @@
 import { objectFromEntries } from "ts-extras";
-import type { SchemaBoilerWithProductReference, SchemaHeatSourceWetDetails, SchemaHeatSourceWetHeatPumpInput, SchemaHeatSourceWetHiuInput, SchemaSpaceHeatSystem } from "~/schema/aliases";
+import type { SchemaBoilerWithProductReference, SchemaBufferTank, SchemaHeatSourceWetDetails, SchemaHeatSourceWetHeatPumpInput, SchemaHeatSourceWetHiuInput, SchemaSpaceHeatSystem } from "~/schema/aliases";
 import { asMetres } from "~/utils/units/length";
 import type {
 	SchemaEcoDesignControllerNoWeatherCompensator,
@@ -36,11 +36,22 @@ export function mapHeatPumps(state: ResolvedState): Record<string, SchemaHeatSou
 						is_heat_network: false as const,
 					};
 
+			let bufferTank: SchemaBufferTank | undefined;
+			if (heatPump.hasBufferTank) {
+				bufferTank = {
+					daily_losses: heatPump.bufferTankDailyEnergyLoss.amount,
+					volume: heatPump.bufferTankVolume.amount,
+					pump_fixed_flow_rate: heatPump.bufferTankPumpFlowRate.amount,
+					pump_power_at_flow_rate: heatPump.bufferTankPumpPower.amount,
+				};
+			}
+
 			const mappedHeatPump: SchemaHeatSourceWetHeatPumpInput = {
 				type: "HeatPump",
 				product_reference: heatPump.productReference,
 				EnergySupply: defaultElectricityEnergySupplyName,
 				...heatNetworkFields,
+				...(bufferTank ? { BufferTank: bufferTank } : {}),
 			};
 
 			return [

@@ -48,7 +48,7 @@ describe("Space heating - heat sources", () => {
 			associatedHeatNetworkId: "heatNetwork123",
 			maxFlowTemp: unitValue(30, celsius),
 		};
-	
+
 		describe("with product references", () => {
 			test("maps stored heatpump data to fit schema", () => {
 				store.$patch({
@@ -72,6 +72,40 @@ describe("Space heating - heat sources", () => {
 
 				const actual = mapHeatPumps(resolvedState);
 				expect(actual).toEqual(expectedForSchema);
+			});
+
+			test("maps a heat pump with a buffer tank", () => {
+				const heatPumpWithBufferTank: HeatSourceData = {
+					...heatPumpWithProductReference1,
+					hasBufferTank: true,
+					bufferTankDailyEnergyLoss: unitValue(2.5, "kilowatt-hour"),
+					bufferTankVolume: unitValue(100, "litres"),
+					bufferTankPumpFlowRate: unitValue(12, "litres per minute"),
+					bufferTankPumpPower: unitValue(0.5, "kilowatt"),
+				};
+				store.$patch({
+					spaceHeating: {
+						heatSource: {
+							data: [{ data: heatPumpWithBufferTank, complete: true }],
+							complete: true,
+						},
+					},
+				});
+
+				expect(mapHeatPumps(resolveState(store.$state))).toEqual({
+					[heatPumpWithBufferTank.name]: {
+						type: "HeatPump",
+						product_reference: heatPumpWithBufferTank.productReference,
+						EnergySupply: defaultElectricityEnergySupplyName,
+						is_heat_network: false,
+						BufferTank: {
+							daily_losses: 2.5,
+							volume: 100,
+							pump_fixed_flow_rate: 12,
+							pump_power_at_flow_rate: 0.5,
+						},
+					},
+				});
 			});
 
 			test("maps heat pump connected to a heat network", () => {
@@ -153,7 +187,7 @@ describe("Space heating - heat sources", () => {
 					productReference: "9999",
 					boosterHeatPump: true,
 				};
-				
+
 				store.$patch({
 					spaceHeating: {
 						heatNetworks: {
@@ -281,7 +315,7 @@ describe("Space heating - heat sources", () => {
 				needsSpecifiedLocation: false,
 				maxFlowTemp: unitValue(18, celsius),
 			};
-			
+
 			test("maps stored boiler data to fit schema", () => {
 				store.$patch({
 					spaceHeating: {
@@ -480,7 +514,7 @@ describe("Space heating - heat sources", () => {
 			store.$patch({
 				dwellingDetails: {
 					generalSpecifications: {
-						data: { typeOfDwelling: "flat" }, 
+						data: { typeOfDwelling: "flat" },
 						complete: true,
 					},
 				},
@@ -943,7 +977,7 @@ describe("Space heating - emitters", () => {
 				name: "Radiator 2",
 				typeOfHeatEmitter: "radiator",
 				productReference: "RAD-456",
-				length: unitValue(500,millimetre),
+				length: unitValue(500, millimetre),
 				numOfRadiators: 3,
 			};
 			const wetDistributionWithMultipleRadiators: HeatEmittingData = {
@@ -976,17 +1010,17 @@ describe("Space heating - emitters", () => {
 				{
 					product_reference: "RAD-456",
 					wet_emitter_type: "radiator",
-					length: asMetres(unitValue(500,millimetre)),
+					length: asMetres(unitValue(500, millimetre)),
 				},
 				{
 					product_reference: "RAD-456",
 					wet_emitter_type: "radiator",
-					length: asMetres(unitValue(500,millimetre)),
+					length: asMetres(unitValue(500, millimetre)),
 				},
 				{
 					product_reference: "RAD-456",
 					wet_emitter_type: "radiator",
-					length: asMetres(unitValue(500,millimetre)),
+					length: asMetres(unitValue(500, millimetre)),
 				},
 			]);
 		});

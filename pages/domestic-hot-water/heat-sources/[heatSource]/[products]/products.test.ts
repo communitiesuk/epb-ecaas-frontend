@@ -5,8 +5,9 @@ import type { BoilerProduct, DisplayProduct, PaginatedResult } from "~/pcdb/pcdb
 import { mockReactiveRouteWithPath } from "~/test-utils/mockReactiveRouteWithPath";
 import Products from "./index.vue";
 
-const { mockFetch, mockRoute, mockNavigateTo } = vi.hoisted(() => ({
+const { mockFetch, mockClientFetch, mockRoute, mockNavigateTo } = vi.hoisted(() => ({
 	mockFetch: vi.fn(),
+	mockClientFetch: vi.fn(),
 	mockRoute: vi.fn(),
 	mockNavigateTo: vi.fn(),
 }));
@@ -19,10 +20,11 @@ describe("Heat source products page", () => {
 	beforeEach(() => {
 		store = useEcaasStore();
 	});
-	
+
 	const user = userEvent.setup();
 
 	mockNuxtImport("useFetch", () => mockFetch);
+	mockNuxtImport("$fetch", () => mockClientFetch);
 	mockNuxtImport("useRoute", () => () => mockReactiveRouteWithPath(DHW_HEAT_SOURCE_BASE_PATH, mockRoute));
 	mockNuxtImport("navigateTo", () => mockNavigateTo);
 
@@ -124,12 +126,16 @@ describe("Heat source products page", () => {
 		mockFetch.mockReturnValue({
 			data: ref({ ...MOCKED_HEAT_PUMPS }),
 		});
+		mockClientFetch.mockResolvedValue(
+			{ technologyType: "AirSourceHeatPump", sinkType: "Water" },
+		);
 	});
 
 	afterEach(() => {
 		store.$reset();
 
 		mockFetch.mockReset();
+		mockClientFetch.mockReset();
 		mockRoute.mockReset();
 		mockNavigateTo.mockReset();
 	});
@@ -211,7 +217,7 @@ describe("Heat source products page", () => {
 				},
 			},
 		});
-		
+
 		mockRoute.mockReturnValue({
 			params: {
 				heatSource: "1",
@@ -320,16 +326,16 @@ describe("Heat source products page", () => {
 			},
 			path: "/0/heat-pump",
 		});
-	
+
 		await renderSuspended(Products);
-	
+
 		expect(screen.getAllByText("Small Heat Pump")).toBeDefined();
 		expect(screen.getAllByText("Medium Heat Pump")).toBeDefined();
 		expect(screen.getAllByText("Large Heat Pump")).toBeDefined();
 		expect(screen.getAllByText("Hybrid Heat Pump")).toBeDefined();
 		expect(screen.queryByText("Booster Heat Pump")).toBeNull();
 	});
-	
+
 	test("only shows booster heat pump types if a heat network has been added", async () => {
 		store.$patch({
 			spaceHeating: {
@@ -338,7 +344,7 @@ describe("Heat source products page", () => {
 				},
 			},
 		});
-	
+
 		mockRoute.mockReturnValue({
 			params: {
 				heatSource: "0",
@@ -346,7 +352,7 @@ describe("Heat source products page", () => {
 			},
 			path: "/0/heat-pump",
 		});
-	
+
 		await renderSuspended(Products);
 
 		expect(screen.queryAllByText("Small Heat Pump")).toHaveLength(0);
@@ -355,7 +361,7 @@ describe("Heat source products page", () => {
 		expect(screen.queryAllByText("Hybrid Heat Pump")).toHaveLength(0);
 		expect(screen.getAllByText("Booster Heat Pump")).toBeDefined();
 	});
-	
+
 	test("displays hint text to explain no booster heat pumps are on products page as no heat network has been added", async () => {
 		mockRoute.mockReturnValue({
 			params: {
@@ -364,12 +370,12 @@ describe("Heat source products page", () => {
 			},
 			path: "/0/heat-pump",
 		});
-	
+
 		await renderSuspended(Products);
-	
+
 		expect(screen.getByText("No booster heat pumps are shown in this list. They cannot be added as there is no heat network.")).toBeDefined();
 	});
-	
+
 	test("does not display hint text to explain no booster heat pumps are on products page if a heat network has been added", async () => {
 		store.$patch({
 			spaceHeating: {
@@ -378,7 +384,7 @@ describe("Heat source products page", () => {
 				},
 			},
 		});
-	
+
 		mockRoute.mockReturnValue({
 			params: {
 				heatSource: "0",
@@ -386,9 +392,9 @@ describe("Heat source products page", () => {
 			},
 			path: "/0/heat-pump",
 		});
-	
+
 		await renderSuspended(Products);
-	
+
 		expect(screen.queryByText("No booster heat pumps are shown in this list. They cannot be added as there is no heat network.")).toBeNull();
 	});
 });

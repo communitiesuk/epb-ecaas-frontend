@@ -263,7 +263,7 @@ const preheatedWaterStorageMap = new Map(preheatedWaterStorage);
 				v-if="model.typeOfWaterStorage !== undefined"
 				id="coldWaterSource"
 				type="govRadios"
-				label="Cold water source"
+				label="Water source"
 				:options="new Map([...preheatedWaterStorageMap, ...wwhrsMap, ...coldWaterSourcesMap])"
 				name="coldWaterSource"
 				validation="required"

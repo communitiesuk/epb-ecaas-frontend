@@ -29,6 +29,15 @@ export function useSelectHeatSourceProduct(_products: DisplayProduct[], _heatSou
 		}
 
 		if (heatSourceData.typeOfHeatSource === "heatPump") {
+			store.$patch((state) => {
+				const heatEmitters = state.spaceHeating.heatEmitters.data;
+				for (const emitter of heatEmitters) {
+					if (emitter.data.typeOfHeatEmitter === "wetDistributionSystem" && "heatSource" in emitter.data && emitter.data.heatSource === heatSourceData.id) {
+						emitter.complete = false;
+					}
+				}
+				state.spaceHeating.heatEmitters.complete = false;
+			});
 			const heatPumpProduct = product as (DisplayProduct | HeatPumpProduct | HybridHeatPumpProduct);
 
 			heatSourceData.typeOfHeatPump = heatPumpProductTypesMap[heatPumpProduct.technologyType as HeatPumpProductTypes];
@@ -117,6 +126,15 @@ export function useSelectHeatSourceProduct(_products: DisplayProduct[], _heatSou
 			const data = isDisplayProduct(heatPumpProduct)
 				? await useProductData(heatPumpProduct.id, true)
 				: heatPumpProduct;
+			if (heatSourceData.typeOfHeatPump === "airSource" && data && "sinkType" in data && data.sinkType === "Air") {
+				store.$patch((state) => {
+					for (const emitter of state.spaceHeating.heatEmitters.data) {
+						if (emitter.data.typeOfHeatEmitter === "wetDistributionSystem" && "heatSource" in emitter.data && emitter.data.heatSource === heatSourceData.id) {
+							emitter.data.heatSource = "";
+						}
+					}
+				});
+			}
 			heatSourceData.sinkType = data && "sinkType" in data ? data.sinkType : undefined;
 			if (data != undefined && "vesselType" in data && data.vesselType) {
 				if (waterStorage.length || (source === "spaceHeating" && dhwHeatSources.length)) {

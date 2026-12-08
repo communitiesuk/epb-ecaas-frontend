@@ -49,6 +49,7 @@ const heatSources = filterHeatSources(heatSource.data, props.exclude)
 			:validation-rules="validationRules"
 			:validation-messages="validationMessages"
 			:data-field="dataField">
+			<slot />
 			<div v-if="!heatSources.length"
 			>
 				<p class="govuk-error-message">{{ heatSource.data.length ? 'No compatible heat sources added' : 'No heat sources added' }}</p>
@@ -56,7 +57,6 @@ const heatSources = filterHeatSources(heatSource.data, props.exclude)
 					Click here to add a heat source
 				</NuxtLink>
 			</div>
-			<slot />
 		</FormKit>
 	</ClientOnly>
 </template>

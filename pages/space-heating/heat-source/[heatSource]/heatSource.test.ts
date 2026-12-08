@@ -13,9 +13,10 @@ const spaceHeatingHeatSourceRoute = (index: string) => `/space-heating/heat-sour
 
 vi.mock("uuid");
 
-const { mockFetch, navigateToMock } = vi.hoisted(() => ({
+const { mockFetch, mockClientFetch, navigateToMock } = vi.hoisted(() => ({
 	navigateToMock: vi.fn(),
 	mockFetch: vi.fn(),
+	mockClientFetch: vi.fn(),
 }));
 
 describe("heatSource", () => {
@@ -29,10 +30,12 @@ describe("heatSource", () => {
 
 	mockNuxtImport("navigateTo", () => navigateToMock);
 	mockNuxtImport("useFetch", () => mockFetch);
+	mockNuxtImport("$fetch", () => mockClientFetch);
 
 	afterEach(() => {
 		store.$reset();
 		mockFetch.mockReset();
+		mockClientFetch.mockReset();
 		navigateToMock.mockReset();
 	});
 
@@ -132,6 +135,7 @@ describe("heatSource", () => {
 			expect(screen.getByTestId("name")).toBeDefined();
 			expect(screen.queryByTestId("selectHeatPump")).toBeDefined();
 			expect(screen.getByTestId("maxFlowTemp")).toBeDefined();
+			expect(screen.getByTestId("hasBufferTank")).toBeDefined();
 		});
 
 		test("the 'Select a product' element navigates user to the products page", async () => {
@@ -144,6 +148,147 @@ describe("heatSource", () => {
 			await user.click(screen.getByTestId("chooseAProductButton"));
 
 			expect(navigateToMock).toHaveBeenCalledWith("/0/heat-pump"); //subject to change
+		});
+
+		test("buffer tank inputs only show when 'hasBufferTank' is yes", async () => {
+			await renderSuspended(HeatSourceForm, {
+				route: {
+					params: { "heatSource": "create" },
+				},
+			});
+
+			await user.click(screen.getByTestId("typeOfHeatSource_heatPump"));
+			const inputIds = [
+				"bufferTankDailyEnergyLoss",
+				"bufferTankVolume",
+				"bufferTankPumpFlowRate",
+				"bufferTankPumpPower",
+			];
+			for (const id of inputIds) {
+				expect(screen.queryByTestId(id)).toBeNull();
+			}
+
+			await user.click(screen.getByTestId("hasBufferTank_no"));
+			for (const id of inputIds) {
+				expect(screen.queryByTestId(id)).toBeNull();
+			}
+
+			await user.click(screen.getByTestId("hasBufferTank_yes"));
+			for (const id of inputIds) {
+				expect(screen.getByTestId(id)).toBeDefined();
+			}
+
+			await user.click(screen.getByTestId("hasBufferTank_no"));
+			for (const id of inputIds) {
+				expect(screen.queryByTestId(id)).toBeNull();
+			}
+		});
+
+		test("buffer tank inputs are shown and saved when there is a buffer tank", async () => {
+			store.$patch({
+				spaceHeating: {
+					heatSource: {
+						data: [{ data: heatPump1 }],
+					},
+				},
+			});
+
+			await renderSuspended(HeatSourceForm, { route: spaceHeatingHeatSourceRoute("0") });
+
+			expect(screen.queryByTestId("bufferTankVolume")).toBeNull();
+			await user.click(screen.getByTestId("hasBufferTank_yes"));
+			await user.type(screen.getByTestId("bufferTankDailyEnergyLoss"), "2.5");
+			await user.type(screen.getByTestId("bufferTankVolume"), "100");
+			await user.type(screen.getByTestId("bufferTankPumpFlowRate"), "12");
+			await user.type(screen.getByTestId("bufferTankPumpPower"), "0.5");
+			await user.tab();
+
+			expect(store.spaceHeating.heatSource.data[0]?.data).toMatchObject({
+				hasBufferTank: true,
+				bufferTankDailyEnergyLoss: unitValue(2.5, "kilowatt-hour"),
+				bufferTankVolume: unitValue(100, "litres"),
+				bufferTankPumpFlowRate: unitValue(12, "litres per minute"),
+				bufferTankPumpPower: unitValue(0.5, "kilowatt"),
+			});
+
+			await user.click(screen.getByTestId("hasBufferTank_no"));
+			expect(screen.queryByTestId("bufferTankVolume")).toBeNull();
+			expect(store.spaceHeating.heatSource.data[0]?.data).toMatchObject({ hasBufferTank: false });
+		});
+
+		test("buffer tank inputs are required when there is a buffer tank", async () => {
+			await renderSuspended(HeatSourceForm, {
+				route: {
+					params: { "heatSource": "create" },
+				},
+			});
+
+			await user.click(screen.getByTestId("typeOfHeatSource_heatPump"));
+			await user.click(screen.getByTestId("hasBufferTank_yes"));
+			await user.click(screen.getByTestId("saveAndComplete"));
+
+			expect(await screen.findByTestId("bufferTankDailyEnergyLoss_error")).toBeDefined();
+			expect(screen.getByTestId("bufferTankVolume_error")).toBeDefined();
+			expect(screen.getByTestId("bufferTankPumpFlowRate_error")).toBeDefined();
+			expect(screen.getByTestId("bufferTankPumpPower_error")).toBeDefined();
+		});
+
+		test("buffer tank inputs reject zero", async () => {
+			store.$patch({
+				spaceHeating: {
+					heatSource: {
+						data: [{ data: heatPump1 }],
+					},
+				},
+			});
+
+			await renderSuspended(HeatSourceForm, { route: spaceHeatingHeatSourceRoute("0") });
+			await user.click(screen.getByTestId("hasBufferTank_yes"));
+
+			const inputIds = [
+				"bufferTankDailyEnergyLoss",
+				"bufferTankVolume",
+				"bufferTankPumpFlowRate",
+				"bufferTankPumpPower",
+			];
+
+			for (const id of inputIds) {
+				await user.clear(screen.getByTestId(id));
+				await user.type(screen.getByTestId(id), "0");
+			}
+			await user.tab();
+			await user.click(screen.getByTestId("saveAndComplete"));
+
+			for (const id of inputIds) {
+				expect(await screen.findByTestId(`${id}_error`)).toBeDefined();
+			}
+			expect(navigateToMock).not.toHaveBeenCalled();
+		});
+
+		test("buffer tank inputs are prepopulated from unit values", async () => {
+			store.$patch({
+				spaceHeating: {
+					heatSource: {
+						data: [{
+							data: {
+								...heatPump1,
+								hasBufferTank: true,
+								bufferTankDailyEnergyLoss: unitValue(2.5, "kilowatt-hour"),
+								bufferTankVolume: unitValue(100, "litres"),
+								bufferTankPumpFlowRate: unitValue(12, "litres per minute"),
+								bufferTankPumpPower: unitValue(0.5, "kilowatt"),
+							},
+						}],
+					},
+				},
+			});
+
+			await renderSuspended(HeatSourceForm, { route: spaceHeatingHeatSourceRoute("0") });
+
+			expect(screen.getByTestId<HTMLInputElement>("bufferTankDailyEnergyLoss").value).toBe("2.5");
+			expect(screen.getByTestId<HTMLInputElement>("bufferTankVolume").value).toBe("100");
+			expect(screen.getByTestId<HTMLInputElement>("bufferTankPumpFlowRate").value).toBe("12");
+			expect(screen.getByTestId<HTMLInputElement>("bufferTankPumpPower").value).toBe("0.5");
 		});
 
 		test("non-booster heat pump data is saved to store state when form is valid", async () => {
@@ -1086,7 +1231,113 @@ describe("heatSource", () => {
 				expect(hotWaterHeatSources.length).toBe(0);
 				expect(waterStorageData.length).toBe(0);
 			});
+			test("changes to in progress when associated heat source PCDB selection changes", async () => {
+				const wetDistributionSystem: HeatEmittingData = {
+					id: "1234",
+					name: "Wet Distribution System 1",
+					typeOfHeatEmitter: "wetDistributionSystem",
+					heatSource: "heat-pump-id",
+					ecoDesignControllerClass: "1",
+					designFlowTemp: 55,
+					designTempDiffAcrossEmitters: 10,
+					hasVariableFlowRate: false,
+					designFlowRate: 100,
+					percentageRecirculated: 20,
+					emitters: [],
+				};
+				const originalHeapPump: Partial<HeatSourceData> = {
+					id: "heat-pump-id",
+					productReference: "some-product-reference",
+					typeOfHeatSource: "heatPump",
+				};
+				store.$patch({
+					spaceHeating: {
+						heatEmitters: {
+							data: [{
+								data: wetDistributionSystem,
+								complete: true,
+							}],
+							complete: true,
+						},
+						heatSource: {
+							data: [
+								{ data: originalHeapPump },
+							],
+						},
+					},
+				});
+				await renderSuspended(HeatSourceForm, { route: spaceHeatingHeatSourceRoute("0") });
+				const newProduct: Partial<DisplayProduct> = {
+					id: "NEW-PRODUCT-ID",
+					technologyType: "AirSourceHeatPump",
+				};
+				const { selectHeatSourceProduct } = useSelectHeatSourceProduct([], "heatPump");
+				await selectHeatSourceProduct(
+					newProduct as DisplayProduct,
+					(state) => state.spaceHeating.heatSource.data as EcaasForm<HeatSourceData>[],
+					0,
+				);
+				expect(store.spaceHeating.heatEmitters.data[0]!.complete).toBe(false);
+				expect(store.spaceHeating.heatEmitters.complete).toBe(false);
+			});
+			test("removes assiated heatpump if selected heatpump changes to air to air", async () => {
 
+				const wetDistributionSystem: HeatEmittingData = {
+					id: "1234",
+					name: "Wet Distribution System 1",
+					typeOfHeatEmitter: "wetDistributionSystem",
+					heatSource: "heat-pump-id",
+					ecoDesignControllerClass: "1",
+					designFlowTemp: 55,
+					designTempDiffAcrossEmitters: 10,
+					hasVariableFlowRate: false,
+					designFlowRate: 100,
+					percentageRecirculated: 20,
+					emitters: [],
+				};
+				const originalHeapPump: Partial<HeatSourceData> = {
+					id: "heat-pump-id",
+					productReference: "some-product-reference",
+					typeOfHeatSource: "heatPump",
+					typeOfHeatPump: "airSource",
+					sinkType: "Air",
+				};
+				store.$patch({
+					spaceHeating: {
+						heatEmitters: {
+							data: [{
+								data: wetDistributionSystem,
+								complete: true,
+							}],
+							complete: true,
+						},
+						heatSource: {
+							data: [
+								{ data: originalHeapPump },
+							],
+						},
+					},
+				});
+				await renderSuspended(HeatSourceForm, { route: spaceHeatingHeatSourceRoute("0") });
+				const newProduct: Partial<DisplayProduct> = {
+					displayProduct: true,
+					id: "NEW-PRODUCT-ID",
+					technologyType: "AirSourceHeatPump",
+				};
+				mockClientFetch.mockResolvedValue({
+					id: newProduct.id,
+					technologyType: newProduct.technologyType,
+					sinkType: "Air",
+				});
+				const { selectHeatSourceProduct } = useSelectHeatSourceProduct([], "heatPump");
+				await selectHeatSourceProduct(
+					newProduct as DisplayProduct,
+					(state) => state.spaceHeating.heatSource.data as EcaasForm<HeatSourceData>[],
+					0,
+				);
+				const emitterData = store.spaceHeating.heatEmitters.data[0]?.data;
+				expect(emitterData && "heatSource" in emitterData ? emitterData.heatSource : undefined).toBe("");
+			});
 			test("Renders HEM default product warning when default product is selected", async () => {
 				store.$patch({
 					spaceHeating: {
@@ -1165,6 +1416,7 @@ describe("heatSource", () => {
 				typeOfHeatPump: "airSource",
 				productReference: "HEATPUMP-SMALL",
 				maxFlowTemp: unitValue(30, "celsius"),
+				hasBufferTank: false,
 			};
 
 			store.$patch({

@@ -5,8 +5,9 @@ import type { BoilerProduct, DisplayProduct, HeatPumpProduct, PaginatedResult } 
 import { mockReactiveRouteWithPath } from "~/test-utils/mockReactiveRouteWithPath.ts";
 import Products from "./index.vue";
 
-const { mockFetch, mockRoute, mockNavigateTo } = vi.hoisted(() => ({
+const { mockFetch, mockClientFetch, mockRoute, mockNavigateTo } = vi.hoisted(() => ({
 	mockFetch: vi.fn(),
+	mockClientFetch: vi.fn(),
 	mockRoute: vi.fn(),
 	mockNavigateTo: vi.fn(),
 }));
@@ -21,6 +22,7 @@ describe("Heat source products page", () => {
 	const user = userEvent.setup();
 
 	mockNuxtImport("useFetch", () => mockFetch);
+	mockNuxtImport("$fetch", () => mockClientFetch);
 	mockNuxtImport("useRoute", () => () => mockReactiveRouteWithPath(SPACE_HEATING_HEAT_SOURCE_PATH, mockRoute));
 	mockNuxtImport("navigateTo", () => mockNavigateTo);
 
@@ -106,6 +108,9 @@ describe("Heat source products page", () => {
 			},
 		});
 
+		mockClientFetch.mockResolvedValue(
+			{ technologyType: "AirSourceHeatPump", sinkType: "Water" },
+		);
 		mockFetch.mockImplementation((url: string) => ({
 			data: ref(url === "/api/products"
 				? MOCKED_HEAT_PUMPS
@@ -115,6 +120,7 @@ describe("Heat source products page", () => {
 
 	afterEach(() => {
 		mockFetch.mockReset();
+		mockClientFetch.mockReset();
 		mockRoute.mockReset();
 
 		store.$reset();
@@ -338,9 +344,7 @@ describe("Heat source products page", () => {
 		mockFetch.mockReturnValueOnce({
 			data: ref(exhaustAirHeatPumpProduct),
 		});
-		mockFetch.mockReturnValueOnce({
-			data: ref({ id: "1000", technologyType: "ExhaustAirMvhrHeatPump", sinkType: "Water" }),
-		});
+		mockClientFetch.mockResolvedValueOnce({ id: "1000", technologyType: "ExhaustAirMvhrHeatPump", sinkType: "Water" });
 
 		await renderSuspended(Products);
 
@@ -423,9 +427,7 @@ describe("Heat source products page", () => {
 		};
 
 		mockFetch.mockReturnValueOnce({ data: ref(heatPumpProduct) });
-		mockFetch.mockReturnValueOnce({
-			data: ref({ id: "1000", technologyType: "AirSourceHeatPump", sinkType: "Water", vesselType: "Integral" }),
-		});
+		mockClientFetch.mockResolvedValueOnce({ id: "1000", technologyType: "AirSourceHeatPump", sinkType: "Water", vesselType: "Integral" });
 		mockNavigateTo.mockClear();
 
 		await renderSuspended(Products);
@@ -487,7 +489,7 @@ describe("Heat source products page", () => {
 		});
 		mockFetch.mockReset();
 		mockFetch.mockReturnValueOnce({ data: ref({ data: [product] }) });
-		mockFetch.mockReturnValue({ data: ref(productDetails) });
+		mockClientFetch.mockResolvedValue(productDetails);
 		mockNavigateTo.mockClear();
 
 		await renderSuspended(Products);
@@ -540,7 +542,7 @@ describe("Heat source products page", () => {
 		});
 
 		mockFetch.mockReturnValueOnce({ data: ref({ data: [product] }) });
-		mockFetch.mockReturnValue({ data: ref(productDetails) });
+		mockClientFetch.mockResolvedValue(productDetails);
 
 		await renderSuspended(Products);
 		await user.click(screen.getByTestId("selectProductButton_0"));

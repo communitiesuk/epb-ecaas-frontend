@@ -213,7 +213,7 @@ describe("Domestic hot water summary", () => {
 				"Storage cylinder volume": `5 ${litre.suffix}`,
 				"Daily standing loss": `1 ${kilowattHoursPerDay.suffix}`,
 				"Heater position in the cylinder": "0.8",
-				"Cold water source": "Mains water",
+				"Water source": "Mains water",
 			};
 
 			for (const [key, value] of Object.entries(expectedResult)) {
@@ -253,8 +253,8 @@ describe("Domestic hot water summary", () => {
 
 			await renderSuspended(Summary);
 
-			const lineResult = (await screen.findByTestId(`summary-preheatedWaterCylinder-cold-water-source`));
-			expect(lineResult.querySelector("dt")?.textContent).toBe("Cold water source");
+			const lineResult = (await screen.findByTestId(`summary-preheatedWaterCylinder-water-source`));
+			expect(lineResult.querySelector("dt")?.textContent).toBe("Water source");
 			expect(lineResult.querySelector("dd")?.textContent).toBe(`${wwhrs.data.name} (WWHRS)`);
 		});
 	});
@@ -361,7 +361,7 @@ describe("Domestic hot water summary", () => {
 				"Area of heat exchanger installed": `2.5 ${metresSquare.suffix}`,
 				"Heater position in the cylinder": "0.8",
 				"Thermostat position in the cylinder": "0.5",
-				"Cold water source": "Mains water",
+				"Water source": "Mains water",
 			};
 
 			for (const [key, value] of Object.entries(expectedResult)) {
@@ -389,7 +389,7 @@ describe("Domestic hot water summary", () => {
 				"Name": "Smart hot water cylinder",
 				"Product reference": "SMART-HOT-WATER-CYLINDER",
 				"Heater position in the cylinder": "0.3",
-				"Cold water source": "Mains water",
+				"Water source": "Mains water",
 			};
 
 			for (const [key, value] of Object.entries(expectedResult)) {
@@ -428,8 +428,8 @@ describe("Domestic hot water summary", () => {
 
 			await renderSuspended(Summary);
 
-			const lineResult = (await screen.findByTestId(`summary-hotWaterCylinder-cold-water-source`));
-			expect(lineResult.querySelector("dt")?.textContent).toBe("Cold water source");
+			const lineResult = (await screen.findByTestId(`summary-hotWaterCylinder-water-source`));
+			expect(lineResult.querySelector("dt")?.textContent).toBe("Water source");
 			expect(lineResult.querySelector("dd")?.textContent).toBe(`${wwhrs.data.name} (WWHRS)`);
 		});
 
@@ -458,8 +458,8 @@ describe("Domestic hot water summary", () => {
 
 			await renderSuspended(Summary);
 
-			const lineResult = (await screen.findByTestId(`summary-smartHotWaterCylinder-cold-water-source`));
-			expect(lineResult.querySelector("dt")?.textContent).toBe("Cold water source");
+			const lineResult = (await screen.findByTestId(`summary-smartHotWaterCylinder-water-source`));
+			expect(lineResult.querySelector("dt")?.textContent).toBe("Water source");
 			expect(lineResult.querySelector("dd")?.textContent).toBe(`${preheatedWaterCylinder.data.name} (Pre-heated water cylinder)`);
 		});
 	});

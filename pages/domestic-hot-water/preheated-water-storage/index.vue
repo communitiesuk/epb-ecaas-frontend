@@ -234,7 +234,7 @@ const wwhrsMap = new Map(wwhrs);
 				<FormKit
 					id="coldWaterSource"
 					type="govRadios"
-					label="Cold water source"
+					label="Water source"
 					:options="new Map([ ...wwhrsMap, ...coldWaterSourcesMap])"
 					name="coldWaterSource"
 					validation="required"
