@@ -207,7 +207,7 @@ export type SchemaJsonApiOnePointOneMeta = SchemaJsonApiOnePointOneMemberName | 
 
 export type SchemaVersions = "0.1.0";
 
-export type SchemaFhsInputSchema = {
+export type SchemaFhsInputAllowingTypeGenSchema = {
 	/**
      * Metadata for the input file
      */
@@ -217,9 +217,6 @@ export type SchemaFhsInputSchema = {
          */
 		hem_core_version?: string;
 	};
-	/**
-     * Indication for whether Part G has been complied with
-     */
 	PartGcompliance: boolean;
 	PartO_active_cooling_required?: boolean;
 	/**
@@ -259,165 +256,126 @@ export type SchemaFhsInputSchema = {
 	KitchenExtractorHoodExternal: boolean;
 	ExternalConditions: {
 		shading_segments: Array<{
-			/**
-             * Starting angle of the shading segment (clockwise). (unit: °)
-             */
 			start360: number;
-			/**
-             * The end angle of the shading segment (clockwise). (unit: °)
-             */
 			end360: number;
 			shading?: Array<{
 				type: "obstacle" | "overhang";
-				/**
-                 * Height of the shading object. (Unit: m)
-                 */
 				height: number;
-				/**
-                 * Distance of the shading object from the building. (Unit: m)
-                 */
 				distance: number;
 			}>;
 		}>;
 	};
 	Appliances: {
-		[key: string]: unknown | "Not Installed" | "Default";
+		Oven?: SchemaApplianceValue;
+		Hobs?: SchemaApplianceValue;
+		Kettle?: SchemaApplianceValue;
+		Microwave?: SchemaApplianceValue;
+		"Fridge-Freezer"?: SchemaApplianceValue;
+		Dishwasher?: SchemaApplianceValue;
+		Clothes_washing?: SchemaApplianceValue;
+		Clothes_drying?: SchemaApplianceValue;
+		Fridge?: SchemaApplianceValue;
+		Freezer?: SchemaApplianceValue;
 	};
-	ColdWaterSource: unknown & {
+	ColdWaterSource: {
 		/**
-         * The content of this object can be blank, as the FHS wrapper will generate the HEM ColdWaterSource.
+         * Potentially incomplete - header tank properties were inferred from example input files
          */
-		"header tank"?: {
-			[key: string]: unknown;
-		};
+		"header tank": SchemaHeaderTankOrMainsWater;
+	} | {
 		/**
-         * The content of this object can be blank, as the FHS wrapper will generate the HEM ColdWaterSource.
+         * Potentially incomplete - mains water properties were inferred from example input files
          */
-		"mains water"?: {
-			[key: string]: unknown;
-		};
+		"mains water": SchemaHeaderTankOrMainsWater;
 	};
 	PreHeatedWaterSource?: {
-		"preheated tank": unknown & {
+		"preheated tank": (SchemaStorageTank | SchemaSmartHotWaterTank) & {
 			type: "StorageTank" | "SmartHotWaterTank";
 			ColdWaterSource: string;
 			init_temp: number;
 		};
 	};
 	EnergySupply: {
-		"mains elec": SchemaElectricityFuelProperties;
-		[key: string]: (unknown & {
-			fuel: "mains_gas" | "electricity" | "LPG_bulk" | "LPG_bottled" | "LPG_condition_11F";
-		}) | SchemaElectricityFuelProperties;
+		[key: string]: SchemaEnergySupplyGas | SchemaEnergySupplyElectricity | SchemaEnergySupplyOther;
 	};
 	OnSiteGeneration?: {
 		[key: string]: {
 			type: "PhotovoltaicSystem";
-			/**
-             * Peak power; represents the electrical power of a photovoltaic system with a given area for a solar irradiance of 1 kW/m² on this surface (at 25 degrees) (unit: kW)
-             */
 			peak_power: number;
 			ventilation_strategy: "unventilated" | "moderately_ventilated" | "strongly_or_forced_ventilated" | "rear_surface_free";
-			/**
-             * The tilt angle (inclination) of the PV panel from horizontal, measured upwards facing, 0 to 90 (unit: ˚)
-             */
 			pitch: number;
-			/**
-             * The orientation angle of the inclined surface, expressed as the geographical azimuth angle of the horizontal projection of the inclined surface normal, 0 to 360 (unit: ˚)
-             */
 			orientation360: number;
-			/**
-             * The distance between the ground and the lowest edge of the PV array (unit: m)
-             */
 			base_height: number;
-			/**
-             * Height of the PV array (unit: m)
-             */
 			height: number;
-			/**
-             * Width of the PV panel (unit: m)
-             */
 			width: number;
-			/**
-             * References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply
-             */
 			EnergySupply: string;
 			shading: SchemaWindowShading;
-			/**
-             * Peak power; represents the peak electrical DC power input to the inverter (unit: kW)
-             */
 			inverter_peak_power_dc: number;
-			/**
-             * Peak power; represents the peak electrical AC power output from the inverter (unit: kW)
-             */
 			inverter_peak_power_ac: number;
-			/**
-             * Whether the inverter is considered inside the building
-             */
 			inverter_is_inside: boolean;
 			inverter_type: "string_inverter" | "optimised_inverter";
 		};
 	};
 	HotWaterSource: {
-		"hw cylinder"?: unknown & {
-			type: "StorageTank" | "SmartHotWaterTank" | "CombiBoiler" | "PointOfUse" | "HIU" | "HeatBattery";
-		};
+		"hw cylinder"?: ({
+			type: "StorageTank";
+		} & SchemaStorageTank) | SchemaSmartHotWaterTank | SchemaPointOfUse | SchemaHiu | SchemaCombiBoiler | SchemaHeatBattery;
 	};
-	/**
-     * Dictionary of available wet heat sources, keyed by user-defined names (e.g., 'boiler', 'hp', 'HeatNetwork', 'hb1'). Other models reference these keys via their heat_source_wet fields.
-     */
 	HeatSourceWet?: {
-		[key: string]: unknown & {
-			type: "HeatPump" | "Boiler" | "HIU" | "HeatBattery";
+		[key: string]: ({
+			is_heat_network?: true;
 			/**
-             * Is this HeatSourceWet a heat network? Put false if it is a HeatPump that is supplied by a HeatNetwork. In that case you will instead describe the heat network source under EnergySupply_heat_network not the EnergySupply of the pump
+             * What type of heat network is present?
              */
-			is_heat_network: boolean;
-		};
-	};
-	HotWaterDemand: {
-		Shower?: {
-			[key: string]: {
-				type: "MixerShower" | "InstantElecShower";
-				/**
-                 * References a key (e.g., "mains water") in $.ColdWaterSource
-                 */
-				ColdWaterSource: "header tank" | "mains water";
+			heat_network_type: "sleeved DHN" | "unsleeved DHN" | "communal";
+			EnergySupply?: string | {
+				name: string;
+				is_export_capable: boolean;
+				factor: {
+					"Emissions Factor kgCO2e/kWh": number;
+					"Emissions Factor kgCO2e/kWh including out-of-scope emissions": number;
+					"Primary Energy Factor kWh/kWh delivered": number;
+				};
 			};
+			/**
+             * Reference to the heat network in the HEM database
+             *
+             * A unique (product) reference to a heat network held within the HEM database (PCDB)
+             */
+			heat_network_reference: string;
+			/**
+             * Name of the sub heat network
+             *
+             * The name of a sub heat network that is part of the heat network referenced by heat_network_reference
+             */
+			sub_heat_network_name: string;
+		} | {
+			is_heat_network?: false;
+			EnergySupply?: string;
+		}) & (SchemaHeatSourceWetHeatPump | SchemaHeatSourceWetBoiler | SchemaHeatSourceWetHeatBattery | SchemaHeatSourceWetHiu);
+	};
+	HotWaterDemand?: {
+		Shower?: {
+			[key: string]: SchemaMixerShower | SchemaInstantElecShower;
 		};
 		Bath?: {
 			[key: string]: {
-				/**
-                 * Volume held by bath (unit: litre)
-                 */
 				size: number;
-				/**
-                 * References a key (e.g., "mains water") in $.ColdWaterSource
-                 */
 				ColdWaterSource: "header tank" | "mains water";
-				/**
-                 * Reference to HotWaterSource object that provides hot water to this bath.
-                 */
 				HotWaterSource?: string;
 			};
 		};
 		Other: {
 			[key: string]: {
-				/**
-                 * Tap/outlet flow rate (unit: litre/minute)
-                 */
 				flowrate: number;
-				/**
-                 * References a key (e.g., "mains water") in $.ColdWaterSource
-                 */
 				ColdWaterSource: "header tank" | "mains water";
-				/**
-                 * Reference to HotWaterSource object that provides hot water to this tapping point.
-                 */
 				HotWaterSource?: string;
 			};
 		};
 	};
+	/**
+     * Potentially incomplete
+     */
 	Events: {
 		[key: string]: unknown;
 	};
@@ -429,19 +387,10 @@ export type SchemaFhsInputSchema = {
              * A unique reference to a product held within the HEM database (PCDB)
              */
 			product_reference: string;
-			/**
-             * References a key (e.g., "mains water") in $.ColdWaterSource
-             */
 			ColdWaterSource: "header tank" | "mains water";
 		} | (unknown & {
 			type: "WWHRS_Instantaneous";
-			/**
-             * References a key (e.g., "mains water") in $.ColdWaterSource
-             */
 			ColdWaterSource: "header tank" | "mains water";
-			/**
-             * Test flow rates in litres per minute (e.g., [5, 7, 9, 11, 13])
-             */
 			flow_rates: Array<number>;
 			/**
              * Measured efficiencies for System A at the test flow rates
@@ -478,152 +427,78 @@ export type SchemaFhsInputSchema = {
 		});
 	};
 	SpaceHeatSystem: {
-		[key: string]: unknown & {
-			type: "ElecStorageHeater" | "InstantElecHeater" | "WetDistribution" | "WarmAir";
-		};
+		[key: string]: SchemaElecStorageHeater | SchemaElecStorageHeaterWithProductReference | SchemaInstantElecHeater | SchemaWetDistribution | SchemaWarmAir;
 	};
 	SpaceCoolSystem?: {
 		[key: string]: {
 			type: "AirConditioning";
-			/**
-             * Maximum cooling capacity of the system (unit: kW)
-             */
 			cooling_capacity: number;
-			/**
-             * Efficiency of the air conditioning system. SEER (Seasonal energy efficiency ratio)
-             */
 			efficiency: number;
-			/**
-             * Convective fraction for cooling
-             */
 			frac_convective: number;
-			/**
-             * References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply
-             */
 			EnergySupply: string;
 			advanced_start?: number;
 			temp_setback?: number;
 		};
 	};
-	General: {
+	General: ({
+		build_type: "flat";
+		/**
+         * Number of storeys, within the entire building, that contain dwellings. This should be greater than or equal to storeys_in_dwelling.
+         */
+		storeys_in_building: number;
+	} | {
+		build_type: "house";
+	}) & {
 		/**
          * Number of storeys within this dwelling
          */
 		storeys_in_dwelling: number;
-		build_type: "flat" | "house";
 	};
 	InfiltrationVentilation: {
-		/**
-         * Indicates the exposure to wind of an air flow path on a facade (can can be open, normal and shielded)
-         */
 		shield_class: "Open" | "Normal" | "Shielded";
 		terrain_class: "OpenWater" | "OpenField" | "Suburban" | "Urban";
-		/**
-         * Base height of the ventilation zone relative to ground (unit: m)
-         */
 		ventilation_zone_base_height: number;
-		/**
-         * Altitude of dwelling above sea level (unit: m)
-         */
 		altitude: number;
-		/**
-         * Minimum ACH (Air Changes per Hour) limit
-         */
 		ach_min_static_calcs?: number;
-		/**
-         * Maximum ACH (Air Changes per Hour) limit
-         */
 		ach_max_static_calcs?: number;
 		noise_nuisance: boolean;
-		/**
-         * Provides details about available non-mechanical ventilation systems
-         */
 		Vents: {
 			[key: string]: {
-				/**
-                 * Mid height of air flow path relative to ventilation zone (unit: m)
-                 */
 				mid_height_air_flow_path: number;
-				/**
-                 * Equivalent area of a vent (unit: cm2)
-                 */
 				area_cm2: number;
-				/**
-                 * The orientation angle of the inclined surface, expressed as the geographical azimuth angle of the horizontal projection of the inclined surface normal, 0 to 360 (unit: ˚)
-                 */
 				orientation360: number;
-				/**
-                 * Tilt angle of the surface from horizontal, between 0 and 180, where 0 means the external surface is facing up, 90 means the external surface is vertical and 180 means the external surface is facing down (unit: ˚)
-                 */
 				pitch: number;
 			};
 		};
 		Leaks: {
-			/**
-             * Height of ventilation zone (unit: m)
-             */
 			ventilation_zone_height: number;
-			/**
-             * Reference pressure difference (unit: Pa)
-             */
 			test_pressure: "Standard" | "Pulse test only";
-			/**
-             * Flow rate through (unit: m³/h.m²)
-             */
 			test_result: number;
-			/**
-             * Reference area of the envelope airtightness index
-             */
 			env_area: number;
 		};
-		/**
-         * Provides details about available mechanical ventilation systems
-         */
 		MechanicalVentilation?: {
 			[key: string]: (({
 				vent_type: "MVHR";
-				/**
-                 * Location of the MVHR unit (inside or outside the thermal envelope)
-                 */
 				mvhr_location: "inside" | "outside";
-				/**
-                 * List of ductworks installed in this ventilation system
-                 */
-				ductwork: Array<unknown & {
-					/**
-                     * Whether the cross-section of duct is circular or rectangular (square)
-                     */
-					cross_section_shape: "circular" | "rectangular";
+				ductwork: Array<({
+					cross_section_shape: "circular";
+				} | {
+					cross_section_shape: "rectangular";
+				}) & {
 					/**
                      * Cross-sectional perimeter length of rectangular ductwork (unit: mm)
                      */
 					duct_perimeter_mm?: number;
-					/**
-                     * (unit: mm)
-                     */
 					internal_diameter_mm?: number;
-					/**
-                     * (unit: mm)
-                     */
 					external_diameter_mm?: number;
-					/**
-                     * (unit: m)
-                     */
 					length: number;
-					/**
-                     * Thermal conductivity of the insulation (unit: W / m K)
-                     */
 					insulation_thermal_conductivity: number;
-					/**
-                     * (unit: mm)
-                     */
 					insulation_thickness_mm: number;
 					reflective: boolean;
 					duct_type: "supply" | "extract" | "intake" | "exhaust";
 				}>;
-				/**
-                 * Position data for MVHR intake
-                 */
+				measured_fan_power?: number;
+				measured_air_flow_rate?: number;
 				position_intake: {
 					/**
                      * Mid height of air flow path relative to ventilation zone (unit: m)
@@ -638,9 +513,6 @@ export type SchemaFhsInputSchema = {
                      */
 					pitch: number;
 				};
-				/**
-                 * Position data for MVHR exhaust or MEV extract
-                 */
 				position_exhaust: {
 					/**
                      * Mid height of air flow path relative to ventilation zone (unit: m)
@@ -655,8 +527,6 @@ export type SchemaFhsInputSchema = {
                      */
 					pitch: number;
 				};
-				measured_fan_power?: number;
-				measured_air_flow_rate?: number;
 			} | (({
 				/**
                  * Mid height of air flow path relative to ventilation zone (unit: m)
@@ -692,7 +562,15 @@ export type SchemaFhsInputSchema = {
                  * Whether the system is installed in a kitchen or in another wet room that is not a kitchen
                  */
 				installation_location: "kitchen" | "other_wet_room";
-			}) | (({
+			}) | ({
+				vent_type: "Centralised continuous MEV";
+				measured_fan_power?: number;
+				measured_air_flow_rate?: number;
+				/**
+                 * Whether the duct size is 125mm or greater, or less than 125mm. These two options can be standardly referenced as '125mm diameter or 204 x 60mm (rectangular) or larger' and '100mm diameter or 100 x 50mm (rectangular)' respectively, but the cut-off point should be 125mm. This optional field is not passed to the FHS wrapper, but is used as a tiebreak if the referenced product in the HEM database has test data for multiple duct sizes (and therefore is not optional if this is the case).
+                 */
+				indicated_duct_size?: "125mm_or_larger" | "smaller_than_125mm";
+			} & ({
 				/**
                  * Mid height of air flow path relative to ventilation zone (unit: m)
                  */
@@ -710,34 +588,23 @@ export type SchemaFhsInputSchema = {
 					/**
                      * Mid height of air flow path relative to ventilation zone (unit: m)
                      */
-					mid_height_air_flow_path?: number;
+					mid_height_air_flow_path: number;
 					/**
                      * The orientation angle of the inclined surface, expressed as the geographical azimuth angle of the horizontal projection of the inclined surface normal, 0 to 360 (unit: ˚)
                      */
-					orientation360?: number;
+					orientation360: number;
 					/**
                      * Tilt angle of the surface from horizontal, between 0 and 180, where 0 means the external surface is facing up, 90 means the external surface is vertical and 180 means the external surface is facing down (unit: ˚)
                      */
-					pitch?: number;
+					pitch: number;
 				};
-			}) & {
-				vent_type: "Centralised continuous MEV";
-				measured_fan_power?: number;
-				measured_air_flow_rate?: number;
-				/**
-                 * Whether the duct size is 125mm or greater, or less than 125mm. These two options can be standardly referenced as '125mm diameter or 204 x 60mm (rectangular) or larger' and '100mm diameter or 100 x 50mm (rectangular)' respectively, but the cut-off point should be 125mm. This optional field is not passed to the FHS wrapper, but is used as a tiebreak if the referenced product in the HEM database has test data for multiple duct sizes (and therefore is not optional if this is the case).
-                 */
-				indicated_duct_size?: "125mm_or_larger" | "smaller_than_125mm";
-			})) & {
+			}))) & {
 				/**
                  * Reference to the product in the HEM database
                  *
                  * A unique reference to a product held within the HEM database (PCDB)
                  */
 				product_reference: string;
-				/**
-                 * References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply
-                 */
 				EnergySupply: string;
 				/**
                  * Design outdoor air flow rate (m3/hr)
@@ -747,42 +614,15 @@ export type SchemaFhsInputSchema = {
                  * Whether or not this system was installed under an approved installation scheme
                  */
 				installed_under_approved_scheme: boolean;
-			}) | (unknown & {
-				design_zone_cooling_covered_by_mech_vent?: number;
-				design_zone_heating_covered_by_mech_vent?: number;
-				vent_type: "Decentralised continuous MEV" | "Centralised continuous MEV" | "MVHR" | "Intermittent MEV";
-				/**
-                 * References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply
-                 */
-				EnergySupply: string;
-				/**
-                 * Design outdoor air flow rate (m3/hr)
-                 */
-				design_outdoor_air_flow_rate: number;
-				/**
-                 * Sfp In Use Factor
-                 *
-                 * Adjustment factor to be applied to SFP to account for e.g. type of ducting. Typical range 1 - 2.5
-                 */
-				SFP_in_use_factor?: number;
-			});
+			}) | SchemaMechVentMvhr | SchemaMechVentDecentralisedContinuousMev | SchemaMechVentIntermittentMev | SchemaMechVentCentralisedContinuousMev;
 		};
 	};
 	Zone: {
 		[key: string]: {
-			/**
-             * Heating system details of the zone. References a key in $.SpaceHeatSystem
-             */
 			SpaceHeatSystem?: string | Array<string>;
-			/**
-             * Cooling system details of the zone. References a key in $.SpaceCoolSystem
-             */
 			SpaceCoolSystem?: string | Array<string>;
 			livingroom_area: number;
 			restofdwelling_area: number;
-			/**
-             * Total volume of the zone. (Unit: m³)
-             */
 			volume: number;
 			Lighting: {
 				bulbs: Array<{
@@ -791,32 +631,28 @@ export type SchemaFhsInputSchema = {
 					efficacy: number;
 				}>;
 			};
-			/**
-             * Dictionary of building elements present in the zone (e.g. walls, floors, windows, etc.).
-             */
 			BuildingElement: {
-				[key: string]: unknown & {
-					type: "BuildingElementAdjacentConditionedSpace" | "BuildingElementAdjacentUnconditionedSpace_Simple" | "BuildingElementGround" | "BuildingElementOpaque" | "BuildingElementPartyWall" | "BuildingElementTransparent";
-					/**
-                     * Thermal resistance (m².K/W), must be positive if provided
-                     */
-					thermal_resistance_construction?: number;
-					/**
-                     * U-value (W/m²·K), must be positive if provided
-                     */
+				[key: string]: {
+					thermal_resistance_construction: number;
 					u_value?: number;
+				} | {
+					thermal_resistance_construction?: number;
+					u_value: number;
 				};
 			};
-			/**
-             * Overall heat transfer coefficient of the thermal bridge (in W/K), or dictionary of linear thermal transmittance details of the thermal bridges in the zone.
-             */
 			ThermalBridging: {
-				[key: string]: unknown & {
-					type: "ThermalBridgeLinear" | "ThermalBridgePoint";
-				};
+				[key: string]: SchemaThermalBridgeLinear | SchemaThermalBridgePoint;
 			};
 		};
 	};
+};
+
+export type SchemaApplianceValue = "Not Installed" | "Default";
+
+export type SchemaBasementCommon = {
+	thickness_walls: number;
+	depth_basement_floor: number;
+	thermal_resist_walls_base: number;
 };
 
 /**
@@ -845,62 +681,681 @@ export type SchemaBoilerCostScheduleHybrid = {
 	cost_schedule_time_series_step: number;
 };
 
-export type SchemaElectricityFuelProperties = unknown & {
+export type SchemaBuildingElementAdjacentCommon = {
+	pitch: number;
 	/**
-     * Priority
+     * Areal heat capacity of the full construction, as a qualitative class or a numeric value in J/(m²·K).
      */
-	priority?: Array<SchemaEnergySupplyPriorityEntry>;
-	is_export_capable?: boolean;
+	areal_heat_capacity: "Very light" | "Light" | "Medium" | "Heavy" | "Very heavy" | number;
+	mass_distribution_class: SchemaMassDistributionClass;
+	/**
+     * Net area of the element, in m².
+     */
+	area: number;
+};
+
+export type SchemaBuildingElementAdjacentConditionedSpace = SchemaBuildingElementAdjacentCommon & {
+	type: "BuildingElementAdjacentConditionedSpace";
+	/**
+     * Is the adjacent space within the dwelling being modelled?
+     */
+	is_adjacent_space_within_dwelling: boolean;
+};
+
+export type SchemaBuildingElementAdjacentUnconditionedSpaceSimple = SchemaBuildingElementAdjacentCommon & {
+	type: "BuildingElementAdjacentUnconditionedSpace_Simple";
+	thermal_resistance_unconditioned_space: number;
+};
+
+export type SchemaBuildingElementGround = (SchemaSlabNoEdgeInsulation | SchemaSlabEdgeInsulation | SchemaSuspendedFloor | SchemaHeatedBasement | SchemaUnheatedBasement) & {
+	type: "BuildingElementGround";
+	total_area: number;
+	thickness_walls: number;
+	perimeter: number;
+	psi_wall_floor_junc: number;
+	thermal_resistance_floor_construction: number;
+	areal_heat_capacity: "Very light" | "Light" | "Medium" | "Heavy" | "Very heavy";
+	mass_distribution_class: SchemaMassDistributionClass;
+	area: number;
+};
+
+export type SchemaBuildingElementOpaque = {
+	type: "BuildingElementOpaque";
+	pitch: number;
+	/**
+     * is_unheated_pitched_roof is required when the pitch is up to 60
+     */
+	is_unheated_pitched_roof?: boolean;
+	/**
+     * is_external_door is required when the pitch is between 60 - 120
+     */
+	is_external_door?: boolean;
+	colour?: "Light" | "Intermediate" | "Dark";
+	areal_heat_capacity: "Very light" | "Light" | "Medium" | "Heavy" | "Very heavy";
+	mass_distribution_class: SchemaMassDistributionClass;
+	/**
+     * Degrees from north. Required for any element with a non-flat (0 or 180) pitch
+     */
+	orientation360?: number;
+	base_height: number;
+	height: number;
+	width: number;
+	area: number;
+};
+
+export type SchemaBuildingElementPartyWall = ({
+	/**
+     * PartyWallCavityType
+     *
+     * Types of party wall cavity configurations
+     */
+	party_wall_cavity_type: "unfilled_unsealed" | "unfilled_sealed" | "filled_unsealed";
+	/**
+     * Type of party wall lining. Required only when party_wall_cavity_type is unfilled_unsealed, unfilled_sealed, or filled_unsealed
+     */
+	party_wall_lining_type: SchemaPartyWallLiningType;
+} | {
+	/**
+     * PartyWallCavityType
+     *
+     * Types of party wall cavity configurations
+     */
+	party_wall_cavity_type: "solid" | "filled_sealed";
+}) & {
+	type: "BuildingElementPartyWall";
+	/**
+     * Area
+     *
+     * Area of the building element (m²), must be positive
+     */
+	area: number;
+	areal_heat_capacity: "Very light" | "Light" | "Medium" | "Heavy" | "Very heavy";
+	mass_distribution_class: SchemaMassDistributionClass;
+	/**
+     * Pitch
+     *
+     * Tilt angle of the surface from horizontal, between 60 and 120 degrees (wall range), where 90 means vertical (unit: °)
+     */
+	pitch: number;
+	/**
+     * Type of party wall cavity construction affecting heat loss through air movement
+     */
+	party_wall_cavity_type: SchemaPartyWallCavityType;
+	/**
+     * Whole-element (room-to-room) thermal transmittance of the party wall, in W/(m²·K), covering both leaves. Used only for the Building Regulations compliance report; it is not used in the HEM energy calculation, which derives party-wall heat loss from thermal_resistance_construction and party_wall_cavity_type. It is not derivable from those inputs, which describe the construction only to the wall's midpoint, so it is authored by the assessor from the full build-up. Only a sanity range is applied here; the limiting fabric standard is enforced by the compliance report.
+     */
+	u_value_whole_wall: number;
+};
+
+export type SchemaBuildingElementTransparent = {
+	type: "BuildingElementTransparent";
+	pitch: number;
+	frame_area_fraction: number;
+	g_value: number;
+	security_risk: boolean;
+	window_part_list?: Array<{
+		free_area_height: number;
+		mid_height: number;
+		max_window_open_area: number;
+	}>;
+	shading: SchemaWindowShading;
+	treatment?: Array<{
+		type: "curtains" | "blinds";
+		controls: "auto_motorised" | "manual";
+		delta_r: number;
+		trans_red: number;
+	}>;
+	orientation360?: number;
+	base_height: number;
+	height: number;
+	width: number;
+};
+
+export type SchemaColdWaterSource = {
+	ColdWaterSource: "header tank" | "mains water";
+};
+
+export type SchemaCombiBoiler = ({
+	/**
+     * Reference to the product in the HEM database
+     *
+     * A unique reference to a product held within the HEM database (PCDB)
+     */
+	product_reference: string;
+	ColdWaterSource: "header tank" | "mains water";
+	/**
+     * Heatsourcewet
+     *
+     * References a key (e.g., 'boiler', 'hp', 'HeatNetwork', 'hb1') in $.HeatSourceWet
+     */
+	HeatSourceWet: string;
+	/**
+     * References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply. It is encouraged that this reference be explicitly provided here if possible. If provided, this energy supply reference will be checked for fuel compatibility with the fuel indicated within the HEM database (PCDB). If not provided, an energy supply will be inferred from the fuel indicated by the product data in the PCDB, and a) if the fuel is not electricity, and there is not exactly one unambiguous energy supply provided to select, an error will be returned; and b) if the fuel is electricity, the implied main electricity supply will be used.
+     */
+	EnergySupply?: string;
+} | {
+	ColdWaterSource: "header tank" | "mains water";
+	/**
+     * Heatsourcewet
+     *
+     * References a key (e.g., 'boiler', 'hp', 'HeatNetwork', 'hb1') in $.HeatSourceWet
+     */
+	HeatSourceWet: string;
+	/**
+     * Type of separate domestic hot water test performed on the combi boiler (M&L, M&S, M_only, or No_additional_tests)
+     */
+	separate_DHW_tests: "M&L" | "M&S" | "M_only" | "No_additional_tests";
+	/**
+     * Rejected Energy 1
+     *
+     * Rejected energy factor 1 for combi boiler efficiency calculations (unit: kWh)
+     */
+	rejected_energy_1: number | null;
+	/**
+     * Rejected Factor 3
+     *
+     * Rejected energy factor 3 for combi boiler efficiency calculations (dimensionless)
+     */
+	rejected_factor_3?: number | null;
+	/**
+     * Storage Loss Factor 1
+     *
+     * Storage loss factor 1 for combi boiler efficiency calculations (unit: kWh/day)
+     */
+	storage_loss_factor_1?: number | null;
+	/**
+     * Storage Loss Factor 2
+     *
+     * Storage loss factor 2 for combi boiler efficiency calculations (dimensionless)
+     */
+	storage_loss_factor_2?: number | null;
+}) & {
+	type: "CombiBoiler";
+};
+
+export type SchemaDryCoreBattery = {
+	type: "HeatBattery";
+	battery_type: "dry_core";
+	electricity_circ_pump: number;
+	electricity_standby: number;
+	/**
+     * Charging power (kW)
+     */
+	pwr_in: number;
+	/**
+     * Rated instantaneous power output (kW)
+     */
+	rated_power_instant: number;
+	/**
+     * Heat storage capacity (kWh)
+     */
+	heat_storage_capacity: number;
+	EnergySupply: string;
+	number_of_units: number;
+	/**
+     * Lookup table for minimum output based on charge level
+     */
+	dry_core_min_output: Array<[
+		number,
+		number,
+	]>;
+	/**
+     * Lookup table for maximum output based on charge level
+     */
+	dry_core_max_output: Array<[
+		number,
+		number,
+	]>;
+	/**
+     * Fan power (W)
+     */
+	fan_pwr: number;
+};
+
+export type SchemaEcoDesignControllerNoWeatherCompensator = {
+	ecodesign_control_class: 1 | 4 | 5 | 8;
+	min_outdoor_temp?: number;
+	max_outdoor_temp?: number;
+	min_flow_temp?: number;
+};
+
+export type SchemaEcoDesignControllerWeatherCompensator = {
+	ecodesign_control_class: 2 | 3 | 6 | 7;
+	min_outdoor_temp: number;
+	max_outdoor_temp: number;
+	min_flow_temp: number;
+};
+
+export type SchemaElecStorageHeater = ({
+	air_flow_type: "fan-assisted";
+	fan_pwr: number;
+} | {
+	air_flow_type: "damper-only";
+}) & {
+	type: "ElecStorageHeater";
+	pwr_in: number;
+	rated_power_instant: number;
+	storage_capacity: number;
+	frac_convective: number;
+	n_units: number;
+	EnergySupply: string;
+	Zone: string;
+	dry_core_min_output: Array<Array<number>>;
+	dry_core_max_output: Array<Array<number>>;
+};
+
+export type SchemaElecStorageHeaterWithProductReference = {
+	type: "ElecStorageHeater";
+	/**
+     * Reference to the product in the HEM database
+     *
+     * A unique reference to a product held within the HEM database (PCDB)
+     */
+	product_reference: string;
+	n_units: number;
+	/**
+     * The zone where the unit(s) is/are installed. References a key in $.Zone.
+     */
+	Zone: string;
+	/**
+     * References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply. It is encouraged that this reference be explicitly provided here if possible. If provided, this energy supply reference will be checked for fuel compatibility with the fuel indicated within the HEM database (PCDB). If not provided, an energy supply will be inferred from the fuel indicated by the product data in the PCDB, and a) if the fuel is not electricity, and there is not exactly one unambiguous energy supply provided to select, an error will be returned; and b) if the fuel is electricity, the implied main electricity supply will be used.
+     */
+	EnergySupply?: string;
+};
+
+export type SchemaElectricBattery = {
+	capacity: number;
+	charge_discharge_efficiency_round_trip: number;
+	minimum_charge_rate_one_way_trip: number;
+	maximum_charge_rate_one_way_trip: number;
+	maximum_discharge_rate_one_way_trip: number;
+	battery_location: "inside" | "outside";
+};
+
+export type SchemaEnergySupplyElectricity = ({
+	is_export_capable: false;
+	power_limit_export?: unknown;
+} | {
 	/**
      * Maximum AC power exportable to the grid, typically a Distribution Network Operator limit enforced by a G100-compliant export limitation device. Applies to the whole supply: generation surplus and battery discharge share the limit. Generation surplus above the limit is curtailed, and battery discharge is throttled so that unexported energy is retained as charge. Omit for no limit, leaving the inverter's AC capacity as the only ceiling (unit: kW).
      */
 	power_limit_export?: number;
-	ElectricBattery?: {
-		/**
-         * The maximum capacity of the battery (unit: kWh)
-         */
-		capacity: number;
-		/**
-         * Charge/discharge round trip efficiency of battery system (greater than 0, up to 1)
-         */
-		charge_discharge_efficiency_round_trip: number;
-		/**
-         * The minimum charge rate one way trip the battery allows (unit: kW)
-         */
-		minimum_charge_rate_one_way_trip: number;
-		/**
-         * The maximum charge rate one way trip the battery allows (unit: kW)
-         */
-		maximum_charge_rate_one_way_trip: number;
-		/**
-         * The maximum discharge rate one way trip the battery allows (unit: kW)
-         */
-		maximum_discharge_rate_one_way_trip: number;
-		/**
-         * The location of the battery (inside/outside)
-         */
-		battery_location: "inside" | "outside";
-	};
+}) & {
+	fuel: "electricity";
+	priority?: Array<"ElectricBattery" | "diverter">;
+	is_export_capable?: boolean;
 	diverter?: {
 		HeatSource: string;
 	};
+	ElectricBattery?: SchemaElectricBattery;
+};
+
+export type SchemaEnergySupplyGas = {
+	fuel: "mains_gas";
+};
+
+export type SchemaEnergySupplyOther = {
+	fuel: "LPG_bulk" | "LPG_bottled" | "LPG_condition_11F";
+	is_export_capable: boolean;
+};
+
+export type SchemaFancoil = {
+	wet_emitter_type: "fancoil";
+	n_units: number;
+	fancoil_test_data: {
+		fan_speed_data: Array<{
+			temperature_diff: number;
+			power_output: Array<number>;
+		}>;
+		fan_power_W: Array<number>;
+	};
+	frac_convective: number;
+};
+
+export type SchemaFancoilWithProductReference = {
+	wet_emitter_type: "fancoil";
+	/**
+     * Reference to the product in the HEM database
+     *
+     * A unique reference to a product held within the HEM database (PCDB)
+     */
+	product_reference: string;
+	n_units: number;
 };
 
 /**
- * EnergySupplyPriorityEntry
+ * A possible hot water source
  */
-export type SchemaEnergySupplyPriorityEntry = "ElectricBattery" | "diverter";
+export type SchemaHiu = {
+	type: "HIU";
+	ColdWaterSource: "header tank" | "mains water";
+	HeatSourceWet: string;
+};
 
-export type SchemaHeatSource = unknown & {
-	type: "ImmersionHeater" | "SolarThermalSystem" | "HeatSourceWet" | "HeatPump_HWOnly";
+export type SchemaHeaderTankOrMainsWater = {
+	start_day: number;
+	temperatures: Array<number>;
+	time_series_step: number;
+};
+
+/**
+ * A possible hot water source
+ */
+export type SchemaHeatBattery = {
+	type: "HeatBattery";
+	HeatSourceWet: string;
+	ColdWaterSource?: "header tank" | "mains water";
+};
+
+export type SchemaHeatBatteryWithProductReference = ({
+	battery_type: "pcm";
+} | {
+	battery_type: "dry_core";
+}) & {
+	type: "HeatBattery";
 	/**
-     * Vertical position of the heater within the tank, as a fraction of the tank height (0 = bottom, 1 = top). Dimensionless.
+     * Reference to the product in the HEM database
+     *
+     * A unique reference to a product held within the HEM database (PCDB)
      */
-	heater_position: number;
+	product_reference: string;
+	number_of_units: number;
+	EnergySupply?: string;
+};
+
+/**
+ * A possible heat source for a hot water tank
+ */
+export type SchemaHeatPumpHwOnly = SchemaHotWaterTankHeatSourceCommon & ({
+	type: "HeatPump_HWOnly";
 	/**
-     * Vertical position of the thermostat within the tank, as a fraction of the tank height (0 = bottom, 1 = top). Dimensionless. Required for StorageTank but not for SmartHotWaterTank.
+     * Reference to the product in the HEM database
+     *
+     * A unique reference to a product held within the HEM database (PCDB)
      */
-	thermostat_position?: number;
+	product_reference: string;
+	/**
+     * References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply. It is encouraged that this reference be explicitly provided here if possible. If provided, this energy supply reference will be checked for fuel compatibility with the fuel indicated within the HEM database (PCDB). If not provided, an energy supply will be inferred from the fuel indicated by the product data in the PCDB, and a) if the fuel is not electricity, and there is not exactly one unambiguous energy supply provided to select, an error will be returned; and b) if the fuel is electricity, the implied main electricity supply will be used.
+     */
+	EnergySupply?: string;
+} | (SchemaHotWaterOnlyHeatPumpWithSeparateTank & {
+	type: "HeatPump_HWOnly";
+	EnergySupply: string;
+	power_max: number;
+	tank_volume_declared: number;
+	heat_exchanger_surface_area_declared: number | null;
+	tank_is_integral?: boolean;
+	daily_losses_declared: number;
+	in_use_factor_mismatch: number;
+	test_data: {
+		M?: SchemaHeatPumpHwOnlyTestData;
+		L?: SchemaHeatPumpHwOnlyTestData;
+	};
+}));
+
+export type SchemaHeatPumpHwOnlyTestData = {
+	cop_dhw: number;
+	hw_tapping_prof_daily_total: number;
+	energy_input_measured: number;
+	power_standby: number;
+	hw_vessel_loss_daily: number;
+};
+
+/**
+ * A possible heat source for a hot water tank
+ */
+export type SchemaHeatSourceWet = SchemaHotWaterTankHeatSourceCommon & {
+	type: "HeatSourceWet";
+	name: string;
+	temp_flow_limit_upper?: number;
+};
+
+/**
+ * A possible wet heat source
+ */
+export type SchemaHeatSourceWetBoiler = SchemaHeatSourceWetCommon & {
+	type: "Boiler";
+} & ({
+	/**
+     * Reference to the product in the HEM database
+     *
+     * A unique reference to a product held within the HEM database (PCDB)
+     */
+	product_reference: string;
+	/**
+     * A boiler location, if the referenced PCDB product does not specify it
+     *
+     * An explicitly specified boiler location. Only required if the referenced PCDB product has a boiler_location value of 'unknown'.
+     */
+	specified_location?: "internal" | "external";
+	/**
+     * References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply. It is encouraged that this reference be explicitly provided here if possible. If provided, this energy supply reference will be checked for fuel compatibility with the fuel indicated within the HEM database (PCDB). If not provided, an energy supply will be inferred from the fuel indicated by the product data in the PCDB, and a) if the fuel is not electricity, and there is not exactly one unambiguous energy supply provided to select, an error will be returned; and b) if the fuel is electricity, the implied main electricity supply will be used.
+     */
+	EnergySupply?: string;
+} | {
+	EnergySupply_aux: string;
+	rated_power: number;
+	efficiency_full_load: number;
+	efficiency_part_load: number;
+	boiler_location: "internal" | "external";
+	modulation_load: number;
+	electricity_circ_pump: number;
+	electricity_part_load: number;
+	electricity_full_load: number;
+	electricity_standby: number;
+});
+
+export type SchemaHeatSourceWetCommon = {
+	type: "HeatPump" | "Boiler" | "HIU" | "HeatBattery";
+	EnergySupply?: string;
+};
+
+/**
+ * A possible wet heat source
+ */
+export type SchemaHeatSourceWetHiu = SchemaHeatSourceWetCommon & {
+	type: "HIU";
+} & ({
+	/**
+     * Reference to the product in the HEM database
+     *
+     * A unique reference to a product held within the HEM database (PCDB)
+     */
+	product_reference: string;
+	building_level_distribution_losses?: number;
+} | {
+	HIU_daily_loss: number;
+	power_max: number;
+	building_level_distribution_losses: number;
+});
+
+/**
+ * A possible wet heat source
+ */
+export type SchemaHeatSourceWetHeatBattery = SchemaHeatSourceWetCommon & (SchemaHeatBatteryWithProductReference | SchemaPcmBattery | SchemaDryCoreBattery);
+
+/**
+ * A possible wet heat source
+ */
+export type SchemaHeatSourceWetHeatPump = SchemaHeatSourceWetCommon & ({
+	/**
+     * Reference to the product in the HEM database
+     *
+     * A unique reference to a product held within the HEM database (PCDB)
+     */
+	product_reference: string;
+	/**
+     * Type
+     */
+	type: "HeatPump";
+	BufferTank?: {
+		daily_losses: number;
+		pump_fixed_flow_rate: number;
+		pump_power_at_flow_rate: number;
+		volume: number;
+	};
+	/**
+     * Reference to the product in the HEM database
+     *
+     * A unique reference to a boiler product held within the HEM database (PCDB), if there is a need for a reference to a boiler product to be passed, and the heat pump is not packaged with a boiler.
+     */
+	boiler_product_reference?: string;
+	/**
+     * A container for a boiler's cost_schedule_hybrid, if this is available. This field will be merged onto the data for any boiler packaged with the indicated heat pump product.
+     */
+	boiler?: {
+		cost_schedule_hybrid: SchemaBoilerCostScheduleHybrid;
+	};
+	/**
+     * References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply. It is encouraged that this reference be explicitly provided here if possible. If provided, this energy supply reference will be checked for fuel compatibility with the fuel indicated within the HEM database (PCDB). If not provided, an energy supply will be inferred from the fuel indicated by the product data in the PCDB, and a) if the fuel is not electricity, and there is not exactly one unambiguous energy supply provided to select, an error will be returned; and b) if the fuel is electricity, the implied main electricity supply will be used.
+     */
+	EnergySupply?: string;
+} | {
+	type: "HeatPump";
+	source_type: "Ground" | "OutsideAir" | "ExhaustAirMEV" | "ExhaustAirMVHR" | "ExhaustAirMixed" | "WaterGround" | "WaterSurface" | "HeatNetwork";
+	sink_type: "Air" | "Water" | "Glycol25";
+	backup_ctrl_type: "None" | "TopUp" | "Substitute";
+	modulating_control: boolean;
+	min_modulation_rate_20?: number;
+	min_modulation_rate_35?: number;
+	min_modulation_rate_55?: number;
+	temp_return_feed_max?: number;
+	temp_lower_operating_limit: number;
+	min_temp_diff_flow_return_for_hp_to_operate: number;
+	var_flow_temp_ctrl_during_test: boolean;
+	power_heating_circ_pump?: number;
+	power_source_circ_pump: number;
+	power_standby: number;
+	power_crankcase_heater: number;
+	power_off: number;
+	BufferTank?: {
+		daily_losses: number;
+		pump_fixed_flow_rate: number;
+		pump_power_at_flow_rate: number;
+		volume: number;
+	};
+	/**
+     * HeatPumpBoiler
+     *
+     * Boiler used as backup for heat pump systems
+     */
+	boiler?: {
+		/**
+         * Energysupply
+         *
+         * References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply
+         */
+		EnergySupply: string;
+		/**
+         * Energysupply Aux
+         *
+         * References a key in $.EnergySupply for auxiliary electrical power
+         */
+		EnergySupply_aux: string;
+		/**
+         * HeatSourceLocation
+         *
+         * Location of the boiler (internal or external to the building)
+         */
+		boiler_location: "internal" | "external";
+		/**
+         * Efficiency Full Load
+         *
+         * Boiler net efficiency at full load (dimensionless, 0-1)
+         */
+		efficiency_full_load: number;
+		/**
+         * Efficiency Part Load
+         *
+         * Boiler net efficiency at part load (dimensionless, 0-1.12). Net efficiencies may exceed 1 in test data.
+         */
+		efficiency_part_load: number;
+		/**
+         * Electricity Circ Pump
+         *
+         * Electrical power consumption of circulation pump (unit: kW)
+         */
+		electricity_circ_pump: number;
+		/**
+         * Electricity Full Load
+         *
+         * Electrical power consumption at full load (unit: kW)
+         */
+		electricity_full_load: number;
+		/**
+         * Electricity Part Load
+         *
+         * Electrical power consumption at part load (unit: kW)
+         */
+		electricity_part_load: number;
+		/**
+         * Electricity Standby
+         *
+         * Electrical power consumption in standby mode (unit: kW)
+         */
+		electricity_standby: number;
+		/**
+         * Modulation Load
+         *
+         * Modulation load ratio (dimensionless, 0-1)
+         */
+		modulation_load: number;
+		/**
+         * Rated Power
+         *
+         * Rated power output of the boiler (unit: kW)
+         */
+		rated_power: number;
+		cost_schedule_hybrid?: SchemaBoilerCostScheduleHybrid | null;
+	};
+	power_max_backup?: number;
+	power_heating_warm_air_fan?: number;
+	time_constant_onoff_operation: number;
+	/**
+     * required if HeatNetwork source type, should not be provided otherwise
+     */
+	temp_distribution_heat_network?: number;
+	/**
+     * required if HeatNetwork source type, should not be provided otherwise
+     */
+	EnergySupply_heat_network?: string | {
+		name: string;
+		is_export_capable: boolean;
+		factor: {
+			"Emissions Factor kgCO2e/kWh": number;
+			"Emissions Factor kgCO2e/kWh including out-of-scope emissions": number;
+			"Primary Energy Factor kWh/kWh delivered": number;
+		};
+	};
+	/**
+     * required if ExhaustAirMixed source type, should not be provided otherwise
+     */
+	eahp_mixed_max_temp?: number;
+	/**
+     * required if ExhaustAirMixed source type, should not be provided otherwise
+     */
+	eahp_mixed_min_temp?: number;
+	test_data_EN14825: Array<{
+		test_letter: "A" | "B" | "C" | "D" | "F";
+		capacity: number;
+		cop: number;
+		design_flow_temp: number;
+		temp_outlet: number;
+		temp_source: number;
+		temp_test: number;
+		/**
+         * provided if source type is ExhaustAirMixed, otherwise not provided
+         */
+		air_flow_rate?: number;
+		/**
+         * provided if source type is ExhaustAirMixed, otherwise not provided
+         */
+		eahp_mixed_ext_air_ratio?: number;
+	}>;
+});
+
+export type SchemaHeatedBasement = SchemaBasementCommon & {
+	floor_type: "Heated_basement";
 };
 
 export type SchemaHotWaterOnlyHeatPumpWithIntegralTank = {
@@ -913,10 +1368,256 @@ export type SchemaHotWaterOnlyHeatPumpWithSeparateTank = {
 	tank_is_integral?: false;
 };
 
+export type SchemaHotWaterTankHeatSourceCommon = {
+	heater_position: number;
+	thermostat_position?: number;
+};
+
+/**
+ * A possible heat source for a hot water tank
+ */
+export type SchemaImmersionHeater = SchemaHotWaterTankHeatSourceCommon & {
+	type: "ImmersionHeater";
+	power: number;
+	EnergySupply: string;
+};
+
+export type SchemaInstantElecHeater = {
+	type: "InstantElecHeater";
+	rated_power: number;
+	convective_type: "Air heating (convectors, fan coils etc.)" | "Free heating surface (radiators, radiant panels etc.)" | "Floor heating, low temperature radiant tube heaters, luminous heaters, wood stoves" | "Wall heating, radiant ceiling panels, accumulation stoves" | "Ceiling heating, radiant ceiling electric heating";
+	EnergySupply: string;
+};
+
+export type SchemaInstantElecShower = SchemaColdWaterSource & {
+	type: "InstantElecShower";
+	rated_power: number;
+	EnergySupply: string;
+};
+
 /**
  * MassDistributionClass
  */
 export type SchemaMassDistributionClass = "I: Mass concentrated at internal side" | "E: Mass concentrated at external side" | "IE: Mass divided over internal and external side" | "D: Mass equally distributed" | "M: Mass concentrated inside";
+
+export type SchemaMechVentCentralisedContinuousMev = SchemaMechVentCommon & SchemaMechVentMevCommon & {
+	vent_type: "Centralised continuous MEV";
+	measured_fan_power: number;
+	measured_air_flow_rate: number;
+};
+
+export type SchemaMechVentCommon = {
+	design_zone_cooling_covered_by_mech_vent?: number;
+	design_zone_heating_covered_by_mech_vent?: number;
+	EnergySupply: string;
+	/**
+     * Design outdoor air flow rate (m3/hr)
+     */
+	design_outdoor_air_flow_rate: number;
+	/**
+     * Sfp In Use Factor
+     *
+     * Adjustment factor to be applied to SFP to account for e.g. type of ducting. Typical range 1 - 2.5
+     */
+	SFP_in_use_factor?: number;
+};
+
+export type SchemaMechVentDecentralisedContinuousMev = SchemaMechVentCommon & SchemaMechVentMevCommon & {
+	vent_type: "Decentralised continuous MEV";
+	/**
+     * Specific fan power, assumed inclusive of any in use factors unless SFP_in_use_factor also provided (unit: W/l/s)
+     */
+	SFP: number;
+};
+
+export type SchemaMechVentIntermittentMev = SchemaMechVentCommon & SchemaMechVentMevCommon & {
+	vent_type: "Intermittent MEV";
+	/**
+     * Specific fan power, assumed inclusive of any in use factors unless SFP_in_use_factor also provided (unit: W/l/s)
+     */
+	SFP: number;
+};
+
+export type SchemaMechVentMevCommon = {
+	/**
+     * Mid height of air flow path relative to ventilation zone (unit: m)
+     */
+	mid_height_air_flow_path: number;
+	/**
+     * The orientation angle of the inclined surface, expressed as the geographical azimuth angle of the horizontal projection of the inclined surface normal, 0 to 360 (unit: ˚)
+     */
+	orientation360: number;
+	/**
+     * Tilt angle of the surface from horizontal, between 0 and 180, where 0 means the external surface is facing up, 90 means the external surface is vertical and 180 means the external surface is facing down (unit: ˚)
+     */
+	pitch: number;
+} | {
+	position_exhaust: {
+		/**
+         * Mid height of air flow path relative to ventilation zone (unit: m)
+         */
+		mid_height_air_flow_path: number;
+		/**
+         * The orientation angle of the inclined surface, expressed as the geographical azimuth angle of the horizontal projection of the inclined surface normal, 0 to 360 (unit: ˚)
+         */
+		orientation360: number;
+		/**
+         * Tilt angle of the surface from horizontal, between 0 and 180, where 0 means the external surface is facing up, 90 means the external surface is vertical and 180 means the external surface is facing down (unit: ˚)
+         */
+		pitch: number;
+	};
+};
+
+export type SchemaMechVentMvhr = SchemaMechVentCommon & {
+	vent_type: "MVHR";
+	mvhr_eff: number;
+	mvhr_location: "inside" | "outside";
+	ductwork: Array<{
+		cross_section_shape: "circular" | "rectangular";
+		internal_diameter_mm: number;
+		external_diameter_mm: number;
+		length: number;
+		insulation_thermal_conductivity: number;
+		insulation_thickness_mm: number;
+		reflective: boolean;
+		duct_type: "supply" | "extract" | "intake" | "exhaust";
+	}>;
+	position_intake: {
+		/**
+         * Mid height of air flow path relative to ventilation zone (unit: m)
+         */
+		mid_height_air_flow_path: number;
+		/**
+         * The orientation angle of the inclined surface, expressed as the geographical azimuth angle of the horizontal projection of the inclined surface normal, 0 to 360 (unit: ˚)
+         */
+		orientation360: number;
+		/**
+         * Tilt angle of the surface from horizontal, between 0 and 180, where 0 means the external surface is facing up, 90 means the external surface is vertical and 180 means the external surface is facing down (unit: ˚)
+         */
+		pitch: number;
+	};
+	position_exhaust: {
+		/**
+         * Mid height of air flow path relative to ventilation zone (unit: m)
+         */
+		mid_height_air_flow_path: number;
+		/**
+         * The orientation angle of the inclined surface, expressed as the geographical azimuth angle of the horizontal projection of the inclined surface normal, 0 to 360 (unit: ˚)
+         */
+		orientation360: number;
+		/**
+         * Tilt angle of the surface from horizontal, between 0 and 180, where 0 means the external surface is facing up, 90 means the external surface is vertical and 180 means the external surface is facing down (unit: ˚)
+         */
+		pitch: number;
+	};
+	measured_fan_power: number;
+	measured_air_flow_rate: number;
+};
+
+export type SchemaMixerShower = SchemaColdWaterSource & ({
+	/**
+     * Reference to the product in the HEM database
+     *
+     * A unique reference to a product held within the HEM database (PCDB)
+     */
+	product_reference: string;
+} | {
+	allow_low_flowrate: true;
+	flowrate: number;
+} | {
+	allow_low_flowrate: false;
+	flowrate: number;
+}) & {
+	type: "MixerShower";
+	HotWaterSource?: string;
+	WWHRS?: string;
+	WWHRS_configuration?: "A" | "B" | "C";
+};
+
+export type SchemaPcmBattery = {
+	type: "HeatBattery";
+	battery_type: "pcm";
+	electricity_circ_pump: number;
+	electricity_standby: number;
+	rated_charge_power?: number;
+	max_rated_losses: number;
+	number_of_units: number;
+	simultaneous_charging_and_discharging: boolean;
+	heat_storage_kJ_per_K_above_Phase_transition: number;
+	heat_storage_kJ_per_K_below_Phase_transition: number;
+	heat_storage_kJ_per_K_during_Phase_transition: number;
+	phase_transition_temperature_upper: number;
+	phase_transition_temperature_lower: number;
+	/**
+     * Water velocity in the battery's heat exchanger tubes at a flow rate of 1 litre/minute, from which the velocity at the operating flow rate is scaled (unit: m/s).
+     */
+	velocity_in_HEX_tube_at_1_l_per_min_m_per_s: number;
+	/**
+     * Slope of the battery heat exchanger's conductance correlation UA = A x ln(Re x flow rate) + B, which returns the exchanger's overall heat transfer coefficient in W/K, Re being the Reynolds number at 1 litre/minute (unit: W/K). Obtained by fitting the exchanger's measured performance.
+     */
+	A: number;
+	/**
+     * Intercept of the battery heat exchanger's conductance correlation UA = A x ln(Re x flow rate) + B, which returns the exchanger's overall heat transfer coefficient in W/K (unit: W/K). Obtained by fitting the exchanger's measured performance.
+     */
+	B: number;
+	/**
+     * Internal diameter of the battery heat exchanger's inlet tube, used with the velocity to obtain the Reynolds number (unit: mm).
+     */
+	inlet_diameter_m: number;
+	max_temperature: number;
+	/**
+     * Flow rate through the battery's heat exchanger in normal operation (unit: litre/minute). A hydronic charging source may declare its own charging flow rate where the charging circuit differs.
+     */
+	flow_rate_l_per_min: number;
+	/**
+     * Temperature at which the battery is considered fully discharged, used as the state-of-charge zero reference (unit: °C). Required when charging sources are declared.
+     */
+	temp_min_useful?: number;
+	/**
+     * Named sources that charge the battery, each either a direct electric element or a wet heat source such as a heat pump. Omit to charge by direct electric element at a rated power instead.
+     */
+	HeatSource?: {
+		[key: string]: ({
+			type: "DirectElectric";
+			/**
+             * Rated charging power of the direct electric element (unit: kW).
+             */
+			rated_charge_power: number;
+		} | {
+			type: "HeatSourceWet";
+			/**
+             * Name of the HeatSourceWet that charges the battery, such as a heat pump.
+             */
+			name: string;
+			/**
+             * Maximum flow temperature the heat source may be asked for when charging, reflecting the charging circuit's limits (unit: °C). It should exceed the battery's phase change temperature, or the battery stores only sensible heat.
+             */
+			temp_flow_limit_upper: number;
+			/**
+             * Flow rate through the heat exchanger when charging hydronically (unit: litre/minute).
+             */
+			flow_rate_charging_l_per_min: number;
+			/**
+             * Slope of the charging heat exchanger's conductance correlation UA = A x ln(Re x flow rate) + B, which returns the exchanger's overall heat transfer coefficient in W/K, Re being the Reynolds number at 1 litre/minute (unit: W/K). Obtained by fitting the exchanger's measured performance. It may differ from the battery's own A where charging and discharging use different exchangers.
+             */
+			A: number;
+			/**
+             * Intercept of the charging heat exchanger's conductance correlation UA = A x ln(Re x flow rate) + B, which returns the exchanger's overall heat transfer coefficient in W/K (unit: W/K). Obtained by fitting the exchanger's measured performance. It may differ from the battery's own B where charging and discharging use different exchangers.
+             */
+			B: number;
+			/**
+             * Water velocity in the charging heat exchanger's tubes at a flow rate of 1 litre/minute, from which the velocity at the charging flow rate is scaled (unit: m/s).
+             */
+			velocity_in_HEX_tube_at_1_l_per_min_m_per_s: number;
+			/**
+             * Internal diameter of the charging heat exchanger's inlet tube, used with the velocity to obtain the Reynolds number (unit: mm).
+             */
+			inlet_diameter_mm: number;
+		}) & {
+			type: "DirectElectric" | "HeatSourceWet";
+		};
+	};
+};
 
 /**
  * PartyWallCavityType
@@ -932,42 +1633,40 @@ export type SchemaPartyWallCavityType = "solid" | "unfilled_unsealed" | "unfille
  */
 export type SchemaPartyWallLiningType = "wet_plaster" | "dry_lined";
 
-export type SchemaPrimaryPipework = {
-	/**
-     * Location of the pipework (internal or external)
-     */
-	location: "internal" | "external";
-	/**
-     * (unit: mm)
-     */
-	internal_diameter_mm: number;
-	/**
-     * (unit: mm)
-     */
-	external_diameter_mm: number;
-	/**
-     * (unit: m)
-     */
-	length: number;
-	/**
-     * Thermal conductivity of the insulation (unit: W / m K)
-     */
-	insulation_thermal_conductivity: number;
-	/**
-     * (unit: mm)
-     */
-	insulation_thickness_mm: number;
-	surface_reflectivity: boolean;
-	/**
-     * Contents of the pipework (water or glycol25)
-     */
-	pipe_contents: "water" | "glycol25";
+/**
+ * A possible hot water source
+ */
+export type SchemaPointOfUse = {
+	type: "PointOfUse";
+	efficiency: 1;
+	EnergySupply: string;
+	ColdWaterSource: "header tank" | "mains water";
 };
 
-/**
- * Specific fan power, assumed inclusive of any in use factors unless SFP_in_use_factor also provided (unit: W/l/s)
- */
-export type SchemaSfp = number;
+export type SchemaRadiator = ({
+	c: number;
+	thermal_mass?: number;
+	length?: number;
+} | {
+	c_per_m: number;
+	thermal_mass_per_m?: number;
+	length: number;
+}) & {
+	wet_emitter_type: "radiator";
+	n: number;
+	frac_convective: number;
+};
+
+export type SchemaRadiatorWithProductReference = {
+	wet_emitter_type: "radiator";
+	/**
+     * Reference to the product in the HEM database
+     *
+     * A unique reference to a product held within the HEM database (PCDB)
+     */
+	product_reference: string;
+	length: number;
+};
 
 /**
  * ScheduleEntryForDouble
@@ -1042,7 +1741,86 @@ export type SchemaScheduleRepeaterForDouble = {
  */
 export type SchemaScheduleRepeaterValueForDouble = string | SchemaScheduleRepeaterEntryForDouble;
 
+export type SchemaSlabEdgeInsulation = {
+	floor_type: "Slab_edge_insulation";
+	edge_insulation: Array<({
+		type?: "horizontal";
+		/**
+         * Width of horizontal edge insulation (unit: m)
+         */
+		width: number;
+	} | {
+		type?: "vertical";
+		/**
+         * Depth of vertical edge insulation (unit: m)
+         */
+		depth: number;
+	}) & {
+		type: "horizontal" | "vertical";
+		edge_thermal_resistance: number;
+	}>;
+};
+
+export type SchemaSlabNoEdgeInsulation = {
+	floor_type: "Slab_no_edge_insulation";
+};
+
+/**
+ * A possible hot water source
+ */
 export type SchemaSmartHotWaterTank = {
+	type: "SmartHotWaterTank";
+	EnergySupply_pump: string;
+	ColdWaterSource?: "header tank" | "mains water";
+} & ({
+	/**
+     * Reference to the product in the HEM database
+     *
+     * A unique reference to a product held within the HEM database (PCDB)
+     */
+	product_reference: string;
+	init_temp?: number;
+	primary_pipework?: Array<{
+		location: "internal" | "external";
+		internal_diameter_mm: number;
+		external_diameter_mm: number;
+		length: number;
+		insulation_thermal_conductivity: number;
+		insulation_thickness_mm: number;
+		surface_reflectivity: boolean;
+		pipe_contents: "water" | "glycol25";
+	}>;
+	HeatSource: {
+		[key: string]: SchemaImmersionHeater | SchemaSolarThermalSystem | SchemaSolarThermalSystemWithProductReference | SchemaHeatSourceWet | SchemaHeatPumpHwOnly;
+	};
+	/**
+     * References a key (e.g., "mains water") in $.ColdWaterSource
+     */
+	ColdWaterSource: string;
+} | SchemaTank);
+
+/**
+ * A possible heat source for a hot water tank
+ */
+export type SchemaSolarThermalSystem = SchemaHotWaterTankHeatSourceCommon & {
+	type: "SolarThermalSystem";
+	sol_loc: "OUT" | "NHS" | "HS";
+	area_module: number;
+	modules: number;
+	peak_collector_efficiency: number;
+	incidence_angle_modifier: number;
+	first_order_hlc: number;
+	second_order_hlc: number;
+	collector_mass_flow_rate: number;
+	power_pump: number;
+	power_pump_control: number;
+	EnergySupply: string;
+	tilt: number;
+	orientation360: number;
+	solar_loop_piping_hlc: number;
+};
+
+export type SchemaSolarThermalSystemWithProductReference = {
 	/**
      * Reference to the product in the HEM database
      *
@@ -1050,97 +1828,179 @@ export type SchemaSmartHotWaterTank = {
      */
 	product_reference: string;
 	/**
+     * Location of the main part of the collector loop piping
+     */
+	sol_loc: "OUT" | "NHS" | "HS";
+	/**
+     * Collector module reference area (unit: m2)
+     */
+	area_module: number;
+	/**
+     * Number of collector modules installed
+     */
+	modules: number;
+	/**
+     * Mass flow rate solar loop (unit: kg/s)
+     */
+	collector_mass_flow_rate: number;
+	/**
      * References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply
      */
-	EnergySupply_pump: string;
+	EnergySupply: string;
 	/**
-     * Initial temperature of the smart hot water tank at the start of simulation (unit: ˚C)
+     * Tilt angle (inclination) of the solar thermal panel from horizontal, measured upwards facing, 0 to 90, in degrees. 0=horizontal surface, 90=vertical surface. Needed to calculate solar irradiation at the panel surface.
      */
-	init_temp?: number;
+	tilt: number;
 	/**
-     * List of primary pipework components connected to the smart hot water tank
+     * The orientation angle of the inclined surface, expressed as the geographical azimuth angle of the horizontal projection of the inclined surface normal, 0 to 360 (unit: ˚)
      */
-	primary_pipework?: Array<SchemaPrimaryPipework>;
+	orientation360: number;
 	/**
-     * Dictionary of heating systems connected to the smart hot water tank
+     * Heat loss coefficient of the collector loop piping (unit: W/K)
      */
-	HeatSource: {
-		[key: string]: SchemaHeatSource;
-	};
-	/**
-     * References a key (e.g., "mains water") in $.ColdWaterSource
-     */
-	ColdWaterSource: string;
-} | SchemaTank;
+	solar_loop_piping_hlc: number;
+};
 
-export type SchemaStorageTank = unknown & {
-	/**
-     * Dictionary of heating systems connected to the storage tank
-     */
+export type SchemaStorageTank = ({
+	HeatSource: {
+		[key: string]: unknown;
+	};
+} | {
+	HeatSource: {
+		[key: string]: unknown;
+	};
+	heat_exchanger_surface_area?: unknown;
+}) & {
 	HeatSource: unknown;
 	heat_exchanger_surface_area?: number;
 };
 
+export type SchemaSuspendedFloor = ({
+	smart_air_bricks: true;
+} | {
+	vents_open_during_airtightness_test?: unknown;
+}) & {
+	floor_type: "Suspended_floor";
+	height_upper_surface: number;
+	thermal_transm_walls: number;
+	area_per_perimeter_vent: number;
+	thickness_walls: number;
+	thermal_resist_insul: number;
+	/**
+     * Whether the underfloor vents are smart air bricks, which close automatically to limit ventilation of the underfloor space when it is not needed. Omit or set false for fixed air bricks.
+     */
+	smart_air_bricks?: boolean;
+	/**
+     * Whether the underfloor vents were open (true) or closed (false) during the dwelling airtightness pressurisation test. The infiltration adjustment is applied relative to the tested state, so it is required for smart air bricks and meaningless without them.
+     */
+	vents_open_during_airtightness_test?: boolean;
+};
+
 export type SchemaTank = {
-	/**
-     * References a key (e.g., "mains water") in $.ColdWaterSource
-     */
 	ColdWaterSource: string;
-	/**
-     * Total volume of tank (unit: litre)
-     */
 	volume: number;
-	/**
-     * Measured standby losses due to cylinder insulation at standardised conditions (unit: kWh/24h)
-     */
 	daily_losses: number;
-	/**
-     * List of primary pipework components connected to the storage tank
-     */
 	primary_pipework?: Array<{
-		/**
-         * Location of the pipework (internal or external)
-         */
 		location: "internal" | "external";
-		/**
-         * (unit: mm)
-         */
 		internal_diameter_mm: number;
-		/**
-         * (unit: mm)
-         */
 		external_diameter_mm: number;
-		/**
-         * (unit: m)
-         */
 		length: number;
-		/**
-         * Thermal conductivity of the insulation (unit: W / m K)
-         */
 		insulation_thermal_conductivity: number;
-		/**
-         * (unit: mm)
-         */
 		insulation_thickness_mm: number;
 		surface_reflectivity: boolean;
-		/**
-         * Contents of the pipework (water or glycol25)
-         */
 		pipe_contents: "water" | "glycol25";
 	}>;
-	/**
-     * Dictionary of heating systems connected to the storage tank
-     */
 	HeatSource: {
-		[key: string]: SchemaHeatSource;
+		[key: string]: SchemaImmersionHeater | SchemaSolarThermalSystem | SchemaHeatSourceWet | SchemaHeatPumpHwOnly;
+	};
+	/**
+     * Required if HeatSource type is HeatPump_HWOnly
+     */
+	heat_exchanger_surface_area?: number;
+};
+
+export type SchemaThermalBridgeLinear = {
+	type: "ThermalBridgeLinear";
+	linear_thermal_transmittance: number;
+	length: number;
+	junction_type: "E1" | "E2" | "E3" | "E4" | "E5" | "E6" | "E7" | "E8" | "E9" | "E10" | "E11" | "E12" | "E13" | "E14" | "E15" | "E16" | "E17" | "E18" | "E19" | "E20" | "E21" | "E22" | "E23" | "E24" | "E25" | "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7" | "P8" | "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8" | "R9" | "R10" | "R11";
+};
+
+export type SchemaThermalBridgePoint = {
+	type: "ThermalBridgePoint";
+	heat_transfer_coeff: number;
+};
+
+export type SchemaUfh = {
+	wet_emitter_type: "ufh";
+	equivalent_specific_thermal_mass: number;
+	system_performance_factor: number;
+	emitter_floor_area: number;
+	frac_convective: number;
+};
+
+export type SchemaUfhWithProductReference = {
+	wet_emitter_type: "ufh";
+	/**
+     * Reference to the product in the HEM database
+     *
+     * A unique reference to a product held within the HEM database (PCDB)
+     */
+	product_reference: string;
+	emitter_floor_area: number;
+};
+
+export type SchemaUnheatedBasement = SchemaBasementCommon & {
+	floor_type: "Unheated_basement";
+	thermal_transm_envi_base: number;
+	thermal_transm_walls: number;
+	height_basement_walls: number;
+};
+
+export type SchemaWarmAir = {
+	type: "WarmAir";
+	temp_diff_emit_dsgn: number;
+	frac_convective: number;
+	HeatSource: {
+		name: string;
+		temp_flow_limit_upper?: number;
 	};
 };
 
-export type SchemaWindowShading = Array<{
-	type: "obstacle" | "overhang" | "sidefinleft" | "sidefinright" | "reveal";
+export type SchemaWetDistribution = ({
+	variable_flow: true;
+	min_flow_rate: number;
+	max_flow_rate: number;
+} | {
+	variable_flow: false;
+	design_flow_rate: number;
+}) & {
+	type: "WetDistribution";
+	EnergySupply?: string;
+	emitters: Array<SchemaRadiator | SchemaRadiatorWithProductReference | SchemaUfh | SchemaUfhWithProductReference | SchemaFancoil | SchemaFancoilWithProductReference>;
+	temp_diff_emit_dsgn: number;
+	bypass_fraction_recirculated?: number;
+	HeatSource: {
+		name: string;
+		temp_flow_limit_upper?: number;
+	};
+	ecodesign_controller: SchemaEcoDesignControllerNoWeatherCompensator | SchemaEcoDesignControllerWeatherCompensator;
+	design_flow_temp: number;
+	Zone: string;
 	/**
-     * (unit: m)
+     * thermal_mass is required when the emitters include radiators not from PCDB
      */
+	thermal_mass?: number;
+};
+
+export type SchemaWindowShading = Array<({
+	type: "obstacle";
+	height: number;
+	transparency: number;
+} | {
+	type: "overhang" | "sidefinleft" | "sidefinright" | "reveal";
+	depth: number;
+}) & {
 	distance: number;
 }>;
 
@@ -1159,7 +2019,7 @@ export type ApiMetadataResponses = {
 };
 
 export type FhsComplianceData = {
-	body: SchemaFhsInputSchema;
+	body: SchemaFhsInputAllowingTypeGenSchema;
 	path?: never;
 	query?: never;
 	url: "/beta/future-homes-standard-compliance";
