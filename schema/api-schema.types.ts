@@ -1338,7 +1338,7 @@ export interface components {
             type: "ThermalBridgePoint";
             heat_transfer_coeff: number;
         };
-        "fhs_input.schema": {
+        "fhs_input_allowing_type_gen.schema": {
             /** @description Metadata for the input file */
             metadata?: {
                 /** @description The core version the input is written for. If there is a mismatch a warning will be printed */
@@ -2998,7 +2998,7 @@ export type SchemaBuildingElementTransparent = components['schemas']['BuildingEl
 export type SchemaBuildingElementPartyWall = components['schemas']['BuildingElementPartyWall'];
 export type SchemaThermalBridgeLinear = components['schemas']['ThermalBridgeLinear'];
 export type SchemaThermalBridgePoint = components['schemas']['ThermalBridgePoint'];
-export type SchemaFhsInputSchema = components['schemas']['fhs_input.schema'];
+export type SchemaFhsInputAllowingTypeGenSchema = components['schemas']['fhs_input_allowing_type_gen.schema'];
 export type $defs = Record<string, never>;
 export interface operations {
     ApiMetadata: {
@@ -3028,7 +3028,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["fhs_input.schema"];
+                "application/json": components["schemas"]["fhs_input_allowing_type_gen.schema"];
             };
         };
         responses: {

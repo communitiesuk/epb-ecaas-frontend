@@ -4,8 +4,9 @@ import type { components, SchemaBuildingElementGround, SchemaBuildingElementOpaq
 // Some aliases to names in the API schema generated types, sometimes for more graceful backwards compatibility
 // as different names get used in the upstream schemas
 
-type FhsSchema = components["schemas"]["fhs_input.schema"];
+type FhsSchema = components["schemas"]["fhs_input_allowing_type_gen.schema"];
 type SchemaDefs = FhsSchema["$defs"];
+export type SchemaFhsInputSchema = FhsSchema;
 export type SchemaInfiltrationVentilation = FhsSchema["InfiltrationVentilation"];
 export type SchemaMechanicalVentilation = NonNullable<SchemaInfiltrationVentilation["MechanicalVentilation"]>[string];
 export type VentType = SchemaMechanicalVentilation["vent_type"];
@@ -95,7 +96,6 @@ export type SchemaMechanicalVentilationInstallationType = Extract<SchemaMechanic
 export type SchemaMechanicalVentilationInstallationLocation = Extract<SchemaMechanicalVentilation, { vent_type: "Decentralised continuous MEV", product_reference: string }>["installation_location"];
 export type SchemaBoilerLocationType = Extract<components["schemas"]["HeatSourceWetBoiler"], { rated_power: number }>["boiler_location"];
 export type SchemaBoilerWithProductReference = Extract<SchemaHeatSourceWetBoilerInput, { product_reference: string, type: "Boiler" }>;
-
 // We currently have an issue with WWHRS having a union of unknown which collapses the entire type to unknown so this is manual for now
 type SchemaWWHRSKnownValue = {
 	product_reference: string;

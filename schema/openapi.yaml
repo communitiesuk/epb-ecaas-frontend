@@ -65,7 +65,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: ./fhs_input.schema.json
+              $ref: ./fhs_input_allowing_type_gen.schema.json
 components:
   schemas:
     FhsComplianceResponse:
@@ -182,24 +182,24 @@ components:
           type: string
           description: An identifier representing which version of HEM (the specification) was used, or available to be used, in this calculation.
           examples:
-            - '0.32'
+            - '1.0.0a7'
         hem_version_date:
           type: string
           format: date
           description: 'The date when the version of the HEM specification being used was published. Format: YYYY-MM-DD.'
           examples:
-            - '2025-02-15'
+            - '2026-02-27'
         fhs_version:
           type: string
           description: An identifier representing which version of FHS (Future Homes Standard) (the specification) was used, or available to be used, in this calculation.
           examples:
-            - '0.23'
+            - '1.0.0a7'
         fhs_version_date:
           type: string
           format: date
           description: 'The date when the version of the FHS specification being used was published. Format: YYYY-MM-DD.'
           examples:
-            - '2025-02-15'
+            - '2026-03-09'
         software_version:
           type: string
           description: A unique identifier, usually a SHA, for the version of the HEM software library being used for this calculation.
