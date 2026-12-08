@@ -12,6 +12,7 @@
     "lint:fix": "eslint . --fix",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
+    "openapi-ts-local": "openapi-ts -f ./schema/openapi-ts-local.config.ts",
     "openapi-ts": "openapi-ts -f ./schema/openapi-ts.config.ts",
     "schema-ts": "npx openapi-typescript ./schema/openapi.yaml -o schema/api-schema.types.ts --path-params-as-types --make-paths-enum --root-types --default-non-nullable=false",
     "test": "vitest --typecheck",
