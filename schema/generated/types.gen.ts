@@ -44,14 +44,14 @@ export type SchemaFhsComplianceResponse = {
 	energy_demand: SchemaFhsEnergyDemand;
 	delivered_energy_use: SchemaFhsDeliveredEnergyUse;
 	energy_use_by_fuel: {
-		[key: string]: unknown;
+		[key: string]: SchemaFhsEnergyPerformanceValue;
 	};
 };
 
 export type SchemaFhsDeliveredEnergyUse = {
 	total: SchemaFhsEnergyPerformanceValue;
 	by_system: {
-		[key: string]: unknown;
+		[key: string]: SchemaFhsEnergyPerformanceValue;
 	};
 };
 
@@ -111,7 +111,7 @@ export type SchemaFhsMeta = {
  * @member name may contain any valid JSON value.
  */
 export type SchemaJsonApiOnePointOneAtMemberName = {
-	[key: string]: unknown;
+	[key: string]: SchemaJsonApiOnePointOneMemberNameString;
 };
 
 /**
@@ -192,7 +192,7 @@ export type SchemaJsonApiOnePointOneLinkUrl = string;
  * Member name may contain any valid JSON value.
  */
 export type SchemaJsonApiOnePointOneMemberName = {
-	[key: string]: unknown;
+	[key: string]: SchemaJsonApiOnePointOneMemberNameString;
 };
 
 /**
@@ -632,13 +632,13 @@ export type SchemaFhsInputAllowingTypeGenSchema = {
 				}>;
 			};
 			BuildingElement: {
-				[key: string]: {
+				[key: string]: ({
 					thermal_resistance_construction: number;
 					u_value?: number;
 				} | {
 					thermal_resistance_construction?: number;
 					u_value: number;
-				};
+				}) & (SchemaBuildingElementAdjacentConditionedSpace | SchemaBuildingElementAdjacentUnconditionedSpaceSimple | SchemaBuildingElementGround | SchemaBuildingElementOpaque | SchemaBuildingElementTransparent | SchemaBuildingElementPartyWall);
 			};
 			ThermalBridging: {
 				[key: string]: SchemaThermalBridgeLinear | SchemaThermalBridgePoint;
@@ -1078,12 +1078,11 @@ export type SchemaHeatPumpHwOnly = SchemaHotWaterTankHeatSourceCommon & ({
      * References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply. It is encouraged that this reference be explicitly provided here if possible. If provided, this energy supply reference will be checked for fuel compatibility with the fuel indicated within the HEM database (PCDB). If not provided, an energy supply will be inferred from the fuel indicated by the product data in the PCDB, and a) if the fuel is not electricity, and there is not exactly one unambiguous energy supply provided to select, an error will be returned; and b) if the fuel is electricity, the implied main electricity supply will be used.
      */
 	EnergySupply?: string;
-} | (SchemaHotWaterOnlyHeatPumpWithSeparateTank & {
+} | {
 	type: "HeatPump_HWOnly";
 	EnergySupply: string;
 	power_max: number;
 	tank_volume_declared: number;
-	heat_exchanger_surface_area_declared: number | null;
 	tank_is_integral?: boolean;
 	daily_losses_declared: number;
 	in_use_factor_mismatch: number;
@@ -1091,6 +1090,10 @@ export type SchemaHeatPumpHwOnly = SchemaHotWaterTankHeatSourceCommon & ({
 		M?: SchemaHeatPumpHwOnlyTestData;
 		L?: SchemaHeatPumpHwOnlyTestData;
 	};
+}) & ((SchemaHotWaterOnlyHeatPumpWithSeparateTank & {
+	heat_exchanger_surface_area_declared?: number;
+}) | (SchemaHotWaterOnlyHeatPumpWithIntegralTank & {
+	heat_exchanger_surface_area_declared?: number | null;
 }));
 
 export type SchemaHeatPumpHwOnlyTestData = {
@@ -1797,7 +1800,22 @@ export type SchemaSmartHotWaterTank = {
      * References a key (e.g., "mains water") in $.ColdWaterSource
      */
 	ColdWaterSource: string;
-} | SchemaTank);
+} | (SchemaTank & ({
+	HeatSource: {
+		[key: string]: unknown;
+	};
+} | {
+	HeatSource: {
+		[key: string]: unknown;
+	};
+	heat_exchanger_surface_area?: unknown;
+}) & {
+	EnergySupply_pump: string;
+	heat_exchanger_surface_area?: number;
+	max_flow_rate_pump_l_per_min: number;
+	power_pump_kW: number;
+	temp_usable: number;
+}));
 
 /**
  * A possible heat source for a hot water tank
@@ -1861,7 +1879,7 @@ export type SchemaSolarThermalSystemWithProductReference = {
 	solar_loop_piping_hlc: number;
 };
 
-export type SchemaStorageTank = ({
+export type SchemaStorageTank = SchemaTank & ({
 	HeatSource: {
 		[key: string]: unknown;
 	};
@@ -1871,7 +1889,7 @@ export type SchemaStorageTank = ({
 	};
 	heat_exchanger_surface_area?: unknown;
 }) & {
-	HeatSource: unknown;
+	HeatSource?: unknown;
 	heat_exchanger_surface_area?: number;
 };
 
