@@ -1,4 +1,4 @@
-import type { SchemaFhsComplianceResponse, SchemaFhsMeta } from "~/schema/api-schema.types";
+import type { SchemaFhsComplianceResponse, SchemaFhsMeta } from "~/schema/generated";
 import type { CorrectedJsonApiError } from "~/stores/ecaasStore.schema";
 
 export interface TokenResponse {

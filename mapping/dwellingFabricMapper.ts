@@ -449,6 +449,7 @@ export function mapWallData(state: ResolvedState): Pick<FhsInputSchema, "Zone"> 
 
 	const partyWallData = dwellingSpacePartyWall?.map(x => {
 		const nameWithSuffix = suffixName(x.name, wallSuffix);
+		const cavityTypesRequiringLining = ["unfilled_unsealed", "unfilled_sealed", "filled_unsealed"] as const;
 
 		return {
 			[nameWithSuffix]: {
@@ -459,7 +460,7 @@ export function mapWallData(state: ResolvedState): Pick<FhsInputSchema, "Zone"> 
 				thermal_resistance_construction: x.thermalResistanceHalfWall,
 				areal_heat_capacity: x.arealHeatCapacity,
 				mass_distribution_class: fullMassDistributionClass(x.massDistributionClass),
-				...(arrayIncludes(["unfilled_unsealed", "unfilled_sealed", "filled_unsealed"], x.partyWallCavityType) ? {
+				...(arrayIncludes(cavityTypesRequiringLining, x.partyWallCavityType) ? {
 					party_wall_cavity_type: x.partyWallCavityType,
 					party_wall_lining_type: x.partyWallLiningType!,
 				} : {

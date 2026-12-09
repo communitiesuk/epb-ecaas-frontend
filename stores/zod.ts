@@ -2,9 +2,9 @@
 
 import type { UnionToTuple } from "type-fest";
 import * as z from "zod";
-import type { SchemaDuctType, SchemaDuctShape, SchemaBatteryLocation, SchemaInverterType, MVHRLocation, SchemaPhotovoltaicVentilationStrategy, SchemaWaterPipeworkLocation, SchemaWaterPipeContentsType, SchemaWindowTreatmentType, SchemaWindowTreatmentControl, SchemaShadingObjectType, SchemaVentilationShieldClass, SchemaTerrainClass, SchemaHeatPumpBackupControlType, SchemaHeatPumpSinkType, SchemaHeatPumpSourceType, SchemaLeaksTestPressure, SchemaArealHeatCapacity, SchemaThermalBridgeJunctionType, SchemaColour, SchemaConvectiveType, SchemaApplianceType, SchemaFuelType, SchemaMechanicalVentilationInstallationType, SchemaMechanicalVentilationInstallationLocation, SchemaBoilerLocationType } from "~/schema/aliases";
+import type { MVHRLocation, SchemaApplianceType, SchemaArealHeatCapacity, SchemaBatteryLocation, SchemaBoilerLocationType, SchemaColour, SchemaConvectiveType, SchemaDuctShape, SchemaDuctType, SchemaFuelType, SchemaHeatPumpBackupControlType, SchemaHeatPumpSinkType, SchemaHeatPumpSourceType, SchemaInverterType, SchemaLeaksTestPressure, SchemaMechanicalVentilationInstallationLocation, SchemaMechanicalVentilationInstallationType, SchemaPhotovoltaicVentilationStrategy, SchemaShadingObjectType, SchemaTerrainClass, SchemaThermalBridgeJunctionType, SchemaVentilationShieldClass, SchemaWaterPipeContentsType, SchemaWaterPipeworkLocation, SchemaWindowTreatmentControl, SchemaWindowTreatmentType } from "~/schema/aliases";
+import type { SchemaPartyWallCavityType, SchemaPartyWallLiningType } from "~/schema/generated";
 import type { ConciseMassDistributionClass } from "./ecaasStore.schema";
-import type { SchemaPartyWallCavityType, SchemaPartyWallLiningType } from "~/schema/api-schema.types";
 
 type NoneEmptyArray = readonly unknown[] & { 0: unknown };
 type CompareUnionWithArray<P, Q extends NoneEmptyArray> = Exclude<P, Q[number]> extends never

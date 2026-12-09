@@ -1,10 +1,10 @@
 import type { SchemaBoilerWithProductReference, SchemaHeatSourceWetHeatPumpInput } from "~/schema/aliases";
+import type { SchemaElecStorageHeaterWithProductReference, SchemaWetDistribution } from "~/schema/generated";
 import type { HeatEmittingData, WetDistributionEmitterData } from "~/stores/ecaasStore.schema";
 import { asMetres, millimetre } from "~/utils/units/length";
 import { kilowatt } from "~/utils/units/power";
 import { celsius } from "~/utils/units/temperature";
 import { unitValue } from "~/utils/units/units";
-import type { SchemaElecStorageHeaterWithProductReference, SchemaWetDistribution } from "../schema/api-schema.types";
 import { defaultElectricityEnergySupplyName, defaultZoneName } from "./common";
 import {
 	mapBoilers,
