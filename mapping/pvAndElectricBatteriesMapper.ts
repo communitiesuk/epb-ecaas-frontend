@@ -1,6 +1,6 @@
 import { objectFromEntries } from "ts-extras";
 import type { SchemaWindowShadingObject } from "~/schema/aliases";
-import type { SchemaEnergySupplyElectricity } from "~/schema/api-schema.types";
+import type { SchemaEnergySupplyElectricity } from "~/schema/generated";
 import { defaultElectricityEnergySupplyName } from "./common";
 import type { FhsInputSchema, ResolvedState } from "./fhsInputMapper";
 

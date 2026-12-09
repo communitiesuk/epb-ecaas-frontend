@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { getUrl, standardPitchOptions, uniqueName, type SnakeToSentenceCase } from "#imports";
 import { v4 as uuidv4 } from "uuid";
-import { standardPitchOptions, getUrl, uniqueName, type SnakeToSentenceCase } from "#imports";
-import type { SchemaPartyWallCavityType, SchemaPartyWallLiningType } from "~/schema/api-schema.types";
+import type { SchemaPartyWallCavityType, SchemaPartyWallLiningType } from "~/schema/generated";
 import { surfaceAreaPartyWallZod, thermalResistancePartyWall } from "~/stores/ecaasStore.schema";
-import { zodTypeAsFormKitValidation } from "~/utils/zodToFormKitValidation";
 import { squareMeterKelvinPerWatt } from "~/utils/units/thermalConductivity";
+import { zodTypeAsFormKitValidation } from "~/utils/zodToFormKitValidation";
 
 const title = "Party wall";
 const store = useEcaasStore();

@@ -2,13 +2,12 @@ import { renderSuspended } from "@nuxt/test-utils/runtime";
 import userEvent from "@testing-library/user-event";
 import { screen } from "@testing-library/vue";
 import type { Simplify } from "type-fest";
-import type { CorrectedFhsDeliveredEnergyUse } from "~/components/result/DeliveredEnergyUseTab.vue";
-import type { SchemaFhsComplianceResponse, SchemaFhsEnergyPerformanceValue } from "~/schema/api-schema.types";
+import type { SchemaFhsComplianceResponse, SchemaFhsDeliveredEnergyUse, SchemaFhsEnergyPerformanceValue } from "~/schema/generated";
 import Outputs from "./outputs.vue";
 
 // overrides because never types are currently generated from the OpenAPI erroneously
 type CorrectedFhsComplianceResponse = Simplify<Omit<SchemaFhsComplianceResponse, "delivered_energy_use" | "energy_use_by_fuel"> & {
-	delivered_energy_use: CorrectedFhsDeliveredEnergyUse,
+	delivered_energy_use: SchemaFhsDeliveredEnergyUse,
 	energy_use_by_fuel: Record<string, SchemaFhsEnergyPerformanceValue>
 }>;
 
