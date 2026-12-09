@@ -167,8 +167,8 @@ function mapEcoDesignController<T extends { ecoDesignControllerClass: string, mi
 	if ([2, 3, 6, 7].includes(ecoDesignControllerClass)) {
 		ecoDesignController = {
 			ecodesign_control_class: ecoDesignControllerClass,
-			min_outdoor_temp: "maxOutdoorTemp" in emitter ? emitter.minOutdoorTemp : undefined,
-			max_outdoor_temp: "minOutdoorTemp" in emitter ? emitter.maxOutdoorTemp : undefined,
+			min_outdoor_temp: "minOutdoorTemp" in emitter ? emitter.minOutdoorTemp : undefined,
+			max_outdoor_temp: "maxOutdoorTemp" in emitter ? emitter.maxOutdoorTemp : undefined,
 			min_flow_temp: "minFlowTemp" in emitter ? emitter.minFlowTemp : undefined,
 		} as SchemaEcoDesignControllerWeatherCompensator;
 	} else if ([1, 4, 5, 8].includes(ecoDesignControllerClass)) {

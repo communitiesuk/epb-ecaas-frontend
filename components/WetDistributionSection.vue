@@ -2,7 +2,7 @@
 import { FieldsHeatSources } from "#components";
 import { ecoClasses, ecoDesignControllerOptions } from "#imports";
 import type { AnyPcdbProduct } from "~/pcdb/pcdb.types";
-import { designFlowTempWetDistributionZod, tempDiffEmitDsgnWetDistributionZod } from "~/stores/ecaasStore.schema";
+import { designFlowTempWetDistributionZod, maxOutdoorTempZod, minFlowTempZod, minOutdoorTempZod, tempDiffEmitDsgnWetDistributionZod } from "~/stores/ecaasStore.schema";
 import { zodTypeAsFormKitValidation } from "~/utils/zodToFormKitValidation";
 import type { HeatSourceToExclude } from "./fields/HeatSources.vue";
 
@@ -117,7 +117,7 @@ watch(
 		type="govInputWithSuffix"
 		label="Outdoor temperature for maximum flow temperature"
 		name="minOutdoorTemp"
-		validation="required | number"
+		:validation="zodTypeAsFormKitValidation(minOutdoorTempZod)"
 		suffix-text="°C"
 		help="Enter the outdoor temperature when the heat pump starts to run at the maximum flow temperature"
 	>
@@ -133,7 +133,7 @@ watch(
 		type="govInputWithSuffix"
 		label="Outdoor temperature for minimum flow temperature"
 		name="maxOutdoorTemp"
-		validation="required | number"
+		:validation="zodTypeAsFormKitValidation(maxOutdoorTempZod)"
 		suffix-text="°C"
 		help="Enter the outdoor temperature when the heat pump starts to run at the minimum flow temperature"
 	>
@@ -150,7 +150,7 @@ watch(
 		label="Minimum flow temperature "
 		name="minFlowTemp"
 		help="Enter the lowest flow temperature the heating system will allow when using weather compensation"
-		validation="required | number"
+		:validation="zodTypeAsFormKitValidation(minFlowTempZod)"
 		suffix-text="°C" />
 	<FormKit
 		id="designFlowTemp"
