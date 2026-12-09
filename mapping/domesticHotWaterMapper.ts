@@ -1,7 +1,7 @@
 import { objectFromEntries } from "ts-extras";
 import { useColdWaterSource } from "~/composables/coldWaterSource";
 import type { SchemaBathDetails, SchemaColdWaterSourceType, SchemaOtherWaterUseDetails, SchemaStorageTank, SchemaWaterPipework, SchemaWWHRS } from "~/schema/aliases";
-import type { SchemaHeaderTankOrMainsWater, SchemaInstantElecShower, SchemaMixerShower, SchemaSmartHotWaterTank } from "~/schema/api-schema.types";
+import type { SchemaHeaderTankOrMainsWater, SchemaInstantElecShower, SchemaMixerShower, SchemaSmartHotWaterTank } from "~/schema/generated";
 import type { ColdWaterSourceType, WaterStorageData } from "~/stores/ecaasStore.schema";
 import { defaultElectricityEnergySupplyName } from "./common";
 import type { FhsInputSchema, ResolvedState } from "./fhsInputMapper";

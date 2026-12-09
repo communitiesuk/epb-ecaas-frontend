@@ -1,4 +1,4 @@
-import type { SchemaMixerShower } from "~/schema/api-schema.types";
+import type { SchemaMixerShower } from "~/schema/generated";
 import type { BathData, DomesticHotWaterHeatSourceData, EcaasForm, HeatSourceData, PreheatedWaterStorageData, WaterStorageData, WwhrsData } from "~/stores/ecaasStore.schema";
 import { kilowatt } from "~/utils/units/power";
 import { celsius } from "~/utils/units/temperature";

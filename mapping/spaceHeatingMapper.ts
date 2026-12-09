@@ -1,6 +1,5 @@
 import { objectFromEntries } from "ts-extras";
 import type { SchemaBoilerWithProductReference, SchemaBufferTank, SchemaHeatSourceWetDetails, SchemaHeatSourceWetHeatPumpInput, SchemaHeatSourceWetHiuInput, SchemaSpaceHeatSystem } from "~/schema/aliases";
-import { asMetres } from "~/utils/units/length";
 import type {
 	SchemaEcoDesignControllerNoWeatherCompensator,
 	SchemaEcoDesignControllerWeatherCompensator,
@@ -12,7 +11,8 @@ import type {
 	SchemaUfhWithProductReference,
 	SchemaWarmAir,
 	SchemaWetDistribution,
-} from "../schema/api-schema.types";
+} from "~/schema/generated";
+import { asMetres } from "~/utils/units/length";
 import type { HeatEmittingData, WetDistributionEmitterData } from "../stores/ecaasStore.schema";
 import { defaultElectricityEnergySupplyName, defaultZoneName } from "./common";
 import type { ResolvedState } from "./fhsInputMapper";
