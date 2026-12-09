@@ -242,7 +242,7 @@ export function getHeatSourceData(state: ResolvedState, emitter: HeatEmittingDat
 
 	return {
 		name: getHeatSourceNameForEmitter(state, emitter),
-		...(temp_flow_limit_upper ? { temp_flow_limit_upper } : {}),
+		...(temp_flow_limit_upper !== undefined ? { temp_flow_limit_upper } : {}),
 
 	};
 }
