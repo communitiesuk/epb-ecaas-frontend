@@ -1500,60 +1500,66 @@
                         "additionalProperties": {
                             "type": "object",
                             "unevaluatedProperties": false,
-                            "anyOf": [
+                            "allOf": [
                                 {
-                                    "required": [
-                                        "thermal_resistance_construction"
-                                    ],
-                                    "properties": {
-                                        "thermal_resistance_construction": {
-                                            "type": "number",
-                                            "minimum": 0.01,
-                                            "maximum": 50
+                                    "anyOf": [
+                                        {
+                                            "required": [
+                                                "thermal_resistance_construction"
+                                            ],
+                                            "properties": {
+                                                "thermal_resistance_construction": {
+                                                    "type": "number",
+                                                    "minimum": 0.01,
+                                                    "maximum": 50
+                                                },
+                                                "u_value": {
+                                                    "type": "number",
+                                                    "minimum": 0.01,
+                                                    "maximum": 10
+                                                }
+                                            }
                                         },
-                                        "u_value": {
-                                            "type": "number",
-                                            "minimum": 0.01,
-                                            "maximum": 10
+                                        {
+                                            "required": [
+                                                "u_value"
+                                            ],
+                                            "properties": {
+                                                "thermal_resistance_construction": {
+                                                    "type": "number",
+                                                    "minimum": 0.01,
+                                                    "maximum": 50
+                                                },
+                                                "u_value": {
+                                                    "type": "number",
+                                                    "minimum": 0.01,
+                                                    "maximum": 10
+                                                }
+                                            }
                                         }
-                                    }
+                                ]
                                 },
                                 {
-                                    "required": [
-                                        "u_value"
-                                    ],
-                                    "properties": {
-                                        "thermal_resistance_construction": {
-                                            "type": "number",
-                                            "minimum": 0.01,
-                                            "maximum": 50
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/$defs/BuildingElementAdjacentConditionedSpace"
                                         },
-                                        "u_value": {
-                                            "type": "number",
-                                            "minimum": 0.01,
-                                            "maximum": 10
+                                        {
+                                            "$ref": "#/$defs/BuildingElementAdjacentUnconditionedSpace_Simple"
+                                        },
+                                        {
+                                            "$ref": "#/$defs/BuildingElementGround"
+                                        },
+                                        {
+                                            "$ref": "#/$defs/BuildingElementOpaque"
+                                        },
+                                        {
+                                            "$ref": "#/$defs/BuildingElementTransparent"
+                                        },
+                                        {
+                                            "$ref": "#/$defs/BuildingElementPartyWall"
                                         }
-                                    }
-                                }
-                            ],
-                            "oneOf": [
-                                {
-                                    "$ref": "#/$defs/BuildingElementAdjacentConditionedSpace"
-                                },
-                                {
-                                    "$ref": "#/$defs/BuildingElementAdjacentUnconditionedSpace_Simple"
-                                },
-                                {
-                                    "$ref": "#/$defs/BuildingElementGround"
-                                },
-                                {
-                                    "$ref": "#/$defs/BuildingElementOpaque"
-                                },
-                                {
-                                    "$ref": "#/$defs/BuildingElementTransparent"
-                                },
-                                {
-                                    "$ref": "#/$defs/BuildingElementPartyWall"
+                                    ]
                                 }
                             ]
                         }
@@ -2082,7 +2088,7 @@
                                 }
                             }
                         },
-                        {
+                        { 
                             "required": [
                                 "type",
                                 "EnergySupply",
@@ -2106,13 +2112,6 @@
                                 },
                                 "tank_volume_declared": {
                                     "type": "number",
-                                    "exclusiveMinimum": 0
-                                },
-                                "heat_exchanger_surface_area_declared": {
-                                    "type": [
-                                        "number",
-                                        "null"
-                                    ],
                                     "exclusiveMinimum": 0
                                 },
                                 "tank_is_integral": {
@@ -2139,14 +2138,36 @@
                                         }
                                     }
                                 }
-                            },
-                            "anyOf": [
+                            }
+                        }
+                    ]
+                },
+                {
+                    "oneOf": [
+                        {
+                            "$comment": "A separately-supplied store has its installed heat-exchanger area compared against this declared one, so the value must be a positive number. Only the integral case may declare null, where the comparison is skipped and the core never reads it.",
+                            "allOf": [
+                                {"$ref": "#/$defs/HotWaterOnlyHeatPumpWithSeparateTank"},
                                 {
-                                    "$comment": "A separately-supplied store has its installed heat-exchanger area compared against this declared one, so the value must be a positive number. Only the integral case may declare null, where the comparison is skipped and the core never reads it.",
-                                    "$ref": "#/$defs/HotWaterOnlyHeatPumpWithSeparateTank",
                                     "properties": {
                                         "heat_exchanger_surface_area_declared": {
                                             "type": "number"
+                                        }
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                             "allOf": [
+                                {"$ref": "#/$defs/HotWaterOnlyHeatPumpWithIntegralTank"},
+                                {
+                                    "properties": {
+                                        "heat_exchanger_surface_area_declared": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ],                                                              
+                                            "exclusiveMinimum": 0
                                         }
                                     }
                                 }
@@ -2219,61 +2240,65 @@
             }
         },
         "StorageTank": {
-            "$ref": "#/$defs/Tank",
-            "properties": {
-                "HeatSource": {
-                    "additionalProperties": {
-                        "required": [
-                            "thermostat_position"
-                        ]
-                    }
-                },
-                "heat_exchanger_surface_area": {
-                    "type": "number",
-                    "exclusiveMinimum": 0
-                }
-            },
-            "$comment": "The exchanger area is required whenever at least one heat source is a HeatPump_HWOnly installed with a separately-supplied store, and forbidden whenever one is integral to its store. additionalProperties applies its subschema to every property, so 'at least one matches' is expressed by negating 'none matches'. Each 'if' also requires HeatSource: 'properties' constrains only the keys present, so without it a tank missing HeatSource entirely matches both branches, and is told both to supply the exchanger area and to remove it - the latter naming a property it will need once a heat source is given.",
-            "anyOf": [
+            "allOf": [
+                { "$ref": "#/$defs/Tank" },
                 {
-                    "required": [
-                        "HeatSource",
-                        "heat_exchanger_surface_area"
-                    ],
                     "properties": {
                         "HeatSource": {
-                            "type": "object",
-                            "not": {
-                                "additionalProperties": {
-                                    "not": {
-                                        "$ref": "#/$defs/HotWaterOnlyHeatPumpWithSeparateTank"
-                                    }
-                                }
+                            "additionalProperties": {
+                                "required": [
+                                    "thermostat_position"
+                                ]
                             }
+                        },
+                        "heat_exchanger_surface_area": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
                         }
-                    }
-                },
-                {
-                    "required": [
-                        "HeatSource"
-                    ],
-                    "properties": {
-                        "HeatSource": {
-                            "type": "object",
-                            "not": {
-                                "additionalProperties": {
+                    },
+                    "$comment": "The exchanger area is required whenever at least one heat source is a HeatPump_HWOnly installed with a separately-supplied store, and forbidden whenever one is integral to its store. additionalProperties applies its subschema to every property, so 'at least one matches' is expressed by negating 'none matches'. Each 'if' also requires HeatSource: 'properties' constrains only the keys present, so without it a tank missing HeatSource entirely matches both branches, and is told both to supply the exchanger area and to remove it - the latter naming a property it will need once a heat source is given.",
+                    "anyOf": [
+                        {
+                            "required": [
+                                "HeatSource",
+                                "heat_exchanger_surface_area"
+                            ],
+                            "properties": {
+                                "HeatSource": {
+                                    "type": "object",
                                     "not": {
-                                        "$ref": "#/$defs/HotWaterOnlyHeatPumpWithIntegralTank"
+                                        "additionalProperties": {
+                                            "not": {
+                                                "$ref": "#/$defs/HotWaterOnlyHeatPumpWithSeparateTank"
+                                            }
+                                        }
                                     }
                                 }
                             }
                         },
-                        "heat_exchanger_surface_area": {
-                            "not": {}
+                        {
+                            "required": [
+                                "HeatSource"
+                            ],
+                            "properties": {
+                                "HeatSource": {
+                                    "type": "object",
+                                    "not": {
+                                        "additionalProperties": {
+                                            "not": {
+                                                "$ref": "#/$defs/HotWaterOnlyHeatPumpWithIntegralTank"
+                                            }
+                                        }
+                                    }
+                                },
+                                "heat_exchanger_surface_area": {
+                                    "not": {}
+                                }
+                            }
                         }
-                    }
+                    ]
                 }
-            ]
+        ]
         },
         "Tank": {
             "$comment": "The initial cylinder temperature (init_temp) is not an input. The wrapper sets it to the maximum setpoint temperature so the cylinder starts the simulation fully heated.",
@@ -2520,74 +2545,78 @@
                             }
                         },
                         {
-                            "$ref": "#/$defs/Tank",
-                            "properties": {
-                                "EnergySupply_pump": {
-                                    "type": "string"
-                                },
-                                "heat_exchanger_surface_area": {
-                                    "type": "number",
-                                    "exclusiveMinimum": 0
-                                },
-                                "max_flow_rate_pump_l_per_min": {
-                                    "type": "number",
-                                    "exclusiveMinimum": 0
-                                },
-                                "power_pump_kW": {
-                                    "type": "number",
-                                    "exclusiveMinimum": 0
-                                },
-                                "temp_usable": {
-                                    "type": "number",
-                                    "minimum": 0,
-                                    "maximum": 100
-                                }
-                            },
-                            "required": [
-                                "EnergySupply_pump",
-                                "max_flow_rate_pump_l_per_min",
-                                "power_pump_kW",
-                                "temp_usable"
-                            ],
-                            "$comment": "The exchanger area is required whenever at least one heat source is a HeatPump_HWOnly installed with a separately-supplied store, and forbidden whenever one is integral to its store. additionalProperties applies its subschema to every property, so 'at least one matches' is expressed by negating 'none matches'. Each 'if' also requires HeatSource: 'properties' constrains only the keys present, so without it a tank missing HeatSource entirely matches both branches, and is told both to supply the exchanger area and to remove it - the latter naming a property it will need once a heat source is given.",
-                            "anyOf": [
+                            "allOf": [
+                                {"$ref": "#/$defs/Tank"},
                                 {
-                                    "required": [
-                                        "HeatSource",
-                                        "heat_exchanger_surface_area"
-                                    ],
                                     "properties": {
-                                        "HeatSource": {
-                                            "type": "object",
-                                            "not": {
-                                                "additionalProperties": {
-                                                    "not": {
-                                                        "$ref": "#/$defs/HotWaterOnlyHeatPumpWithSeparateTank"
-                                                    }
-                                                }
-                                            }
+                                        "EnergySupply_pump": {
+                                            "type": "string"
+                                        },
+                                        "heat_exchanger_surface_area": {
+                                            "type": "number",
+                                            "exclusiveMinimum": 0
+                                        },
+                                        "max_flow_rate_pump_l_per_min": {
+                                            "type": "number",
+                                            "exclusiveMinimum": 0
+                                        },
+                                        "power_pump_kW": {
+                                            "type": "number",
+                                            "exclusiveMinimum": 0
+                                        },
+                                        "temp_usable": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 100
                                         }
-                                    }
-                                },
-                                {
+                                    },
                                     "required": [
-                                        "HeatSource"
+                                        "EnergySupply_pump",
+                                        "max_flow_rate_pump_l_per_min",
+                                        "power_pump_kW",
+                                        "temp_usable"
                                     ],
-                                    "properties": {
-                                        "HeatSource": {
-                                            "type": "object",
-                                            "not": {
-                                                "additionalProperties": {
+                                    "$comment": "The exchanger area is required whenever at least one heat source is a HeatPump_HWOnly installed with a separately-supplied store, and forbidden whenever one is integral to its store. additionalProperties applies its subschema to every property, so 'at least one matches' is expressed by negating 'none matches'. Each 'if' also requires HeatSource: 'properties' constrains only the keys present, so without it a tank missing HeatSource entirely matches both branches, and is told both to supply the exchanger area and to remove it - the latter naming a property it will need once a heat source is given.",
+                                    "anyOf": [
+                                        {
+                                            "required": [
+                                                "HeatSource",
+                                                "heat_exchanger_surface_area"
+                                            ],
+                                            "properties": {
+                                                "HeatSource": {
+                                                    "type": "object",
                                                     "not": {
-                                                        "$ref": "#/$defs/HotWaterOnlyHeatPumpWithIntegralTank"
+                                                        "additionalProperties": {
+                                                            "not": {
+                                                                "$ref": "#/$defs/HotWaterOnlyHeatPumpWithSeparateTank"
+                                                            }
+                                                        }
                                                     }
                                                 }
                                             }
                                         },
-                                        "heat_exchanger_surface_area": {
-                                            "not": {}
+                                        {
+                                            "required": [
+                                                "HeatSource"
+                                            ],
+                                            "properties": {
+                                                "HeatSource": {
+                                                    "type": "object",
+                                                    "not": {
+                                                        "additionalProperties": {
+                                                            "not": {
+                                                                "$ref": "#/$defs/HotWaterOnlyHeatPumpWithIntegralTank"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "heat_exchanger_surface_area": {
+                                                    "not": {}
+                                                }
+                                            }
                                         }
-                                    }
+                                    ]
                                 }
                             ]
                         }
