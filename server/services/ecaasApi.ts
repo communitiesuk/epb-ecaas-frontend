@@ -46,7 +46,7 @@ const ecaasApi = {
 			const validationErrors = validate.errors!;
 			const humanReadableError = humanReadable(validationErrors, data);
 			reportRequestErrors(data, humanReadableError, `Schema validation error: ${humanReadableError}`);
-			return responseForValidationErrors(validate.errors, data);
+			return responseForValidationErrors(validationErrors, data);
 		}
 
 		// second, send to ECaaS API
