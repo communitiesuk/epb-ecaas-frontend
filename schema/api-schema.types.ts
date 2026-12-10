@@ -462,6 +462,18 @@ export interface components {
                     name: string;
                     /** @description Maximum flow temperature the heat source may be asked for when charging, reflecting the charging circuit's limits (unit: °C). It should exceed the battery's phase change temperature, or the battery stores only sensible heat. */
                     temp_flow_limit_upper: number;
+                    /**
+                     * Reference to the product in the HEM database
+                     * @description A unique reference to a product held within the HEM database (PCDB
+                     */
+                    product_reference: string;
+                } | {
+                    /** @constant */
+                    type: "HeatSourceWet";
+                    /** @description Name of the HeatSourceWet that charges the battery, such as a heat pump. */
+                    name: string;
+                    /** @description Maximum flow temperature the heat source may be asked for when charging, reflecting the charging circuit's limits (unit: °C). It should exceed the battery's phase change temperature, or the battery stores only sensible heat. */
+                    temp_flow_limit_upper: number;
                     /** @description Flow rate through the heat exchanger when charging hydronically (unit: litre/minute). */
                     flow_rate_charging_l_per_min: number;
                     /** @description Slope of the charging heat exchanger's conductance correlation UA = A x ln(Re x flow rate) + B, which returns the exchanger's overall heat transfer coefficient in W/K, Re being the Reynolds number at 1 litre/minute (unit: W/K). Obtained by fitting the exchanger's measured performance. It may differ from the battery's own A where charging and discharging use different exchangers. */
@@ -1444,7 +1456,7 @@ export interface components {
                      * @enum {unknown}
                      */
                     heat_network_type: "sleeved DHN" | "unsleeved DHN" | "communal";
-                    EnergySupply?: string | {
+                    EnergySupply: string | {
                         name: string;
                         is_export_capable: boolean;
                         factor: {
@@ -2277,6 +2289,18 @@ export interface components {
                             type: "DirectElectric";
                             /** @description Rated charging power of the direct electric element (unit: kW). */
                             rated_charge_power: number;
+                        } | {
+                            /** @constant */
+                            type: "HeatSourceWet";
+                            /** @description Name of the HeatSourceWet that charges the battery, such as a heat pump. */
+                            name: string;
+                            /** @description Maximum flow temperature the heat source may be asked for when charging, reflecting the charging circuit's limits (unit: °C). It should exceed the battery's phase change temperature, or the battery stores only sensible heat. */
+                            temp_flow_limit_upper: number;
+                            /**
+                             * Reference to the product in the HEM database
+                             * @description A unique reference to a product held within the HEM database (PCDB
+                             */
+                            product_reference: string;
                         } | {
                             /** @constant */
                             type: "HeatSourceWet";
