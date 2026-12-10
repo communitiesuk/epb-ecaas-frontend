@@ -1,11 +1,13 @@
 import type { ErrorObject } from "ajv";
-import { ApiPaths } from "~/schema/api-schema.types";
+import type { FhsComplianceData } from "~/schema/generated/types.gen";
 import { ajv, humanReadable } from "~/schema/validator";
 import type { CorrectedJsonApiError } from "~/stores/ecaasStore.schema";
 import type { ApiInfoResponse, FhsComplianceResponseIncludingErrors, TokenResponse } from "../server.types";
 import clientSession from "../services/clientSession";
 import { reportErrors } from "../utils/reportErrors";
 import { reportCalculateMetric } from "./sentryMetrics";
+
+const fhsCompliancePath: FhsComplianceData["url"] = "/beta/future-homes-standard-compliance";
 
 const ecaasApi = {
 	getToken: async (clientId: string, clientSecret: string) => {
@@ -26,7 +28,7 @@ const ecaasApi = {
 
 	getInfo: async () => {
 		const { accessToken } = (await clientSession.get());
-		const uri = `${process.env.ECAAS_API_URL}${ApiPaths.FHSCompliance}`;
+		const uri = `${process.env.ECAAS_API_URL}${fhsCompliancePath}`;
 		const response = await fetch(uri, {
 			headers: {
 				"Authorization": `Bearer ${accessToken}`,
@@ -44,12 +46,12 @@ const ecaasApi = {
 			const validationErrors = validate.errors!;
 			const humanReadableError = humanReadable(validationErrors, data);
 			reportRequestErrors(data, humanReadableError, `Schema validation error: ${humanReadableError}`);
-			return responseForValidationErrors(validate.errors!, data);
+			return responseForValidationErrors(validate.errors, data);
 		}
 
 		// second, send to ECaaS API
 		const { accessToken } = (await clientSession.get());
-		const uri = `${process.env.ECAAS_API_URL}${ApiPaths.FHSCompliance}`;
+		const uri = `${process.env.ECAAS_API_URL}${fhsCompliancePath}`;
 		const response = await $fetch<FhsComplianceResponseIncludingErrors>(uri, {
 			method: "POST",
 			headers: {
