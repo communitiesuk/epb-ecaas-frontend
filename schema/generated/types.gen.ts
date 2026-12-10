@@ -2057,6 +2057,10 @@ export type FhsComplianceErrors = {
      */
 	501: SchemaFhsErrorResponseBody;
 	/**
+     * An error denoting a possibly temporary outage of an internal service used for processing requests
+     */
+	503: SchemaFhsErrorResponseBody;
+	/**
      * An error denoting that a calculation in the ECaaS engine took too long, and the API timed out awaiting a response.
      */
 	504: SchemaFhsErrorResponseBodyNoMeta;
