@@ -54,6 +54,12 @@ paths:
             application/vnd.api+json:
               schema:
                 $ref: '#/components/schemas/FhsErrorResponseBody'
+        '503':
+          description: An error denoting a possibly temporary outage of an internal service used for processing requests
+          content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/FhsErrorResponseBody'
         '504':
           description: An error denoting that a calculation in the ECaaS engine took too long, and the API timed out awaiting a response.
           content:
@@ -182,24 +188,24 @@ components:
           type: string
           description: An identifier representing which version of HEM (the specification) was used, or available to be used, in this calculation.
           examples:
-            - '1.0.0a7'
+            - 1.0.0a9
         hem_version_date:
           type: string
           format: date
           description: 'The date when the version of the HEM specification being used was published. Format: YYYY-MM-DD.'
           examples:
-            - '2026-02-27'
+            - '2025-02-15'
         fhs_version:
           type: string
           description: An identifier representing which version of FHS (Future Homes Standard) (the specification) was used, or available to be used, in this calculation.
           examples:
-            - '1.0.0a7'
+            - 1.0.0a9
         fhs_version_date:
           type: string
           format: date
           description: 'The date when the version of the FHS specification being used was published. Format: YYYY-MM-DD.'
           examples:
-            - '2026-03-09'
+            - '2025-02-15'
         software_version:
           type: string
           description: A unique identifier, usually a SHA, for the version of the HEM software library being used for this calculation.
