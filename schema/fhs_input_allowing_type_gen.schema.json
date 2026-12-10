@@ -3494,7 +3494,7 @@
                 "phase_transition_temperature_lower",
                 "max_temperature",
                 "velocity_in_HEX_tube_at_1_l_per_min_m_per_s",
-                "inlet_diameter_m",
+                "inlet_diameter_mm",
                 "A",
                 "B",
                 "flow_rate_l_per_min",
@@ -3565,7 +3565,7 @@
                     "description": "Intercept of the battery heat exchanger's conductance correlation UA = A x ln(Re x flow rate) + B, which returns the exchanger's overall heat transfer coefficient in W/K (unit: W/K). Obtained by fitting the exchanger's measured performance.",
                     "type": "number"
                 },
-                "inlet_diameter_m": {
+                "inlet_diameter_mm": {
                     "description": "Internal diameter of the battery heat exchanger's inlet tube, used with the velocity to obtain the Reynolds number (unit: mm).",
                     "type": "number"
                 },

@@ -1566,7 +1566,7 @@ export type SchemaPcmBattery = {
 	/**
      * Internal diameter of the battery heat exchanger's inlet tube, used with the velocity to obtain the Reynolds number (unit: mm).
      */
-	inlet_diameter_m: number;
+	inlet_diameter_mm: number;
 	max_temperature: number;
 	/**
      * Flow rate through the battery's heat exchanger in normal operation (unit: litre/minute). A hydronic charging source may declare its own charging flow rate where the charging circuit differs.
