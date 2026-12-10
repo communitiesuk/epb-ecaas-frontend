@@ -853,6 +853,7 @@ function makeMVWithoutAssociatedItem<
 	});
 }
 
+// Consider using nestedDiscriminateUnion for this
 const mechanicalVentilationDataZod = z.discriminatedUnion("hasAssociatedItem",
 	[
 		z.discriminatedUnion("typeOfMechanicalVentilationOptions",
@@ -865,10 +866,13 @@ const mechanicalVentilationDataZod = z.discriminatedUnion("hasAssociatedItem",
 						makeMVWithAssociatedItem(baseMechanicalVentilationData)
 							.extend(baseMvhrData.shape)
 							.extend(baseMeasuredFanPowerAndAirFlowRateKnown),
+					],
+				),
+				z.discriminatedUnion("measuredFanPowerAndAirFlowRateKnown",
+					[
 						makeMVWithAssociatedItem(baseMechanicalVentilationData)
 							.extend(baseCentralisedMvData.shape)
 							.extend({ measuredFanPowerAndAirFlowRateKnown: z.literal(false) }),
-
 						makeMVWithAssociatedItem(baseMechanicalVentilationData)
 							.extend(baseCentralisedMvData.shape)
 							.extend(baseMeasuredFanPowerAndAirFlowRateKnown),
@@ -901,6 +905,10 @@ const mechanicalVentilationDataZod = z.discriminatedUnion("hasAssociatedItem",
 						makeMVWithoutAssociatedItem(baseMechanicalVentilationData)
 							.extend(baseMvhrData.shape)
 							.extend(baseMeasuredFanPowerAndAirFlowRateKnown),
+					],
+				),
+				z.discriminatedUnion("measuredFanPowerAndAirFlowRateKnown",
+					[
 						makeMVWithoutAssociatedItem(baseMechanicalVentilationData)
 							.extend(baseCentralisedMvData.shape)
 							.extend({ measuredFanPowerAndAirFlowRateKnown: z.literal(false) }),

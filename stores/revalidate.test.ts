@@ -175,6 +175,66 @@ const twoHeatPumps: Pick<EcaasState, "spaceHeating"> = {
 
 const twoHeatPumpsOneWithMissingFields = immutable.del(twoHeatPumps, "spaceHeating.heatSource.data.1.data.productReference");
 
+const mvhrWithMeasuredValues: {
+	infiltrationAndVentilation: Pick<EcaasState["infiltrationAndVentilation"], "mechanicalVentilation">;
+} = {
+	"infiltrationAndVentilation": {
+		"mechanicalVentilation": {
+			"data": [
+				{
+					"data": {
+						"id": "5124f2fe-f15b-4a56-ba5a-1a7751ac506f",
+						"name": "Ventilation",
+						"typeOfMechanicalVentilationOptions": "MVHR",
+						"airFlowRate": unitValue(12, "litres per second"),
+						"productReference": "1000",
+						"installedUnderApprovedScheme": true,
+						"mvhrLocation": "inside",
+						"midHeightOfAirFlowPathForIntake": 1.5,
+						"orientationOfIntake": 80,
+						"pitchOfIntake": 10,
+						"midHeightOfAirFlowPathForExhaust": 1.5,
+						"orientationOfExhaust": 90,
+						"pitchOfExhaust": 10,
+						"hasAssociatedItem": false,
+						"pitch": 90,
+						"orientation": 180,
+						"measuredFanPowerAndAirFlowRateKnown": true,
+						"measuredFanPower": 40,
+						"measuredAirFlowRate": 10,
+					},
+					"complete": true,
+				},
+			],
+			"complete": true,
+		},
+	},
+};
+
+const mvhrWithoutMeasuredValues = immutable.set(
+	immutable.del(
+		immutable.del(mvhrWithMeasuredValues, "infiltrationAndVentilation.mechanicalVentilation.data.0.data.measuredFanPower"),
+		"infiltrationAndVentilation.mechanicalVentilation.data.0.data.measuredAirFlowRate",
+	),
+	"infiltrationAndVentilation.mechanicalVentilation.data.0.data.measuredFanPowerAndAirFlowRateKnown",
+	false,
+);
+const mvhrWithAssociatedItemAndMeasuredValues = immutable.set(mvhrWithMeasuredValues, "infiltrationAndVentilation.mechanicalVentilation.data.0.data.hasAssociatedItem", true);
+const mvhrWithAssociatedItemWithoutMeasuredValues = immutable.set(mvhrWithoutMeasuredValues, "infiltrationAndVentilation.mechanicalVentilation.data.0.data.hasAssociatedItem", true);
+
+const centralisedMvWithMeasuredValues = immutable.set(mvhrWithMeasuredValues, "infiltrationAndVentilation.mechanicalVentilation.data.0.data.typeOfMechanicalVentilationOptions", "Centralised MV");
+const centralisedMvWithoutMeasuredValues = immutable.set(mvhrWithoutMeasuredValues, "infiltrationAndVentilation.mechanicalVentilation.data.0.data.typeOfMechanicalVentilationOptions", "Centralised MV");
+const centralisedMvWithAssociatedItemAndMeasuredValues = immutable.set(centralisedMvWithMeasuredValues, "infiltrationAndVentilation.mechanicalVentilation.data.0.data.hasAssociatedItem", true);
+const centralisedMvWithAssociatedItemWithoutMeasuredValues = immutable.set(centralisedMvWithoutMeasuredValues, "infiltrationAndVentilation.mechanicalVentilation.data.0.data.hasAssociatedItem", true);
+const mvhrMissingMeasuredFanPower = immutable.del(
+	mvhrWithMeasuredValues,
+	"infiltrationAndVentilation.mechanicalVentilation.data.0.data.measuredFanPower",
+);
+const centralisedMvMissingMeasuredAirFlowRate = immutable.del(
+	centralisedMvWithMeasuredValues,
+	"infiltrationAndVentilation.mechanicalVentilation.data.0.data.measuredAirFlowRate",
+);
+
 const cases: [string, Record<string, unknown>, boolean, Record<string, unknown> | undefined, number][] = [
 	[
 		"simple case with only one form complete",
@@ -262,6 +322,92 @@ const cases: [string, Record<string, unknown>, boolean, Record<string, unknown> 
 			},
 		},
 		0,
+	],
+	[
+		"case where MVHR is complete with no associated item and measured values unknown",
+		mvhrWithoutMeasuredValues,
+		false,
+		undefined,
+		0,
+	],
+	[
+		"case where MVHR is complete with no associated item and measured values known",
+		mvhrWithMeasuredValues,
+		false,
+		undefined,
+		0,
+	],
+	[
+		"case where MVHR is complete with an associated item and measured values unknown",
+		mvhrWithAssociatedItemWithoutMeasuredValues,
+		false,
+		undefined,
+		0,
+	],
+	[
+		"case where MVHR is complete with an associated item and measured values known",
+		mvhrWithAssociatedItemAndMeasuredValues,
+		false,
+		undefined,
+		0,
+	],
+	[
+		"case where Centralised MV is complete with no associated item and measured values unknown",
+		centralisedMvWithoutMeasuredValues,
+		false,
+		undefined,
+		0,
+	],
+	[
+		"case where Centralised MV is complete with no associated item and measured values known",
+		centralisedMvWithMeasuredValues,
+		false,
+		undefined,
+		0,
+	],
+	[
+		"case where Centralised MV is complete with an associated item and measured values unknown",
+		centralisedMvWithAssociatedItemWithoutMeasuredValues,
+		false,
+		undefined,
+		0,
+	],
+	[
+		"case where Centralised MV is complete with an associated item and measured values known",
+		centralisedMvWithAssociatedItemAndMeasuredValues,
+		false,
+		undefined,
+		0,
+	],
+	[
+		"case where MVHR has missing measured fan power",
+		mvhrMissingMeasuredFanPower,
+		true,
+		immutable.set(
+			immutable.set(
+				mvhrMissingMeasuredFanPower,
+				"infiltrationAndVentilation.mechanicalVentilation.data.0.complete",
+				false,
+			),
+			"infiltrationAndVentilation.mechanicalVentilation.complete",
+			false,
+		),
+		1,
+	],
+	[
+		"case where Centralised MV has missing measured air flow rate",
+		centralisedMvMissingMeasuredAirFlowRate,
+		true,
+		immutable.set(
+			immutable.set(
+				centralisedMvMissingMeasuredAirFlowRate,
+				"infiltrationAndVentilation.mechanicalVentilation.data.0.complete",
+				false,
+			),
+			"infiltrationAndVentilation.mechanicalVentilation.complete",
+			false,
+		),
+		1,
 	],
 ];
 
