@@ -66,11 +66,15 @@ export interface components {
             fabric_energy_efficiency_compliant: boolean;
             energy_demand: components["schemas"]["FhsEnergyDemand"];
             delivered_energy_use: components["schemas"]["FhsDeliveredEnergyUse"];
-            energy_use_by_fuel: Record<string, never>;
+            energy_use_by_fuel: {
+                [key: string]: components["schemas"]["FhsEnergyPerformanceValue"];
+            };
         };
         FhsDeliveredEnergyUse: {
             total: components["schemas"]["FhsEnergyPerformanceValue"];
-            by_system: Record<string, never>;
+            by_system: {
+                [key: string]: components["schemas"]["FhsEnergyPerformanceValue"];
+            };
         };
         FhsEnergyDemand: {
             space_heating: components["schemas"]["FhsEnergyPerformanceValue"];
@@ -92,24 +96,24 @@ export interface components {
         FhsMeta: {
             /**
              * @description An identifier representing which version of HEM (the specification) was used, or available to be used, in this calculation.
-             * @example 1.0.0a7
+             * @example 1.0.0a9
              */
             hem_version: string;
             /**
              * Format: date
              * @description The date when the version of the HEM specification being used was published. Format: YYYY-MM-DD.
-             * @example 2026-02-27
+             * @example 2025-02-15
              */
             hem_version_date: string;
             /**
              * @description An identifier representing which version of FHS (Future Homes Standard) (the specification) was used, or available to be used, in this calculation.
-             * @example 1.0.0a7
+             * @example 1.0.0a9
              */
             fhs_version: string;
             /**
              * Format: date
              * @description The date when the version of the FHS specification being used was published. Format: YYYY-MM-DD.
-             * @example 2026-03-09
+             * @example 2025-02-15
              */
             fhs_version_date: string;
             /**
@@ -124,7 +128,9 @@ export interface components {
             ecaas_request_id?: string;
         };
         /** @description @member name may contain any valid JSON value. */
-        JsonApiOnePointOneAtMemberName: Record<string, never>;
+        JsonApiOnePointOneAtMemberName: {
+            [key: string]: components["schemas"]["JsonApiOnePointOneMemberNameString"];
+        };
         /** @description A JSON API error object. At least of the properties must be set. */
         JsonApiOnePointOneError: {
             /** @description A unique identifier for this particular occurrence of the problem. */
@@ -172,7 +178,9 @@ export interface components {
          */
         JsonApiOnePointOneLinkUrl: string;
         /** @description Member name may contain any valid JSON value. */
-        JsonApiOnePointOneMemberName: Record<string, never>;
+        JsonApiOnePointOneMemberName: {
+            [key: string]: components["schemas"]["JsonApiOnePointOneMemberNameString"];
+        };
         /** @description A valid string value for a JSON API member name. */
         JsonApiOnePointOneMemberNameString: string;
         /** @description Nonstandard meta-information that can not be represented as an attribute or relationship. */
@@ -192,18 +200,18 @@ export interface components {
             heater_position: number;
             thermostat_position?: number;
         };
-        HotWaterOnlyHeatPumpWithSeparateTank: {
-            /** @constant */
-            type: "HeatPump_HWOnly";
-            /** @constant */
-            tank_is_integral?: false;
-        };
         HeatPump_HWOnlyTestData: {
             cop_dhw: number;
             hw_tapping_prof_daily_total: number;
             energy_input_measured: number;
             power_standby: number;
             hw_vessel_loss_daily: number;
+        };
+        HotWaterOnlyHeatPumpWithSeparateTank: {
+            /** @constant */
+            type: "HeatPump_HWOnly";
+            /** @constant */
+            tank_is_integral?: false;
         };
         HotWaterOnlyHeatPumpWithIntegralTank: {
             /** @constant */
@@ -256,13 +264,12 @@ export interface components {
             product_reference: string;
             /** @description References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply. It is encouraged that this reference be explicitly provided here if possible. If provided, this energy supply reference will be checked for fuel compatibility with the fuel indicated within the HEM database (PCDB). If not provided, an energy supply will be inferred from the fuel indicated by the product data in the PCDB, and a) if the fuel is not electricity, and there is not exactly one unambiguous energy supply provided to select, an error will be returned; and b) if the fuel is electricity, the implied main electricity supply will be used. */
             EnergySupply?: string;
-        } | ({
+        } | {
             /** @constant */
             type: "HeatPump_HWOnly";
             EnergySupply: string;
             power_max: number;
             tank_volume_declared: number;
-            heat_exchanger_surface_area_declared: number | null;
             tank_is_integral?: boolean;
             daily_losses_declared: number;
             in_use_factor_mismatch: number;
@@ -270,7 +277,11 @@ export interface components {
                 M?: components["schemas"]["HeatPump_HWOnlyTestData"];
                 L?: components["schemas"]["HeatPump_HWOnlyTestData"];
             };
-        } | components["schemas"]["HotWaterOnlyHeatPumpWithSeparateTank"]));
+        }) & ((components["schemas"]["HotWaterOnlyHeatPumpWithSeparateTank"] & {
+            heat_exchanger_surface_area_declared?: number;
+        }) | (components["schemas"]["HotWaterOnlyHeatPumpWithIntegralTank"] & {
+            heat_exchanger_surface_area_declared?: number | null;
+        }));
         Tank: {
             ColdWaterSource: string;
             volume: number;
@@ -439,7 +450,7 @@ export interface components {
             /** @description Intercept of the battery heat exchanger's conductance correlation UA = A x ln(Re x flow rate) + B, which returns the exchanger's overall heat transfer coefficient in W/K (unit: W/K). Obtained by fitting the exchanger's measured performance. */
             B: number;
             /** @description Internal diameter of the battery heat exchanger's inlet tube, used with the velocity to obtain the Reynolds number (unit: mm). */
-            inlet_diameter_m: number;
+            inlet_diameter_mm: number;
             max_temperature: number;
             /** @description Flow rate through the battery's heat exchanger in normal operation (unit: litre/minute). A hydronic charging source may declare its own charging flow rate where the charging circuit differs. */
             flow_rate_l_per_min: number;
@@ -711,6 +722,17 @@ export interface components {
             temperatures: number[];
             time_series_step: number;
         };
+        StorageTank: components["schemas"]["Tank"] & ({
+            HeatSource?: {
+                [key: string]: unknown;
+            };
+            heat_exchanger_surface_area?: number;
+        } | {
+            HeatSource: Record<string, never>;
+        } | {
+            HeatSource: Record<string, never>;
+            heat_exchanger_surface_area?: unknown;
+        });
         /** @description A possible hot water source */
         SmartHotWaterTank: {
             /** @constant */
@@ -742,7 +764,18 @@ export interface components {
             };
             /** @description References a key (e.g., "mains water") in $.ColdWaterSource */
             ColdWaterSource: string;
-        } | components["schemas"]["Tank"]);
+        } | (components["schemas"]["Tank"] & ({
+            EnergySupply_pump: string;
+            heat_exchanger_surface_area?: number;
+            max_flow_rate_pump_l_per_min: number;
+            power_pump_kW: number;
+            temp_usable: number;
+        } | {
+            HeatSource: Record<string, never>;
+        } | {
+            HeatSource: Record<string, never>;
+            heat_exchanger_surface_area?: unknown;
+        })));
         EnergySupplyGas: {
             /** @enum {unknown} */
             fuel: "mains_gas";
@@ -1403,7 +1436,7 @@ export interface components {
                     type: "StorageTank" | "SmartHotWaterTank";
                     ColdWaterSource: string;
                     init_temp: number;
-                } & (components["schemas"]["Tank"] | components["schemas"]["SmartHotWaterTank"]);
+                } & (components["schemas"]["StorageTank"] | components["schemas"]["SmartHotWaterTank"]);
             };
             EnergySupply: {
                 [key: string]: components["schemas"]["EnergySupplyGas"] | components["schemas"]["EnergySupplyElectricity"] | components["schemas"]["EnergySupplyOther"];
@@ -1433,7 +1466,7 @@ export interface components {
                 "hw cylinder"?: ({
                     /** @constant */
                     type: "StorageTank";
-                } & components["schemas"]["Tank"]) | components["schemas"]["SmartHotWaterTank"] | components["schemas"]["PointOfUse"] | components["schemas"]["HIU"] | components["schemas"]["CombiBoiler"] | components["schemas"]["HeatBattery"];
+                } & components["schemas"]["StorageTank"]) | components["schemas"]["SmartHotWaterTank"] | components["schemas"]["PointOfUse"] | components["schemas"]["HIU"] | components["schemas"]["CombiBoiler"] | components["schemas"]["HeatBattery"];
             };
             HeatSourceWet?: {
                 [key: string]: ({
@@ -1856,13 +1889,12 @@ export interface components {
                     product_reference: string;
                     /** @description References a key (e.g., 'mains elec', 'mains gas') in $.EnergySupply. It is encouraged that this reference be explicitly provided here if possible. If provided, this energy supply reference will be checked for fuel compatibility with the fuel indicated within the HEM database (PCDB). If not provided, an energy supply will be inferred from the fuel indicated by the product data in the PCDB, and a) if the fuel is not electricity, and there is not exactly one unambiguous energy supply provided to select, an error will be returned; and b) if the fuel is electricity, the implied main electricity supply will be used. */
                     EnergySupply?: string;
-                } | ({
+                } | {
                     /** @constant */
                     type: "HeatPump_HWOnly";
                     EnergySupply: string;
                     power_max: number;
                     tank_volume_declared: number;
-                    heat_exchanger_surface_area_declared: number | null;
                     tank_is_integral?: boolean;
                     daily_losses_declared: number;
                     in_use_factor_mismatch: number;
@@ -1870,7 +1902,11 @@ export interface components {
                         M?: components["schemas"]["HeatPump_HWOnlyTestData"];
                         L?: components["schemas"]["HeatPump_HWOnlyTestData"];
                     };
-                } | components["schemas"]["HotWaterOnlyHeatPumpWithSeparateTank"]));
+                }) & ((components["schemas"]["HotWaterOnlyHeatPumpWithSeparateTank"] & {
+                    heat_exchanger_surface_area_declared?: number;
+                }) | (components["schemas"]["HotWaterOnlyHeatPumpWithIntegralTank"] & {
+                    heat_exchanger_surface_area_declared?: number | null;
+                }));
                 HeatPump_HWOnlyTestData: {
                     cop_dhw: number;
                     hw_tapping_prof_daily_total: number;
@@ -1890,7 +1926,17 @@ export interface components {
                     /** @constant */
                     tank_is_integral: true;
                 };
-                StorageTank: components["schemas"]["Tank"];
+                StorageTank: components["schemas"]["Tank"] & ({
+                    HeatSource?: {
+                        [key: string]: unknown;
+                    };
+                    heat_exchanger_surface_area?: number;
+                } | {
+                    HeatSource: Record<string, never>;
+                } | {
+                    HeatSource: Record<string, never>;
+                    heat_exchanger_surface_area?: unknown;
+                });
                 Tank: {
                     ColdWaterSource: string;
                     volume: number;
@@ -1944,7 +1990,18 @@ export interface components {
                     };
                     /** @description References a key (e.g., "mains water") in $.ColdWaterSource */
                     ColdWaterSource: string;
-                } | components["schemas"]["Tank"]);
+                } | (components["schemas"]["Tank"] & ({
+                    EnergySupply_pump: string;
+                    heat_exchanger_surface_area?: number;
+                    max_flow_rate_pump_l_per_min: number;
+                    power_pump_kW: number;
+                    temp_usable: number;
+                } | {
+                    HeatSource: Record<string, never>;
+                } | {
+                    HeatSource: Record<string, never>;
+                    heat_exchanger_surface_area?: unknown;
+                })));
                 /** @description A possible hot water source */
                 PointOfUse: {
                     /** @constant */
@@ -2261,7 +2318,7 @@ export interface components {
                     /** @description Intercept of the battery heat exchanger's conductance correlation UA = A x ln(Re x flow rate) + B, which returns the exchanger's overall heat transfer coefficient in W/K (unit: W/K). Obtained by fitting the exchanger's measured performance. */
                     B: number;
                     /** @description Internal diameter of the battery heat exchanger's inlet tube, used with the velocity to obtain the Reynolds number (unit: mm). */
-                    inlet_diameter_m: number;
+                    inlet_diameter_mm: number;
                     max_temperature: number;
                     /** @description Flow rate through the battery's heat exchanger in normal operation (unit: litre/minute). A hydronic charging source may declare its own charging flow rate where the charging circuit differs. */
                     flow_rate_l_per_min: number;
@@ -2924,8 +2981,8 @@ export type SchemaJsonApiOnePointOneMeta = components['schemas']['JsonApiOnePoin
 export type SchemaVersions = components['schemas']['Versions'];
 export type SchemaElectricBattery = components['schemas']['ElectricBattery'];
 export type SchemaHotWaterTankHeatSourceCommon = components['schemas']['HotWaterTankHeatSourceCommon'];
-export type SchemaHotWaterOnlyHeatPumpWithSeparateTank = components['schemas']['HotWaterOnlyHeatPumpWithSeparateTank'];
 export type SchemaHeatPumpHwOnlyTestData = components['schemas']['HeatPump_HWOnlyTestData'];
+export type SchemaHotWaterOnlyHeatPumpWithSeparateTank = components['schemas']['HotWaterOnlyHeatPumpWithSeparateTank'];
 export type SchemaHotWaterOnlyHeatPumpWithIntegralTank = components['schemas']['HotWaterOnlyHeatPumpWithIntegralTank'];
 export type SchemaImmersionHeater = components['schemas']['ImmersionHeater'];
 export type SchemaSolarThermalSystem = components['schemas']['SolarThermalSystem'];
@@ -2967,6 +3024,7 @@ export type SchemaPartyWallCavityType = components['schemas']['PartyWallCavityTy
 export type SchemaWindowShading = components['schemas']['WindowShading'];
 export type SchemaApplianceValue = components['schemas']['ApplianceValue'];
 export type SchemaHeaderTankOrMainsWater = components['schemas']['HeaderTankOrMainsWater'];
+export type SchemaStorageTank = components['schemas']['StorageTank'];
 export type SchemaSmartHotWaterTank = components['schemas']['SmartHotWaterTank'];
 export type SchemaEnergySupplyGas = components['schemas']['EnergySupplyGas'];
 export type SchemaEnergySupplyElectricity = components['schemas']['EnergySupplyElectricity'];
@@ -3064,6 +3122,15 @@ export interface operations {
             };
             /** @description An error denoting that the request has exercised an area of the HEM engine that has not yet been implemented in the MHCLG project. */
             501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["FhsErrorResponseBody"];
+                };
+            };
+            /** @description An error denoting a possibly temporary outage of an internal service used for processing requests */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
