@@ -235,6 +235,86 @@ const centralisedMvMissingMeasuredAirFlowRate = immutable.del(
 	"infiltrationAndVentilation.mechanicalVentilation.data.0.data.measuredAirFlowRate",
 );
 
+const intermittentMevWithoutMeasuredValues = {
+	infiltrationAndVentilation: {
+		mechanicalVentilation: {
+			data: [{
+				data: {
+					id: "5124f2fe-f15b-4a56-ba5a-1a7751ac506f",
+					name: "Ventilation",
+					typeOfMechanicalVentilationOptions: "Intermittent MEV",
+					airFlowRate: unitValue(12, "litres per second"),
+					specificFanPower: 40,
+					midHeightOfAirFlowPath: 2,
+					hasAssociatedItem: true,
+				},
+				complete: true,
+			}],
+			complete: true,
+		},
+	},
+};
+
+const decentralisedMevWithoutMeasuredValues = {
+	infiltrationAndVentilation: {
+		mechanicalVentilation: {
+			data: [{
+				data: {
+					id: "5124f2fe-f15b-4a56-ba5a-1a7751ac506f",
+					name: "Ventilation",
+					typeOfMechanicalVentilationOptions: "Decentralised continuous MEV",
+					airFlowRate: unitValue(12, "litres per second"),
+					productReference: "1000",
+					installedUnderApprovedScheme: true,
+					installationType: "in_ceiling",
+					installationLocation: "kitchen",
+					midHeightOfAirFlowPath: 2,
+					hasAssociatedItem: true,
+				},
+				complete: true,
+			}],
+			complete: true,
+		},
+	},
+};
+
+const centralisedMevWithoutMeasuredValues = {
+	infiltrationAndVentilation: {
+		mechanicalVentilation: {
+			data: [{
+				data: {
+					id: "5124f2fe-f15b-4a56-ba5a-1a7751ac506f",
+					name: "Ventilation",
+					typeOfMechanicalVentilationOptions: "Centralised continuous MEV",
+					airFlowRate: unitValue(12, "litres per second"),
+					productReference: "1000",
+					installedUnderApprovedScheme: true,
+					midHeightOfAirFlowPath: 2,
+					hasAssociatedItem: true,
+					measuredFanPowerAndAirFlowRateKnown: false,
+				},
+				complete: true,
+			}],
+			complete: true,
+		},
+	},
+};
+
+const centralisedMevMissingMeasuredValues = immutable.set(
+	centralisedMevWithoutMeasuredValues,
+	"infiltrationAndVentilation.mechanicalVentilation.data.0.data.measuredFanPowerAndAirFlowRateKnown",
+	true,
+);
+const intermittentMevWithoutAssociatedItemOrPitch = immutable.set(
+	immutable.set(
+		intermittentMevWithoutMeasuredValues,
+		"infiltrationAndVentilation.mechanicalVentilation.data.0.data.hasAssociatedItem",
+		false,
+	),
+	"infiltrationAndVentilation.mechanicalVentilation.data.0.data.orientation",
+	180,
+);
+
 const cases: [string, Record<string, unknown>, boolean, Record<string, unknown> | undefined, number][] = [
 	[
 		"simple case with only one form complete",
@@ -401,6 +481,57 @@ const cases: [string, Record<string, unknown>, boolean, Record<string, unknown> 
 		immutable.set(
 			immutable.set(
 				centralisedMvMissingMeasuredAirFlowRate,
+				"infiltrationAndVentilation.mechanicalVentilation.data.0.complete",
+				false,
+			),
+			"infiltrationAndVentilation.mechanicalVentilation.complete",
+			false,
+		),
+		1,
+	],
+	[
+		"intermittent MEV without measured values",
+		intermittentMevWithoutMeasuredValues,
+		false,
+		undefined,
+		0,
+	],
+	[
+		"decentralised MEV without measured values",
+		decentralisedMevWithoutMeasuredValues,
+		false,
+		undefined,
+		0,
+	],
+	[
+		"centralised continuous MEV without measured values",
+		centralisedMevWithoutMeasuredValues,
+		false,
+		undefined,
+		0,
+	],
+	[
+		"centralised continuous MEV missing measured values",
+		centralisedMevMissingMeasuredValues,
+		true,
+		immutable.set(
+			immutable.set(
+				centralisedMevMissingMeasuredValues,
+				"infiltrationAndVentilation.mechanicalVentilation.data.0.complete",
+				false,
+			),
+			"infiltrationAndVentilation.mechanicalVentilation.complete",
+			false,
+		),
+		1,
+	],
+	[
+		"intermittent MEV without an associated item or pitch",
+		intermittentMevWithoutAssociatedItemOrPitch,
+		true,
+		immutable.set(
+			immutable.set(
+				intermittentMevWithoutAssociatedItemOrPitch,
 				"infiltrationAndVentilation.mechanicalVentilation.data.0.complete",
 				false,
 			),
