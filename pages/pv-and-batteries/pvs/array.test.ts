@@ -359,7 +359,7 @@ describe("PV shading section", () => {
 			expect(screen.queryByTestId("shadingDepth")).toBeNull();
 		});
 
-		it.each(["left_side_fin", "right_side_fin", "overhang", "frame_or_reveal"])(
+		it.each(["left_side_fin", "right_side_fin", "overhang"])(
 			"shows depth and distance fields for %s type",
 			async (type) => {
 				await user.click(screen.getByTestId(`typeOfShading_${type}`));

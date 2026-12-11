@@ -2071,12 +2071,6 @@ describe("FHS input mapper", () => {
 									depth: 6,
 									distance: 5,
 								},
-								// {
-								// 	name: "blomp",
-								// 	typeOfShading: "frame_or_reveal",
-								// 	depth: 4,
-								// 	distance: 3,
-								// },
 								{
 									name: "blomk",
 									typeOfShading: "obstacle",
@@ -2169,12 +2163,6 @@ describe("FHS input mapper", () => {
 								depth: 6,
 								distance: 5,
 							},
-							// {
-							// 	name: "blomp",
-							// 	typeOfShading: "frame_or_reveal",
-							// 	depth: 4,
-							// 	distance: 3,
-							// },
 							{
 								name: "blomk",
 								typeOfShading: "obstacle",

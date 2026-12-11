@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { sentenceToLowerCase } from "#imports";
-import type { ShadingObjectData } from "~/stores/ecaasStore.schema";
+import type { ShadingObjectData, TypeOfShading } from "~/stores/ecaasStore.schema";
 
 const props = defineProps<{
 	index: number;
@@ -26,7 +26,6 @@ const typeOptionsMap = {
 		left_side_fin: "Left of PV array",
 		right_side_fin: "Right of PV array",
 		overhang: "Above PV array",
-		frame_or_reveal: "Frame or reveal",
 	} ,
 	"window": {
 		left_side_fin: "Left side fin",
@@ -34,7 +33,7 @@ const typeOptionsMap = {
 		overhang: "Overhang",
 		obstacle: "Obstacle",
 	},
-} as const;
+} as const satisfies Record<string, Record<TypeOfShading, string>>;
 const typeOptions = typeOptionsMap[props.shadingSectionType];
 
 const typeOptionsSummaryMap = {
@@ -43,7 +42,6 @@ const typeOptionsSummaryMap = {
 		left_side_fin: "Left of PV array",
 		right_side_fin: "Right of PV array",
 		overhang: "Above PV array",
-		frame_or_reveal: "Frame / reveal",
 	},
 	"window": {
 		obstacle: "Obstacle",
@@ -51,7 +49,7 @@ const typeOptionsSummaryMap = {
 		right_side_fin: "Right side fin",
 		overhang: "Overhang",
 	},
-} as const;
+} as const satisfies Record<string, Record<TypeOfShading, string>>;
 const typeOptionsSummary = typeOptionsSummaryMap[props.shadingSectionType];
 
 const { handleInvalidSubmit } = useErrorSummary();
@@ -287,30 +285,6 @@ const removeShading = (i: number) => {
 							validation="required | number | min:0"
 						/>
 					</template>
-					<template v-else-if="formModel.typeOfShading === 'frame_or_reveal'">
-						<FormKit
-							id="shadingDepth"
-							:key="`depth-${formModel.typeOfShading}`"
-							v-model="formModel.depth"
-							type="govInputWithSuffix"
-							label="Depth of frame or reveal"
-							suffix-text="m"
-							validation="required | number | min:0"
-						/>
-						<FormKit
-							id="shadingDistance"
-							v-model="formModel.distance"
-							type="govInputWithSuffix"
-							:label="props.shadingSectionType === 'window'
-								? 'Distance from glass to start of reveal'
-								: 'Distance from edge of PV'"
-							:help="props.shadingSectionType === 'window'
-								? 'This is usually the thickness of the frame'
-								: undefined"
-							suffix-text="m"
-							validation="required | number | min:0"
-						/>
-					</template>
 					<div class="govuk-button-group">
 						<button
 							type="button"
@@ -448,25 +422,6 @@ const removeShading = (i: number) => {
 							:label="props.shadingSectionType === 'window'
 								? 'Distance from glass'
 								: 'Distance from edge of PV'"
-							suffix-text="m"
-							validation="required | number | min:0"
-						/>
-					</template>
-					<template v-else-if="formModel.typeOfShading === 'frame_or_reveal'">
-						<FormKit
-							id="shadingDepth"
-							:key="`depth-${formModel.typeOfShading}`"
-							v-model="formModel.depth"
-							type="govInputWithSuffix"
-							label="Depth of frame or reveal"
-							suffix-text="m"
-							validation="required | number | min:0"
-						/>
-						<FormKit
-							id="shadingDistance"
-							v-model="formModel.distance"
-							type="govInputWithSuffix"
-							label="Distance from edge of PV"
 							suffix-text="m"
 							validation="required | number | min:0"
 						/>

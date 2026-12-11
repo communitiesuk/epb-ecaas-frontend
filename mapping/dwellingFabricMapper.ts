@@ -575,12 +575,10 @@ const shadingTypeNameMap: Record<TypeOfShading, SchemaWindowShadingType> = {
 	"left_side_fin": "sidefinleft",
 	"right_side_fin": "sidefinright",
 	"overhang": "overhang",
-	"frame_or_reveal": "reveal",
 } as const;
 
 const mapShading = (shadingObjects: ShadingObjectData[]): SchemaWindowShadingObject[] => {
 	return shadingObjects
-		.filter(obj => obj.typeOfShading !== "frame_or_reveal")
 		.map((obj): SchemaWindowShadingObject => {
 			const { typeOfShading } = obj;
 			return typeOfShading === "obstacle"

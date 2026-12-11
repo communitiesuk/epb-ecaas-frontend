@@ -541,7 +541,7 @@ const obstacleShadingDataZod = named.extend({
 	transparency: z.number(),
 });
 
-const typeOfShadingZod = z.enum(["left_side_fin", "right_side_fin", "overhang", "frame_or_reveal"]);
+const typeOfShadingZod = z.enum(["left_side_fin", "right_side_fin", "overhang"]);
 
 const otherShadingDataZod = named.extend({
 	typeOfShading: typeOfShadingZod,

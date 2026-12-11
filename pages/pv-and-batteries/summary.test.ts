@@ -49,7 +49,6 @@ describe("PV and electric batteries summary page", () => {
 					{ name: "Test 2", typeOfShading: "left_side_fin", distance: 2, depth: 22 },
 					{ name: "Test 3", typeOfShading: "right_side_fin", distance: 3, depth: 33 },
 					{ name: "Test 4", typeOfShading: "overhang", distance: 4, depth: 44 },
-					{ name: "Test 5", typeOfShading: "frame_or_reveal", distance: 5, depth: 55 },
 				],
 			},
 		};
@@ -159,14 +158,6 @@ describe("PV and electric batteries summary page", () => {
 				"Height of shading 4": "-",
 				"Transparency of shading 4": "-",
 			};
-			const shading5Expected = {
-				"Name of shading 5": "Test 5",
-				"Type of shading 5": "Frame or reveal",
-				"Distance of shading 5 from edge of PV": `5 ${metre.suffix}`,
-				"Depth of shading 5": `55 ${metre.suffix}`,
-				"Height of shading 5": "-",
-				"Transparency of shading 5": "-",
-			};
 			await renderSuspended(PVAndElectricBatteriesSummary);
 
 			for (const [key, value] of Object.entries({
@@ -175,7 +166,6 @@ describe("PV and electric batteries summary page", () => {
 				...shading2Expected,
 				...shading3Expected,
 				...shading4Expected,
-				...shading5Expected,
 			})) {
 				const lineResult = (await screen.findByTestId(`summary-pvs-${hyphenate(key)}`));
 				expect(lineResult.querySelector("dt")?.textContent).toBe(key);

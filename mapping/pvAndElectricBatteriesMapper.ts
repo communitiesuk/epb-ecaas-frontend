@@ -69,13 +69,6 @@ export function mapPvShadingData(shading: ShadingObjectData[]): SchemaWindowShad
 	return shading.map((shadingItem) => {
 		const { typeOfShading } = shadingItem;
 		switch (typeOfShading) {
-			case "frame_or_reveal": {
-				return {
-					type: "reveal",
-					distance: shadingItem.distance,
-					depth: shadingItem.depth,
-				};
-			}
 			case "obstacle": {
 				return {
 					type: "obstacle",
