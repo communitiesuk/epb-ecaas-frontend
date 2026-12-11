@@ -66,11 +66,15 @@ export interface components {
             fabric_energy_efficiency_compliant: boolean;
             energy_demand: components["schemas"]["FhsEnergyDemand"];
             delivered_energy_use: components["schemas"]["FhsDeliveredEnergyUse"];
-            energy_use_by_fuel: Record<string, never>;
+            energy_use_by_fuel: {
+                [key: string]: components["schemas"]["FhsEnergyPerformanceValue"];
+            };
         };
         FhsDeliveredEnergyUse: {
             total: components["schemas"]["FhsEnergyPerformanceValue"];
-            by_system: Record<string, never>;
+            by_system: {
+                [key: string]: components["schemas"]["FhsEnergyPerformanceValue"];
+            };
         };
         FhsEnergyDemand: {
             space_heating: components["schemas"]["FhsEnergyPerformanceValue"];
@@ -92,24 +96,24 @@ export interface components {
         FhsMeta: {
             /**
              * @description An identifier representing which version of HEM (the specification) was used, or available to be used, in this calculation.
-             * @example 1.0.0a7
+             * @example 1.0.0a9
              */
             hem_version: string;
             /**
              * Format: date
              * @description The date when the version of the HEM specification being used was published. Format: YYYY-MM-DD.
-             * @example 2026-02-27
+             * @example 2025-02-15
              */
             hem_version_date: string;
             /**
              * @description An identifier representing which version of FHS (Future Homes Standard) (the specification) was used, or available to be used, in this calculation.
-             * @example 1.0.0a7
+             * @example 1.0.0a9
              */
             fhs_version: string;
             /**
              * Format: date
              * @description The date when the version of the FHS specification being used was published. Format: YYYY-MM-DD.
-             * @example 2026-03-09
+             * @example 2025-02-15
              */
             fhs_version_date: string;
             /**
@@ -124,7 +128,9 @@ export interface components {
             ecaas_request_id?: string;
         };
         /** @description @member name may contain any valid JSON value. */
-        JsonApiOnePointOneAtMemberName: Record<string, never>;
+        JsonApiOnePointOneAtMemberName: {
+            [key: string]: components["schemas"]["JsonApiOnePointOneMemberNameString"];
+        };
         /** @description A JSON API error object. At least of the properties must be set. */
         JsonApiOnePointOneError: {
             /** @description A unique identifier for this particular occurrence of the problem. */
@@ -172,7 +178,9 @@ export interface components {
          */
         JsonApiOnePointOneLinkUrl: string;
         /** @description Member name may contain any valid JSON value. */
-        JsonApiOnePointOneMemberName: Record<string, never>;
+        JsonApiOnePointOneMemberName: {
+            [key: string]: components["schemas"]["JsonApiOnePointOneMemberNameString"];
+        };
         /** @description A valid string value for a JSON API member name. */
         JsonApiOnePointOneMemberNameString: string;
         /** @description Nonstandard meta-information that can not be represented as an attribute or relationship. */
@@ -3088,6 +3096,15 @@ export interface operations {
             };
             /** @description An error denoting that the request has exercised an area of the HEM engine that has not yet been implemented in the MHCLG project. */
             501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["FhsErrorResponseBody"];
+                };
+            };
+            /** @description An error denoting a possibly temporary outage of an internal service used for processing requests */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
