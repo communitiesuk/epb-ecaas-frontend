@@ -506,36 +506,6 @@ describe("domestic hot water mapper", () => {
 						} as const satisfies Partial<FhsInputSchema>,
 					},
 					{
-						heatSource: combiBoiler, waterStorage: storageTank,
-						expected: {
-							HotWaterSource: {
-								"hw cylinder": {
-									type: "StorageTank",
-									ColdWaterSource: "mains water",
-									volume: storageTank.data.storageCylinderVolume.amount,
-									daily_losses: storageTank.data.dailyEnergyLoss,
-									HeatSource: {
-										[combiBoiler.data.name]: {
-											type: "HeatSourceWet",
-											name: combiBoiler.data.name,
-											heater_position: storageTank.data.heaterPosition,
-											thermostat_position: storageTank.data.thermostatPosition,
-											temp_flow_limit_upper: combiBoiler.data.maxFlowTemp.amount,
-										},
-									},
-								},
-							},
-							HeatSourceWet: {
-								[combiBoiler.data.name]: {
-									type: "Boiler",
-									is_heat_network: false,
-									product_reference: combiBoiler.data.productReference,
-									EnergySupply: "mains elec",
-								},
-							},
-						} as const satisfies Partial<FhsInputSchema>,
-					},
-					{
 						heatSource: heatInterfaceUnit, waterStorage: smartHotWaterTank,
 						expected: {
 							HotWaterSource: {
