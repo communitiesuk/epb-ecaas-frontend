@@ -1,10 +1,9 @@
-import withNuxt from './.nuxt/eslint.config.mjs';
 import stylistic from '@stylistic/eslint-plugin';
+import withNuxt from './.nuxt/eslint.config.mjs';
 
 export default withNuxt(
 	{
 		files: ['**/*.ts', '**/*.vue'],
-		ignores: ['schema/api-schema.types.ts'],
 		plugins: {
 			'@stylistic': stylistic
 		},
