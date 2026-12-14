@@ -10,7 +10,6 @@ const { mockLambdaSend, mockSendEmail } = vi.hoisted(() => {
 		error.statusCode = err.statusCode;
 		return error;
 	});
-	vi.stubGlobal("getRequestURL", vi.fn(() => new URL("http://localhost:3000")));
 
 	return {
 		mockLambdaSend: vi.fn(),
@@ -51,6 +50,7 @@ describe("POST /api/brel-report/request", () => {
 		process.env.GOV_NOTIFY_TEMPLATE_DESIGN_ID = "design-template-uuid";
 		process.env.GOV_NOTIFY_TEMPLATE_BUILD_ID = "build-template-uuid";
 		process.env.BREL_DOWNLOAD_SECRET = "test-download-secret";
+		process.env.APP_BASE_URL = "http://localhost:3000";
 
 		mockLambdaSend.mockResolvedValue({
 			Payload: Buffer.from(
@@ -176,5 +176,39 @@ describe("POST /api/brel-report/request", () => {
 		mockSendEmail.mockRejectedValueOnce(new Error("Gov Notify API unavailable"));
 
 		await expect(handler({} as never)).rejects.toThrow("Gov Notify API unavailable");
+	});
+
+	it("throws a 500 error when APP_BASE_URL is missing", async () => {
+		delete process.env.APP_BASE_URL;
+
+		vi.mocked(readBody).mockResolvedValue({
+			...validBaseForm,
+			typeOfReport: "design",
+		});
+
+		await expect(handler({} as never)).rejects.toMatchObject({ statusCode: 500 });
+		expect(mockLambdaSend).not.toHaveBeenCalled();
+		expect(mockSendEmail).not.toHaveBeenCalled();
+	});
+
+	it("strips any trailing slashes from APP_BASE_URL when building the download link", async () => {
+		process.env.APP_BASE_URL = "https://example.gov.uk///";
+
+		vi.mocked(readBody).mockResolvedValue({
+			...validBaseForm,
+			typeOfReport: "design",
+		});
+
+		await handler({} as never);
+
+		expect(mockSendEmail).toHaveBeenCalledWith(
+			"design-template-uuid",
+			expect.any(String),
+			expect.objectContaining({
+				personalisation: expect.objectContaining({
+					report_download_link: expect.stringMatching(/^https:\/\/example\.gov\.uk\/api\/brel-report\/download\/[^/]+$/),
+				}),
+			}),
+		);
 	});
 });
