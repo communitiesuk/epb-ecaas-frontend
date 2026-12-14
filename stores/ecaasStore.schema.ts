@@ -3,7 +3,7 @@ import * as z from "zod";
 import type { PageId } from "~/data/pages/pages";
 import type { TechnologyType } from "~/pcdb/pcdb.types";
 import type { FloorType, MassDistributionClass } from "~/schema/aliases";
-import type { SchemaFhsComplianceResponse, SchemaJsonApiOnePointOneErrorLinks, SchemaJsonApiOnePointOneErrorSource, SchemaJsonApiOnePointOneMeta } from "~/schema/generated";
+import type { SchemaFhsComplianceResponse, SchemaJsonApiOnePointOneError } from "~/schema/generated";
 import { addConstraints, zodUnit } from "~/utils/units/zod";
 import { standardPitchOption } from "./../utils/pitchOptions";
 import { arealHeatCapacityZod, batteryLocationZod, boilerLocationZod, colourZod, ductShapeZod, heatPumpSinkTypeZod, inverterTypeZod, massDistributionClassZod, mvhrLocationZod, partyWallCavityTypeZod, partyWallLiningTypeZod, photovoltaicVentilationStrategyZod, shadingObjectTypeZod, terrainClassZod, testPressureZod, ventilationShieldClassZod, waterPipeContentsTypeZod, windowTreatmentTypeZod, zodLiteralFromUnionType } from "./zod";
@@ -1732,20 +1732,9 @@ export type ComplianceResult = TaggedUnion<"resultType", {
 		response: SchemaFhsComplianceResponse,
 	},
 	err: {
-		errors: CorrectedJsonApiError[],
+		errors: SchemaJsonApiOnePointOneError[],
 	}
 }>;
-
-export type CorrectedJsonApiError = {
-	id?: string;
-	links?: SchemaJsonApiOnePointOneErrorLinks;
-	status?: string;
-	code?: string;
-	title?: string;
-	detail?: string;
-	source?: SchemaJsonApiOnePointOneErrorSource;
-	meta?: SchemaJsonApiOnePointOneMeta;
-};
 
 export interface AssociatedItemValues {
 	id: string;
