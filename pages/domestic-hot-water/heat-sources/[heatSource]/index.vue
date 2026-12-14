@@ -557,7 +557,6 @@ const allBoilers = useAssociatedItems(["boiler"]);
 				:options="coldWaterSourceOptionsMap"
 				name="coldWaterSource"
 				validation="required"
-				:disabled="hasPackagedProduct(model)"
 			/>
 		</template>
 		<HemDefaultProductWarning :brand-names="[productBrandName]" />
