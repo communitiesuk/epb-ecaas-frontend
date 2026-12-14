@@ -1,7 +1,6 @@
 import type { ErrorObject } from "ajv";
-import type { FhsComplianceData } from "~/schema/generated/types.gen";
+import type { FhsComplianceData, SchemaJsonApiOnePointOneError } from "~/schema/generated";
 import { ajv, humanReadable } from "~/schema/validator";
-import type { CorrectedJsonApiError } from "~/stores/ecaasStore.schema";
 import type { ApiInfoResponse, FhsComplianceResponseIncludingErrors, TokenResponse } from "../server.types";
 import clientSession from "../services/clientSession";
 import { reportErrors } from "../utils/reportErrors";
@@ -73,7 +72,7 @@ const ecaasApi = {
 	},
 };
 
-function reportRequestErrors(requestData: object, responseErrors: CorrectedJsonApiError[] | string, errorMessage: string): void {
+function reportRequestErrors(requestData: object, responseErrors: SchemaJsonApiOnePointOneError[] | string, errorMessage: string): void {
 	return reportErrors(requestData, responseErrors, errorMessage, "request", "response");
 }
 
@@ -87,7 +86,7 @@ function responseForValidationErrors(errors: ErrorObject[], data: object): Promi
 	);
 }
 
-function validationErrorsAsApiErrors(errors: ErrorObject[], data: object): CorrectedJsonApiError[] {
+function validationErrorsAsApiErrors(errors: ErrorObject[], data: object): SchemaJsonApiOnePointOneError[] {
 	return [{
 		status: "422",
 		title: "JSON Schema validation error",

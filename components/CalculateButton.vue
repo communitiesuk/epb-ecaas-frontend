@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import * as Sentry from "@sentry/nuxt";
 import { mapFhsInputData } from "~/mapping/fhsInputMapper";
+import type { SchemaJsonApiOnePointOneError } from "~/schema/generated";
+
 import type { FhsComplianceResponseIncludingErrors } from "~/server/server.types";
 import { hasCompleteState } from "~/stores/ecaasStore";
 
-const { onError } = defineProps<{ onError: (errors?: CorrectedJsonApiError[] | boolean) => void; }>();
+const { onError } = defineProps<{ onError: (errors?: SchemaJsonApiOnePointOneError[] | boolean) => void; }>();
+
 
 const store = useEcaasStore();
 const calculatePending = ref(false);
@@ -18,7 +21,7 @@ const emit = defineEmits<{
 
 const calculate = async () => {
 	calculatePending.value = true;
-	let calculateError: CorrectedJsonApiError[] | boolean | undefined;
+	let calculateError: SchemaJsonApiOnePointOneError[] | boolean | undefined;
 
 	try {
 		store.$patch({

@@ -2,8 +2,9 @@ import { renderSuspended } from "@nuxt/test-utils/runtime";
 import userEvent from "@testing-library/user-event";
 import { screen } from "@testing-library/vue";
 import type { Simplify } from "type-fest";
-import type { SchemaFhsComplianceResponse, SchemaFhsDeliveredEnergyUse, SchemaFhsEnergyPerformanceValue } from "~/schema/generated";
+import type { SchemaFhsComplianceResponse, SchemaFhsDeliveredEnergyUse, SchemaFhsEnergyPerformanceValue, SchemaJsonApiOnePointOneError } from "~/schema/generated";
 import Outputs from "./outputs.vue";
+;
 
 // overrides because never types are currently generated from the OpenAPI erroneously
 type CorrectedFhsComplianceResponse = Simplify<Omit<SchemaFhsComplianceResponse, "delivered_energy_use" | "energy_use_by_fuel"> & {
@@ -127,7 +128,7 @@ const response: CorrectedFhsComplianceResponse = {
 	},
 };
 
-const errors: CorrectedJsonApiError[] = [
+const errors: SchemaJsonApiOnePointOneError[] = [
 	{
 		detail: "Something very specific happened, incorrectly.",
 	},

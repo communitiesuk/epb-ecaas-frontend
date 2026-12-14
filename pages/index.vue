@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import dayjs from "dayjs";
+import type { SchemaJsonApiOnePointOneError } from "~/schema/generated";
 import { lastExportDateCookieName } from "~/utils/exportDate";
 
 const title = "Check Part L building compliance";
@@ -10,7 +11,7 @@ store.revalidate();
 
 const { createTaskList } = useTaskList();
 const taskList = createTaskList(page);
-const calculateError = ref<CorrectedJsonApiError[] | string | boolean | undefined>();
+const calculateError = ref<SchemaJsonApiOnePointOneError[] | string | boolean | undefined>();
 
 const showLoadingIndicator = ref(false);
 
@@ -32,7 +33,7 @@ const hideLoading = () => {
 const lastExportDateCookie = useCookie(lastExportDateCookieName);
 const exportDate = lastExportDateCookie.value ? dayjs(lastExportDateCookie.value) : undefined;
 
-const handleCalculateError = (errors?: CorrectedJsonApiError[] | string | boolean) => {
+const handleCalculateError = (errors?: SchemaJsonApiOnePointOneError[] | string | boolean) => {
 	calculateError.value = errors;
 };
 
