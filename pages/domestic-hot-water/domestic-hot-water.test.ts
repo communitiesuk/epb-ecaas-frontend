@@ -1419,6 +1419,47 @@ describe("Domestic hot water", () => {
 			expect(link?.getAttribute("href")).toContain("hot-water-cylinders");
 		});
 
+		it("completes without water storage for a hybrid heat pump with a packaged combi boiler", async () => {
+			const hybrid = {
+				data: {
+					id: "hybrid",
+					heatSourceId: "NEW_HEAT_SOURCE",
+					isExistingHeatSource: false,
+					name: "Hybrid heat pump",
+					typeOfHeatSource: "heatPump",
+					typeOfHeatPump: "hybridHeatPump",
+					productReference: "693014",
+					packageProductIds: ["packaged-boiler"],
+					maxFlowTemp: unitValue(32, celsius),
+				},
+				complete: true,
+			} as const satisfies EcaasForm<DomesticHotWaterHeatSourceData>;
+			const boiler = {
+				data: {
+					...heatSource1.data,
+					id: "packaged-boiler",
+					name: "Combi boiler",
+					productReference: "690201",
+					packagedProductReference: "693014",
+				},
+				complete: true,
+			} as const satisfies EcaasForm<DomesticHotWaterHeatSourceData>;
+
+			store.$patch({
+				domesticHotWater: {
+					heatSources: { data: [hybrid, boiler] },
+					hotWaterOutlets: { data: [otherHotWaterOutlet] },
+					waterStorage: { data: [] },
+				},
+			});
+
+			await renderSuspended(DomesticHotWater);
+			await user.click(screen.getByTestId("markAsCompleteButton"));
+
+			expect(screen.queryByTestId("domesticHotWaterErrorSummary")).toBeNull();
+			expect(store.domesticHotWater.heatSources.complete).toBe(true);
+		});
+
 		it("does not display an error message showing water storage is required if a combi boiler heat source has been selected", async () => {
 			const combiBoiler = {
 				data: {
