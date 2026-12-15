@@ -524,7 +524,8 @@ function mapHeatSourceNoWS(
 
 function mapHotWaterSourcesWithoutWaterStorage(state: ResolvedState) {
 	const preheatedWaterStorage = state.domesticHotWater.preheatedWaterStorage?.[0];
-	const dhwHeatSource = (state.domesticHotWater.heatSources ?? [])
+	const heatSources = state.domesticHotWater.heatSources;
+	const dhwHeatSource = heatSources
 		.filter(x => preheatedWaterStorage ? x.id !== preheatedWaterStorage.heatSourceId : true)[0];
 
 	if (!preheatedWaterStorage && !dhwHeatSource) {
@@ -536,6 +537,44 @@ function mapHotWaterSourcesWithoutWaterStorage(state: ResolvedState) {
 	}
 
 	const actualHeatSource = getActualHeatSourceFromDHWHeatSource(dhwHeatSource, state);
+
+	const hybrid = actualHeatSource.typeOfHeatSource === "heatPump" && actualHeatSource.typeOfHeatPump === "hybridHeatPump"
+		? actualHeatSource
+		: actualHeatSource.typeOfHeatSource === "boiler" && actualHeatSource.typeOfBoiler === "combiBoiler" && hasPackagedProduct(actualHeatSource)
+			? heatSources.map(source => getActualHeatSourceFromDHWHeatSource(source, state)).find(source =>
+				source.typeOfHeatSource === "heatPump"
+				&& source.typeOfHeatPump === "hybridHeatPump"
+				&& source.packageProductIds?.includes(actualHeatSource.id)
+				&& actualHeatSource.packagedProductReference === source.productReference)
+			: undefined;
+
+	if (hybrid?.typeOfHeatSource === "heatPump") {
+		const packagedBoiler = heatSources.find((source) => {
+			if (source.id === preheatedWaterStorage?.heatSourceId) return false;
+			const boiler = getActualHeatSourceFromDHWHeatSource(source, state);
+			return boiler.typeOfHeatSource === "boiler"
+				&& boiler.typeOfBoiler === "combiBoiler"
+				&& hybrid.packageProductIds?.includes(boiler.id)
+				&& boiler.packagedProductReference === hybrid.productReference;
+		});
+
+		if (packagedBoiler) {
+			const boiler = getActualHeatSourceFromDHWHeatSource(packagedBoiler, state);
+			if (boiler.typeOfHeatSource === "boiler" && boiler.typeOfBoiler === "combiBoiler") {
+				return {
+					HotWaterSource: {
+						"hw cylinder": {
+							type: "CombiBoiler",
+							product_reference: boiler.productReference,
+							ColdWaterSource: getColdWaterSourceData(packagedBoiler),
+							HeatSourceWet: hybrid.name,
+						},
+					},
+					...mapHeatSourceWet(hybrid, state),
+				} as const satisfies Pick<FhsInputSchema, "HotWaterSource">;
+			}
+		}
+	}
 
 	if (actualHeatSource.typeOfHeatSource === "solarThermalSystem"
 		|| actualHeatSource.typeOfHeatSource === "immersionHeater"

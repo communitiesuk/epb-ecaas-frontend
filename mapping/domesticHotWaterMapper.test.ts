@@ -754,6 +754,56 @@ describe("domestic hot water mapper", () => {
 					expect(mapHotWaterSourcesData(resolveState(store.$state))).toEqual(expected);
 				},
 			);
+			// The boiler should always be before the hybrid heat pump in the mapping this is just a safety net.
+			it.each([false, true])("maps a packaged combi boiler without storage to its hybrid heat pump (boiler first: %s)", (boilerFirst) => {
+				const hybrid = {
+					data: {
+						...heatPump.data,
+						id: "hybrid",
+						name: "Hybrid heat pump",
+						typeOfHeatPump: "hybridHeatPump",
+						productReference: "693014",
+						packageProductIds: ["packaged-boiler"],
+					},
+					complete: true,
+				} as const satisfies EcaasForm<DomesticHotWaterHeatSourceData>;
+				const boiler = {
+					data: {
+						...combiBoiler.data,
+						id: "packaged-boiler",
+						productReference: "690201",
+						coldWaterSource: "headerTank",
+						packagedProductReference: "693014",
+					},
+					complete: true,
+				} as const satisfies EcaasForm<DomesticHotWaterHeatSourceData>;
+
+				store.$patch({
+					domesticHotWater: {
+						heatSources: { data: boilerFirst ? [boiler, hybrid] : [hybrid, boiler], complete: true },
+						waterStorage: { data: [], complete: true },
+					},
+				});
+
+				expect(mapHotWaterSourcesData(resolveState(store.$state))).toEqual({
+					HotWaterSource: {
+						"hw cylinder": {
+							type: "CombiBoiler",
+							product_reference: "690201",
+							ColdWaterSource: "header tank",
+							HeatSourceWet: "Hybrid heat pump",
+						},
+					},
+					HeatSourceWet: {
+						"Hybrid heat pump": {
+							type: "HeatPump",
+							product_reference: "693014",
+							EnergySupply: defaultElectricityEnergySupplyName,
+							is_heat_network: false,
+						},
+					},
+				});
+			});
 
 			// TODO: Remove building_level_distribution_losses from the expected result when Alpha 8 makes this field optional.
 			it("maps building level losses as 0 for a HIU in a house", async () => {
