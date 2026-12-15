@@ -1,6 +1,5 @@
 import { objectFromEntries } from "ts-extras";
-import type { SchemaInfiltrationVentilation, SchemaMechanicalVentilation, SchemaMechanicalVentilationDuctwork, SchemaVent, SchemaVentilationLeaks } from "~/schema/aliases";
-import type { SchemaMechVentCommon } from "~/schema/generated";
+import type { SchemaInfiltrationVentilation, SchemaMechanicalVentilation, SchemaMechanicalVentilationDuctwork, SchemaMechVentCommon, SchemaVent, SchemaVentilationLeaks } from "~/schema/aliases";
 import { asCentimetresSquare } from "~/utils/units/area";
 import { asCubicMetresPerHour } from "~/utils/units/flowRate";
 import { defaultElectricityEnergySupplyName } from "./common";

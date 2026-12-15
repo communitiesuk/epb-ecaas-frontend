@@ -25,7 +25,6 @@ export const defaultHeatSourceWetDetails = {
 	power_off: 0.015,
 	power_source_circ_pump: 0.010,
 	power_standby: 0.015,
-	power_max_backup: 0.1,
 	sink_type: "Water",
 	source_type: "OutsideAir",
 	temp_lower_operating_limit: -5,

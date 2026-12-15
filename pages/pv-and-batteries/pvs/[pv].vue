@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { getUrl, uniqueName } from "#imports";
-import type { OnSiteGenerationVentilationStrategy, SchemaInverterType } from "~/schema/aliases";
+import type { SchemaInverterType, SchemaOnSiteGenerationVentilationStrategy } from "~/schema/aliases";
 import { inverterPeakPowerPvZod, peakPowerPvZod, sideLengthPvZod } from "~/stores/ecaasStore.schema";
 import { zodTypeAsFormKitValidation } from "~/utils/zodToFormKitValidation";
 
@@ -16,7 +16,7 @@ const PvData = useItemToEdit("pv", pvsStoreData);
 const model = ref(PvData?.data);
 
 
-const ventilationStrategyOptions: Record<OnSiteGenerationVentilationStrategy, string> = {
+const ventilationStrategyOptions: Record<SchemaOnSiteGenerationVentilationStrategy, string> = {
 	unventilated: "Unventilated",
 	moderately_ventilated: "Moderately ventilated",
 	strongly_or_forced_ventilated: "Strongly or forced ventilated",

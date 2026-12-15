@@ -2,7 +2,7 @@
 
 import type { UnionToTuple } from "type-fest";
 import * as z from "zod";
-import type { MVHRLocation, SchemaApplianceType, SchemaArealHeatCapacity, SchemaBatteryLocation, SchemaBoilerLocationType, SchemaColour, SchemaConvectiveType, SchemaDuctShape, SchemaDuctType, SchemaFuelType, SchemaHeatPumpBackupControlType, SchemaHeatPumpSinkType, SchemaHeatPumpSourceType, SchemaInverterType, SchemaLeaksTestPressure, SchemaMechanicalVentilationInstallationLocation, SchemaMechanicalVentilationInstallationType, SchemaPhotovoltaicVentilationStrategy, SchemaShadingObjectType, SchemaTerrainClass, SchemaThermalBridgeJunctionType, SchemaVentilationShieldClass, SchemaWaterPipeContentsType, SchemaWaterPipeworkLocation, SchemaWindowTreatmentControl, SchemaWindowTreatmentType } from "~/schema/aliases";
+import type { SchemaApplianceType, SchemaArealHeatCapacity, SchemaBatteryLocation, SchemaBoilerLocationType, SchemaColour, SchemaConvectiveType, SchemaDuctShape, SchemaDuctType, SchemaFuelType, SchemaHeatPumpBackupControlType, SchemaHeatPumpSinkType, SchemaHeatPumpSourceType, SchemaInverterType, SchemaLeaksTestPressure, SchemaMechanicalVentilationInstallationLocation, SchemaMechanicalVentilationInstallationType, SchemaMVHRLocation, SchemaOnSiteGenerationVentilationStrategy, SchemaShadingObjectType, SchemaTerrainClass, SchemaThermalBridgeJunctionType, SchemaVentilationShieldClass, SchemaWaterPipeContentsType, SchemaWaterPipeworkLocation, SchemaWindowTreatmentControl, SchemaWindowTreatmentType } from "~/schema/aliases";
 import type { SchemaPartyWallCavityType, SchemaPartyWallLiningType } from "~/schema/generated";
 import type { ConciseMassDistributionClass } from "./ecaasStore.schema";
 
@@ -74,7 +74,7 @@ const mechVentInstallationTypes = [
 	"in_ceiling",
 	"through_wall",
 ] as const satisfies SchemaMechanicalVentilationInstallationType[];
-const mhvrLocations = ["inside", "outside"] as const satisfies MVHRLocation[];
+const mhvrLocations = ["inside", "outside"] as const satisfies SchemaMVHRLocation[];
 const partyWallCavityTypes = ["filled_sealed", "filled_unsealed", "solid", "unfilled_sealed", "unfilled_unsealed"] as const satisfies SchemaPartyWallCavityType[];
 const partyWallLiningTypes = ["dry_lined", "wet_plaster"] as const satisfies SchemaPartyWallLiningType[];
 const photovoltaicVentilationStrategies = [
@@ -82,7 +82,7 @@ const photovoltaicVentilationStrategies = [
 	"moderately_ventilated",
 	"strongly_or_forced_ventilated",
 	"rear_surface_free",
-] as const satisfies SchemaPhotovoltaicVentilationStrategy[];
+] as const satisfies SchemaOnSiteGenerationVentilationStrategy[];
 const shadingObjectTypes = ["obstacle", "overhang"] as const satisfies SchemaShadingObjectType[];
 const terrainClasses = ["OpenWater", "OpenField", "Suburban", "Urban"] as const satisfies SchemaTerrainClass[];
 const testPressures = ["Standard", "Pulse test only"] as const satisfies SchemaLeaksTestPressure[];
@@ -110,10 +110,10 @@ export const inverterTypeZod = zodForTypeOptions(ensureAllUnion<SchemaInverterTy
 export const massDistributionClassZod = zodForTypeOptions(ensureAllUnion<ConciseMassDistributionClass, (typeof massDistributionClasses)>(massDistributionClasses));
 export const mechVentInstallationLocationZod = zodForTypeOptions(ensureAllUnion<SchemaMechanicalVentilationInstallationLocation, (typeof mechVentInstallationLocations)>(mechVentInstallationLocations));
 export const mechVentInstallationTypeZod = zodForTypeOptions(ensureAllUnion<SchemaMechanicalVentilationInstallationType, (typeof mechVentInstallationTypes)>(mechVentInstallationTypes));
-export const mvhrLocationZod = zodForTypeOptions(ensureAllUnion<MVHRLocation, (typeof mhvrLocations)>(mhvrLocations));
+export const mvhrLocationZod = zodForTypeOptions(ensureAllUnion<SchemaMVHRLocation, (typeof mhvrLocations)>(mhvrLocations));
 export const partyWallCavityTypeZod = zodForTypeOptions(ensureAllUnion<Exclude<SchemaPartyWallCavityType, "defined_resistance">, (typeof partyWallCavityTypes)>(partyWallCavityTypes));
 export const partyWallLiningTypeZod = zodForTypeOptions(ensureAllUnion<SchemaPartyWallLiningType, (typeof partyWallLiningTypes)>(partyWallLiningTypes));
-export const photovoltaicVentilationStrategyZod = zodForTypeOptions(ensureAllUnion<SchemaPhotovoltaicVentilationStrategy, (typeof photovoltaicVentilationStrategies)>(photovoltaicVentilationStrategies));
+export const photovoltaicVentilationStrategyZod = zodForTypeOptions(ensureAllUnion<SchemaOnSiteGenerationVentilationStrategy, (typeof photovoltaicVentilationStrategies)>(photovoltaicVentilationStrategies));
 export const shadingObjectTypeZod = zodForTypeOptions(ensureAllUnion<SchemaShadingObjectType, (typeof shadingObjectTypes)>(shadingObjectTypes));
 export const terrainClassZod = zodForTypeOptions(ensureAllUnion<SchemaTerrainClass, (typeof terrainClasses)>(terrainClasses));
 export const testPressureZod = zodForTypeOptions(ensureAllUnion<SchemaLeaksTestPressure, (typeof testPressures)>(testPressures));

@@ -1,5 +1,4 @@
-import type { SchemaBoilerWithProductReference, SchemaHeatSourceWetHeatPumpInput } from "~/schema/aliases";
-import type { SchemaElecStorageHeaterWithProductReference, SchemaWetDistribution } from "~/schema/generated";
+import type { SchemaBoilerWithProductReference, SchemaElecStorageHeaterWithProductReference, SchemaHeatSourceWetHeatPump, SchemaWetDistribution } from "~/schema/aliases";
 import type { HeatEmittingData, WetDistributionEmitterData } from "~/stores/ecaasStore.schema";
 import { asMetres, millimetre } from "~/utils/units/length";
 import { kilowatt } from "~/utils/units/power";
@@ -59,7 +58,7 @@ describe("Space heating - heat sources", () => {
 						},
 					},
 				});
-				const expectedHeatPump: SchemaHeatSourceWetHeatPumpInput = {
+				const expectedHeatPump: SchemaHeatSourceWetHeatPump = {
 					type: "HeatPump",
 					product_reference: heatPumpWithProductReference1.productReference,
 					EnergySupply: defaultElectricityEnergySupplyName,
@@ -139,7 +138,7 @@ describe("Space heating - heat sources", () => {
 						},
 					},
 				});
-				const expectedHeatPump: SchemaHeatSourceWetHeatPumpInput = {
+				const expectedHeatPump: SchemaHeatSourceWetHeatPump = {
 					type: "HeatPump",
 					product_reference: "9999",
 					EnergySupply: "mains elec",
@@ -164,7 +163,7 @@ describe("Space heating - heat sources", () => {
 						},
 					},
 				});
-				const expectedHeatPump: SchemaHeatSourceWetHeatPumpInput = {
+				const expectedHeatPump: SchemaHeatSourceWetHeatPump = {
 					type: "HeatPump",
 					product_reference: heatPumpWithProductReference1.productReference,
 					EnergySupply: defaultElectricityEnergySupplyName,
@@ -209,14 +208,14 @@ describe("Space heating - heat sources", () => {
 					},
 				});
 
-				const expectedHeatPump1: SchemaHeatSourceWetHeatPumpInput = {
+				const expectedHeatPump1: SchemaHeatSourceWetHeatPump = {
 					type: "HeatPump",
 					product_reference: heatPumpWithProductReference1.productReference,
 					EnergySupply: defaultElectricityEnergySupplyName,
 					is_heat_network: false,
 				};
 
-				const expectedHeatPump2: SchemaHeatSourceWetHeatPumpInput = {
+				const expectedHeatPump2: SchemaHeatSourceWetHeatPump = {
 					type: "HeatPump",
 					product_reference: heatPumpWithProductReference2.productReference,
 					EnergySupply: defaultElectricityEnergySupplyName,
