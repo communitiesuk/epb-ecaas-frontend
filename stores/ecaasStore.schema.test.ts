@@ -1,4 +1,4 @@
-import { windowDataZod, type EcaasForm, type EcaasFormList, wetDistributionSystemSchema } from "./ecaasStore.schema";
+import { windowDataZod, type EcaasForm, type EcaasFormList, wetDistributionSystemSchema, mechanicalVentilationDataZod } from "./ecaasStore.schema";
 import type { WetDistributionSystemData } from "#imports";
 
 describe("windowData Zod schema", () => {
@@ -189,5 +189,37 @@ describe("wetDistributionSystem Zod schema", () => {
 				wetDistributionSystemSchema.parse({ ...wetDistribution, designFlowTemp });
 			},
 		).toThrow();
+	});
+});
+describe("Intermittent MEV Zod schema", () => {
+	const baseIntermittentMev = {
+		id: "5124f2fe-f15b-4a56-ba5a-1a7751ac506f",
+		name: "Bathroom fan",
+		typeOfMechanicalVentilationOptions: "Intermittent MEV",
+		airFlowRate: { amount: 15, unit: "litres per second" },
+		specificFanPower: 1.5,
+		midHeightOfAirFlowPath: 1.5,
+		hasAssociatedItem: false,
+		pitch: 90,
+		orientation: 0,
+	};
+
+	it("accepts back draught protection with a diameter", () => {
+		const data = { ...baseIntermittentMev, backDraughtProtectionType: "damperOnFanBody", airPathDiameter: 100 };
+		expect(mechanicalVentilationDataZod.safeParse(data).success).toBe(true);
+	});
+
+	it("accepts 'none' back draught protection without a diameter", () => {
+		const data = { ...baseIntermittentMev, backDraughtProtectionType: "none" };
+		expect(mechanicalVentilationDataZod.safeParse(data).success).toBe(true);
+	});
+
+	it("rejects missing back draught protection", () => {
+		expect(mechanicalVentilationDataZod.safeParse(baseIntermittentMev).success).toBe(false);
+	});
+
+	it("rejects a diameter that isn't 100 or 150", () => {
+		const data = { ...baseIntermittentMev, backDraughtProtectionType: "both", airPathDiameter: 125 };
+		expect(mechanicalVentilationDataZod.safeParse(data).success).toBe(false);
 	});
 });
