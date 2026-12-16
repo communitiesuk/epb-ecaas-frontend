@@ -182,6 +182,38 @@ describe("mechanical ventilation form", () => {
 		expect(screen.queryByText("Select whether the centralised MV unit is located inside or outside the thermal envelope")).toBeNull();
 	});
 
+	test("back draught protection question is displayed when type of mechanical ventilation is Intermittent MEV", async () => {
+		await renderSuspended(MechanicalVentilationForm, {
+			route: {
+				params: { mechanical: "create" },
+			},
+		});
+
+		await user.click(
+			screen.getByTestId("typeOfMechanicalVentilationOptions_Intermittent_MEV"),
+		);
+
+		expect(screen.getByText("Type of back draught protection")).toBeDefined();
+		expect(screen.getByTestId("backDraughtProtectionType_damperOnFanBody")).toBeDefined();
+		expect(screen.getByTestId("backDraughtProtectionType_flapOrCowlOnOutsideTerminal")).toBeDefined();
+		expect(screen.getByTestId("backDraughtProtectionType_both")).toBeDefined();
+		expect(screen.getByTestId("backDraughtProtectionType_none")).toBeDefined();
+	});
+
+	test("back draught protection question is not displayed when type of mechanical ventilation is MVHR", async () => {
+		await renderSuspended(MechanicalVentilationForm, {
+			route: {
+				params: { mechanical: "create" },
+			},
+		});
+
+		await user.click(
+			screen.getByTestId("typeOfMechanicalVentilationOptions_MVHR"),
+		);
+
+		expect(screen.queryByText("Type of back draught protection")).toBeNull();
+	});
+
 	test("data is saved to store state when form is valid and typeOfMechanicalVentilationOptions is Centralised MV", async () => {
 		vi.mocked(uuidv4).mockReturnValue("5124f2fe-f15b-4a56-ba5a-1a7751ac506p" as unknown as Buffer);
 
