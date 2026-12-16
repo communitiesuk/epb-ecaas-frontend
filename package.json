@@ -13,7 +13,6 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "openapi-ts": "openapi-ts -f ./schema/openapi-ts.config.ts",
-    "openapi-ts-local": "openapi-ts -f ./schema/openapi-ts-local.config.ts",
     "test": "vitest --typecheck",
     "typecheck": "nuxt typecheck",
     "typedtest": "nuxt typecheck && vitest run",
