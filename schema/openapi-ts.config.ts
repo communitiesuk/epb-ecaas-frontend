@@ -1,7 +1,7 @@
 import { defineConfig } from "@hey-api/openapi-ts";
 
 export default defineConfig({
-	input: "https://docs.building-energy-calculator.communities.gov.uk/openapi.yaml",
+	input: "./schema/openapi.yaml",
 	output: {
 		path: "./schema/generated",
 		postProcess: ["eslint"],
