@@ -1,14 +1,8 @@
 <script lang="ts" setup>
-import type { SchemaFhsEnergyPerformanceValue } from "~/schema/api-schema.types";
 import { displayDeliveryEnergyUseKey } from "#imports";
+import type { SchemaFhsDeliveredEnergyUse } from "~/schema/generated";
 
-// overrides because never types are currently generated from the OpenAPI erroneously
-export interface CorrectedFhsDeliveredEnergyUse {
-	total: SchemaFhsEnergyPerformanceValue,
-	by_system: Record<string, SchemaFhsEnergyPerformanceValue>
-}
-
-const { selected, data } = defineProps<{ selected: boolean, data: CorrectedFhsDeliveredEnergyUse }>();
+const { selected, data } = defineProps<{ selected: boolean, data: SchemaFhsDeliveredEnergyUse }>();
 const { total: _total, ...systems } = data.by_system || {}; // by_system can include total inside it, so remove if present
 </script>
 

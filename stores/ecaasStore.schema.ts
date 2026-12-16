@@ -2,8 +2,8 @@ import type { TaggedUnion } from "type-fest";
 import * as z from "zod";
 import type { PageId } from "~/data/pages/pages";
 import type { TechnologyType } from "~/pcdb/pcdb.types";
-import type { FloorType, MassDistributionClass } from "~/schema/aliases";
-import type { SchemaFhsComplianceResponse, SchemaJsonApiOnePointOneErrorLinks, SchemaJsonApiOnePointOneErrorSource, SchemaJsonApiOnePointOneMeta } from "~/schema/api-schema.types";
+import type { SchemaFloorType } from "~/schema/aliases";
+import type { SchemaFhsComplianceResponse, SchemaJsonApiOnePointOneError, SchemaMassDistributionClass } from "~/schema/generated";
 import { addConstraints, zodUnit } from "~/utils/units/zod";
 import { standardPitchOption } from "./../utils/pitchOptions";
 import { arealHeatCapacityZod, batteryLocationZod, boilerLocationZod, colourZod, ductShapeZod, heatPumpSinkTypeZod, inverterTypeZod, massDistributionClassZod, mvhrLocationZod, partyWallCavityTypeZod, partyWallLiningTypeZod, photovoltaicVentilationStrategyZod, shadingObjectTypeZod, terrainClassZod, testPressureZod, ventilationShieldClassZod, waterPipeContentsTypeZod, windowTreatmentTypeZod, zodLiteralFromUnionType } from "./zod";
@@ -18,7 +18,7 @@ const namedWithId = named.extend({
 
 // local simpler MassDistributionClass containing e.g. "M" instead of "M: Mass concentrated inside"
 type Prefixes<T extends string> = T extends `${infer Prefix}:${string}` ? Prefix : never;
-export type ConciseMassDistributionClass = Prefixes<MassDistributionClass>;
+export type ConciseMassDistributionClass = Prefixes<SchemaMassDistributionClass>;
 
 // some standard field definitions
 const orientation = z.number().min(0).lt(360);
@@ -233,7 +233,7 @@ const baseGroundFloorData = namedWithId.extend({
 export const heightUpperSurfaceZod = z.number().gt(0).max(100);
 
 const slabEdgeInsulationBase = baseGroundFloorData.extend({
-	typeOfGroundFloor: zodLiteralFromUnionType<FloorType, "Slab_edge_insulation">("Slab_edge_insulation"),
+	typeOfGroundFloor: zodLiteralFromUnionType<SchemaFloorType, "Slab_edge_insulation">("Slab_edge_insulation"),
 });
 
 const horizontalEdgeInsulation = z.object({
@@ -265,10 +265,10 @@ const groundFloorDataZod = z.union(
 		slabEdgeInsulationBase.extend(verticalEdgeInsulation.shape),
 		slabEdgeInsulationBase.extend(horizontalAndVerticalEdgeInsulation.shape),
 		baseGroundFloorData.extend({
-			typeOfGroundFloor: zodLiteralFromUnionType<FloorType, "Slab_no_edge_insulation">("Slab_no_edge_insulation"),
+			typeOfGroundFloor: zodLiteralFromUnionType<SchemaFloorType, "Slab_no_edge_insulation">("Slab_no_edge_insulation"),
 		}),
 		baseGroundFloorData.extend({
-			typeOfGroundFloor: zodLiteralFromUnionType<FloorType, "Suspended_floor">("Suspended_floor"),
+			typeOfGroundFloor: zodLiteralFromUnionType<SchemaFloorType, "Suspended_floor">("Suspended_floor"),
 			heightOfFloorUpperSurface: heightUpperSurfaceZod,
 			underfloorSpaceThermalResistance: z.number(),
 			thermalTransmittanceOfWallsAboveGround: z.number(),
@@ -276,12 +276,12 @@ const groundFloorDataZod = z.union(
 			smartAirBricks: z.boolean(),
 		}),
 		baseGroundFloorData.extend({
-			typeOfGroundFloor: zodLiteralFromUnionType<FloorType, "Heated_basement">("Heated_basement"),
+			typeOfGroundFloor: zodLiteralFromUnionType<SchemaFloorType, "Heated_basement">("Heated_basement"),
 			depthOfBasementFloorBelowGround: z.number(),
 			thermalResistanceOfBasementWalls: z.number(),
 		}),
 		baseGroundFloorData.extend({
-			typeOfGroundFloor: zodLiteralFromUnionType<FloorType, "Unheated_basement">("Unheated_basement"),
+			typeOfGroundFloor: zodLiteralFromUnionType<SchemaFloorType, "Unheated_basement">("Unheated_basement"),
 			thermalTransmittanceOfFloorAboveBasement: z.number(),
 			thermalTransmittanceOfWallsAboveGround: z.number(),
 			thermalResistanceOfBasementWalls: z.number(),
@@ -1732,20 +1732,9 @@ export type ComplianceResult = TaggedUnion<"resultType", {
 		response: SchemaFhsComplianceResponse,
 	},
 	err: {
-		errors: CorrectedJsonApiError[],
+		errors: SchemaJsonApiOnePointOneError[],
 	}
 }>;
-
-export type CorrectedJsonApiError = {
-	id?: string;
-	links?: SchemaJsonApiOnePointOneErrorLinks;
-	status?: string;
-	code?: string;
-	title?: string;
-	detail?: string;
-	source?: SchemaJsonApiOnePointOneErrorSource;
-	meta?: SchemaJsonApiOnePointOneMeta;
-};
 
 export interface AssociatedItemValues {
 	id: string;

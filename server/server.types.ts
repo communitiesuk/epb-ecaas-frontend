@@ -1,5 +1,4 @@
-import type { SchemaFhsComplianceResponse, SchemaFhsMeta } from "~/schema/api-schema.types";
-import type { CorrectedJsonApiError } from "~/stores/ecaasStore.schema";
+import type { SchemaFhsComplianceResponse, SchemaFhsMeta, SchemaJsonApiOnePointOneError } from "~/schema/generated";
 
 export interface TokenResponse {
 	access_token: string;
@@ -34,7 +33,7 @@ export type FhsComplianceResponseIncludingErrors = {
 	data: SchemaFhsComplianceResponse;
 	meta: SchemaFhsMeta;
 } | {
-	errors: CorrectedJsonApiError[];
+	errors: SchemaJsonApiOnePointOneError[];
 	meta?: SchemaFhsMeta;
 };
 

@@ -1,5 +1,4 @@
-import type { SchemaWindowShadingObject } from "~/schema/aliases";
-import type { SchemaElectricBattery, SchemaEnergySupplyElectricity } from "~/schema/api-schema.types";
+import type { SchemaElectricBattery, SchemaEnergySupplyElectricity, SchemaWindowShadingObject } from "~/schema/aliases";
 import type { FhsInputSchema } from "./fhsInputMapper";
 import { mapDiverterEnergySupplyData, mapElectricBatteryData, mapPvData, mapPvDiverterData } from "./pvAndElectricBatteriesMapper";
 

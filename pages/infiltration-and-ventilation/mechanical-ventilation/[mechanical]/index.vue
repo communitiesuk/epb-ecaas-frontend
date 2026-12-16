@@ -4,7 +4,7 @@ import { v4 as uuidv4 } from "uuid";
 import { useAssociatedItems } from "~/composables/associatedItems";
 import { useProductData } from "~/composables/productData";
 import type { Product } from "~/pcdb/pcdb.types";
-import type { MVHRLocation } from "~/schema/aliases";
+import type { SchemaMVHRLocation } from "~/schema/aliases";
 import { installationLocationOptions, installationTypeOptions } from "~/utils/display";
 import { hasPackagedProduct } from "~/utils/products";
 import { unitValue } from "~/utils/units";
@@ -37,7 +37,7 @@ const ventTypeOptions: Record<MechanicalVentilationType, string> = {
 	"Decentralised continuous MEV": "Decentralised continuous MEV (Mechanical Extract Ventilation)",
 };
 
-const mvhrLocationOptions: Record<MVHRLocation, SnakeToSentenceCase<MVHRLocation>> = {
+const mvhrLocationOptions: Record<SchemaMVHRLocation, SnakeToSentenceCase<SchemaMVHRLocation>> = {
 	inside: "Inside",
 	outside: "Outside",
 };
