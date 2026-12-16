@@ -5,14 +5,21 @@ import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
 import { transformIfThenElse } from "./transformIfThenElse";
 
-// Generates TypeScript types from the API's OpenAPI spec.
+// This file is partially AI generated using Claude (Opus 5.5).
 
-// The openapi spec references the FHS input JSON Schema file that uses if/then/else, which hey-api ignores.
-// Before handing the spec to hey-api we:
+// It configures hey-api which is used to generates TypeScript types from the OpenAPI spec (openapi.yaml).
+
+// The openapi spec references an FHS input JSON Schema file that uses if/then/else statements,
+// which @hey-api/openapi-ts ignores and cannot accurately transform into TypeScript.
+
+// Previously, we were maintaining a manually edited version of the schema. This has now been
+// automated with the canges to this config file. 
+
+// Before handing the openapi spec to hey-api we:
 //   1. load the openapi spec,
 //   2. load the JSON Schema it references,
 //   3. rewrite its if/then/else into unions hey-api understands (transformIfThenElse),
-//   4. move it and its $defs into the openapi spec's components/schemas and point the spec's $refs at it.
+//   4. inline it and its $defs into the openapi spec's components/schemas and point the spec's $refs at it.
 
 // DEFAULT location for openapi.yaml unless overwritten by OPENAPI_SPEC env variable
 const OPENAPI_SPEC_URL = "https://docs.building-energy-calculator.communities.gov.uk/openapi.yaml";

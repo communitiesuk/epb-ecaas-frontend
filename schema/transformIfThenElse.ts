@@ -1,11 +1,14 @@
 /**
- * Rewrites JSON Schema `if` / `then` / `else` into `oneOf` unions that
- * @hey-api/openapi-ts can turn into TypeScript discriminated unions.
+ * This file is AI generated using Claude (Opus 5.5).
+ * 
+ * It rewrites JSON Schema's `if` / `then` / `else` syntax
+ * into `oneOf` unions that @hey-api/openapi-ts can turn into TypeScript
+ * discriminated unions.
  *
- * hey-api ignores conditionals, so without this a schema node that uses them
- * collapses to `unknown & { ... }`. The rewrite is for type generation only.
+ * This is needed because @hey-api/openapi-ts ignores conditionals and collapses
+ * schema nodes that use them to `unknown & { ... }`.
  *
- * Conditions this transform can turn into unions (all test a single property):
+ * This file can transform the following into unions:
  *   - { properties: { p: { const: v } } }        (optionally with required: [p])
  *   - { properties: { p: { enum: [...] } } }
  *   - anyOf / oneOf of the above on the same property
@@ -13,7 +16,7 @@
  *   - not: <any of the above>
  *   - required: [p] on its own                      (presence check)
  *
- * The property's full set of values comes from its declaration on the same
+ * A property's full set of values comes from its declaration on the same
  * node (enum, const, $ref to an enum, or boolean). Conditionals on the same
  * property are merged into a single union with one branch per value, so
  * `then`/`else` parts land on exactly the values they apply to.
@@ -25,24 +28,24 @@
  * `warnings` so you can see where the generated types are wider than the schema.
  */
 
-/** A JSON Schema node. Keywords are read as `unknown` and narrowed where used. */
+// A JSON Schema node. Keywords are read as `unknown` and narrowed where used.
 type Schema = Record<string, unknown>;
 
 export type TransformResult = { schema: Schema; warnings: string[] };
 
 type LiteralValue = string | number | boolean | null;
 
-/** "The property has one of these values", e.g. `{ properties: { type: { const: "A" } } }`. */
+// "The property has one of these values", e.g. `{ properties: { type: { const: "A" } } }`.
 type ValueCondition = { kind: "values"; prop: string; values: LiteralValue[]; requiresProp: boolean };
 
-/** "The property is present", i.e. `{ required: ["prop"] }`. */
+// "The property is present", i.e. `{ required: ["prop"] }`.
 type PresenceCondition = { kind: "presence"; prop: string };
 
 type Condition = ValueCondition | PresenceCondition;
 
 type Conditional = { if: Schema; then?: unknown; else?: unknown };
 type ValueConditional = { conditional: Conditional; condition: ValueCondition };
-/** The values of a property that all get the same then/else parts, and so share one union branch. */
+// The values of a property that all get the same then/else parts, and so share one union branch.
 type BranchSpec = { values: LiteralValue[]; parts: unknown[]; required: boolean };
 type TransformContext = { root: Schema; warnings: string[] };
 
@@ -58,7 +61,7 @@ export function transformIfThenElse(input: Schema): TransformResult {
 	return { schema: context.root, warnings: context.warnings };
 }
 
-/** Children first, so nested conditionals (e.g. inside `else`) are already rewritten. */
+// Children first, so nested conditionals (e.g. inside `else`) are already rewritten.
 function transformNode(node: unknown, path: string, context: TransformContext): void {
 	if (!isObject(node)) return;
 	transformChildren(node, path, context);
@@ -116,7 +119,7 @@ function rewriteConditionals(node: Schema, path: string, context: TransformConte
 	setOrDelete(node, "allOf", [...otherAllOf, ...unions]);
 }
 
-/** Removes the node's if/then/else and conditional-only `allOf` entries; returns them and the remaining `allOf`. */
+// Removes the node's if/then/else and conditional-only `allOf` entries; returns them and the remaining `allOf`.
 function takeConditionals(node: Schema): { conditionals: Conditional[]; otherAllOf: unknown[] } {
 	const conditionals: Conditional[] = [];
 	if (isObject(node.if)) conditionals.push({ if: node.if, then: node.then, else: node.else });
@@ -132,7 +135,7 @@ function takeConditionals(node: Schema): { conditionals: Conditional[]; otherAll
 	return { conditionals, otherAllOf };
 }
 
-/** One `oneOf` branch per group of values with the same then/else parts; undefined if no part is worth rendering. */
+// One `oneOf` branch per group of values with the same then/else parts; undefined if no part is worth rendering.
 function valueUnion(node: Schema, prop: string, valueConditionals: ValueConditional[], context: TransformContext): Schema | undefined {
 	const values = allowedValues(node, prop, context) ?? [];
 	const parentRequiresProp = strings(node.required).includes(prop);
@@ -174,7 +177,7 @@ function valueBranch(node: Schema, prop: string, { values, parts, required }: Br
 	return standaloneParts.length ? { allOf: [discriminator, ...standaloneParts] } : discriminator;
 }
 
-/** then-branch requires the property; else-branch leaves it out (hey-api can't express "forbidden"). */
+// then-branch requires the property; else-branch leaves it out (hey-api can't express "forbidden").
 function presenceUnion(node: Schema, prop: string, conditional: Conditional): Schema {
 	const present: Schema = { type: "object", properties: { [prop]: propertiesOf(node)?.[prop] }, required: [prop] };
 	const thenPart = isObject(conditional.then) ? makeStandalone(conditional.then, node) : undefined;
@@ -184,7 +187,7 @@ function presenceUnion(node: Schema, prop: string, conditional: Conditional): Sc
 	return { oneOf: [thenBranch, elseBranch] };
 }
 
-/** Fallback for conditions we can't type: surface then/else properties as optional. */
+// Fallback for conditions we can't type: surface then/else properties as optional.
 function addBranchPropertiesAsOptional(node: Schema, conditional: Conditional): void {
 	for (const part of [conditional.then, conditional.else]) {
 		const partProperties = isObject(part) ? propertiesOf(part) : undefined;
@@ -205,7 +208,7 @@ function analyseCondition(condition: Schema, node: Schema, context: TransformCon
 		?? analysePropertyValueCondition(condition, keys, node, context);
 }
 
-/** `not: <condition>` -> the property's other values. */
+// `not: <condition>` -> the property's other values.
 function analyseNotCondition(condition: Schema, keys: string[], node: Schema, context: TransformContext): Condition | undefined {
 	if (keys.length !== 1 || keys[0] !== "not" || !isObject(condition.not)) return undefined;
 	const inner = analyseCondition(condition.not, node, context);
@@ -215,7 +218,7 @@ function analyseNotCondition(condition: Schema, keys: string[], node: Schema, co
 	return { kind: "values", prop: inner.prop, values: values.filter(v => !inner.values.includes(v)), requiresProp: false };
 }
 
-/** `required: [p]` on its own, for a property the node declares. */
+// `required: [p]` on its own, for a property the node declares.
 function analysePresenceCondition(condition: Schema, keys: string[], node: Schema): Condition | undefined {
 	const required = strings(condition.required);
 	const [prop] = required;
@@ -224,7 +227,7 @@ function analysePresenceCondition(condition: Schema, keys: string[], node: Schem
 	return { kind: "presence", prop };
 }
 
-/** `anyOf` / `oneOf` of value conditions on the same property, optionally guarded by `required: [p]`. */
+// `anyOf` / `oneOf` of value conditions on the same property, optionally guarded by `required: [p]`.
 function analyseCombinatorCondition(condition: Schema, keys: string[], node: Schema, context: TransformContext): Condition | undefined {
 	const combinator = keys.includes("anyOf") ? "anyOf" : keys.includes("oneOf") ? "oneOf" : undefined;
 	if (!combinator || !keys.every(key => key === combinator || key === "required") || !Array.isArray(condition[combinator])) return undefined;
@@ -243,7 +246,7 @@ function analyseCombinatorCondition(condition: Schema, keys: string[], node: Sch
 	};
 }
 
-/** `{ properties: { p: { const | enum } }, required?: [p] }` */
+// `{ properties: { p: { const | enum } }, required?: [p] }`
 function analysePropertyValueCondition(condition: Schema, keys: string[], node: Schema, context: TransformContext): Condition | undefined {
 	const conditionProperties = propertiesOf(condition);
 	if (!conditionProperties || !keys.every(key => key === "properties" || key === "required")) return undefined;
@@ -258,14 +261,14 @@ function analysePropertyValueCondition(condition: Schema, keys: string[], node: 
 	return { kind: "values", prop, values, requiresProp: required.includes(prop) };
 }
 
-/** Every value the node's declaration of `prop` allows: its enum/const (following a local $ref), or true/false. */
+// Every value the node's declaration of `prop` allows: its enum/const (following a local $ref), or true/false.
 function allowedValues(node: Schema, prop: string, context: TransformContext): LiteralValue[] | undefined {
 	const declaration = resolveLocalRef(propertiesOf(node)?.[prop], context.root);
 	if (!declaration) return undefined;
 	return constOrEnumValues(declaration) ?? (declaration.type === "boolean" ? [true, false] : undefined);
 }
 
-/** Follows `#/$defs/...` and `#/definitions/...` refs within the root schema. */
+// Follows `#/$defs/...` and `#/definitions/...` refs within the root schema.
 function resolveLocalRef(schema: unknown, root: Schema): Schema | undefined {
 	if (!isObject(schema)) return undefined;
 	if (typeof schema.$ref !== "string") return schema;
@@ -275,14 +278,13 @@ function resolveLocalRef(schema: unknown, root: Schema): Schema | undefined {
 	return target ? resolveLocalRef(target, root) : schema;
 }
 
-/**
- * Makes a then/else part renderable on its own:
+/** * Makes a then/else part renderable on its own:
  *  - names in `required` that the part doesn't declare are copied from the parent node,
  *    otherwise hey-api renders the part as `{ [key: string]: unknown }`;
  *  - forbidden properties (`false` / `not: {}`) become `{ enum: [] }`, which hey-api renders as `?: never`;
  *  - pure refinements of a property the parent already declares (e.g. `{ exclusiveMinimum: 0 }`) are dropped;
  *  - properties the parent requires stay required, even when only this part declares them.
- */
+*/
 function makeStandalone(part: Schema, parent: Schema): Schema {
 	if (part.$ref) return part;
 	const properties = standaloneProperties(part, parent);
@@ -308,20 +310,20 @@ function standaloneProperties(part: Schema, parent: Schema): Schema {
 	return properties;
 }
 
-/** hey-api ignores `required` for properties a node doesn't declare, so the parent's requirements are repeated here. */
+// hey-api ignores `required` for properties a node doesn't declare, so the parent's requirements are repeated here.
 function standaloneRequired(part: Schema, parent: Schema, properties: Schema): string[] {
 	const parentRequiredHere = strings(parent.required).filter(name => name in properties && !isForbidden(propertiesOf(part)?.[name]));
 	return [...new Set([...strings(part.required), ...parentRequiredHere])];
 }
 
-/** A part with nothing hey-api can render would become `{ [key: string]: unknown }`. */
+// A part with nothing hey-api can render would become `{ [key: string]: unknown }`.
 function hasRenderableContent(part: unknown): part is Schema {
 	if (!isObject(part)) return false;
 	if (part.$ref || part.allOf || part.anyOf || part.oneOf || part.enum || "const" in part) return true;
 	return Object.values(propertiesOf(part) ?? {}).some(isRenderable);
 }
 
-/** Gives `oneOf: [{ required: ["a"] }, { required: ["b"] }]` branches the parent's declarations, so they're typed. */
+// Gives `oneOf: [{ required: ["a"] }, { required: ["b"] }]` branches the parent's declarations, so they're typed.
 function completeRequiredOnlyBranches(node: Schema): void {
 	for (const combinator of ["oneOf", "anyOf"] as const) {
 		if (!Array.isArray(node[combinator])) continue;
@@ -335,7 +337,7 @@ function isRequiredOnlyBranch(branch: unknown): branch is Schema {
 	return isObject(branch) && !branch.type && !branch.$ref && Array.isArray(branch.required);
 }
 
-/** hey-api ignores `oneOf` / `anyOf` on a node that also has `allOf`, so they become `allOf` entries. */
+// hey-api ignores `oneOf` / `anyOf` on a node that also has `allOf`, so they become `allOf` entries.
 function moveCombinatorsIntoAllOf(node: Schema): void {
 	if (!Array.isArray(node.allOf)) return;
 	const moved: Schema[] = [];
@@ -347,7 +349,7 @@ function moveCombinatorsIntoAllOf(node: Schema): void {
 	if (moved.length) node.allOf = [...arrayOrEmpty(node.allOf), ...moved];
 }
 
-/** `patternProperties: { "A|B|C": schema }` -> optional `A`, `B`, `C` properties; real regexes are left alone. */
+// `patternProperties: { "A|B|C": schema }` -> optional `A`, `B`, `C` properties; real regexes are left alone.
 function expandPatternPropertyAlternations(node: Schema): void {
 	if (!isObject(node.patternProperties)) return;
 	const remainingPatterns: Schema = {};
@@ -360,13 +362,13 @@ function expandPatternPropertyAlternations(node: Schema): void {
 	if (isObject(node.properties) && !node.type) node.type = "object";
 }
 
-/** `"^(A|B|C)$"` -> `["A", "B", "C"]`; undefined for anything that is a real regex. */
+// `"^(A|B|C)$"` -> `["A", "B", "C"]`; undefined for anything that is a real regex.
 function literalAlternatives(pattern: string): string[] | undefined {
 	const match = /^\^?\(?([\w\- ]+(?:\|[\w\- ]+)*)\)?\$?$/.exec(pattern);
 	return match ? match[1]!.split("|") : undefined;
 }
 
-/** `{ $ref, ...siblings }` -> `{ allOf: [{ $ref }, { ...siblings }] }`; hey-api drops $ref siblings. */
+// `{ $ref, ...siblings }` -> `{ allOf: [{ $ref }, { ...siblings }] }`; hey-api drops $ref siblings.
 function splitRefSiblings(node: Schema): void {
 	if (typeof node.$ref !== "string") return;
 	const { $ref, description, $comment, title, ...siblings } = node;
@@ -384,14 +386,14 @@ function splitRefSiblings(node: Schema): void {
 	replaceContents(node, { ...annotations, allOf: [{ $ref }, withObjectType(siblings)] });
 }
 
-/** Refinements of properties the $ref target declares can't be rendered and would intersect the type with `unknown`. */
+// Refinements of properties the $ref target declares can't be rendered and would intersect the type with `unknown`.
 function dropUnrenderableProperties(schema: Schema): void {
 	const properties = propertiesOf(schema);
 	if (!properties) return;
 	setOrDelete(schema, "properties", Object.fromEntries(Object.entries(properties).filter(([, sub]) => isRenderable(sub))));
 }
 
-/** Whether hey-api can turn this subschema into something more specific than `unknown`. */
+// Whether hey-api can turn this subschema into something more specific than `unknown`.
 function isRenderable(sub: unknown): boolean {
 	if (!isObject(sub)) return false;
 	if (sub.$ref || sub.enum || "const" in sub || sub.allOf || sub.anyOf || sub.oneOf) return true;
@@ -400,19 +402,19 @@ function isRenderable(sub: unknown): boolean {
 	return false;
 }
 
-/** `false` or `{ not: {} }`: the property must not be present. */
+// `false` or `{ not: {} }`: the property must not be present.
 function isForbidden(sub: unknown): boolean {
 	return sub === false || (isObject(sub) && isObject(sub.not) && Object.keys(sub.not).length === 0);
 }
 
-/** Subschemas with properties but no `type` aren't always treated as objects. */
+// Subschemas with properties but no `type` aren't always treated as objects.
 function withObjectType(schema: Schema): Schema {
 	if (schema.type || schema.$ref) return schema;
 	if (schema.properties || schema.required || schema.allOf || schema.oneOf || schema.anyOf) return { type: "object", ...schema };
 	return schema;
 }
 
-/** An `allOf` entry that is nothing but an if/then/else. */
+// An `allOf` entry that is nothing but an if/then/else.
 function isConditionalEntry(value: unknown): value is Schema & Conditional {
 	return isObject(value) && isObject(value.if) && Object.keys(value).every(key => CONDITIONAL_ENTRY_KEYS.has(key));
 }
@@ -434,13 +436,13 @@ function ensureProperties(schema: Schema): Schema {
 	return created;
 }
 
-/** Sets `schema[key]`, or removes the key when the value is empty. */
+// Sets `schema[key]`, or removes the key when the value is empty.
 function setOrDelete(schema: Schema, key: string, value: Schema | unknown[]): void {
 	if (Array.isArray(value) ? value.length : Object.keys(value).length) schema[key] = value;
 	else Reflect.deleteProperty(schema, key);
 }
 
-/** Mutates rather than replaces the node, because parent schemas hold references to it. */
+// Mutates rather than replaces the node, because parent schemas hold references to it.
 function replaceContents(node: Schema, next: Schema): void {
 	for (const key of Object.keys(node)) Reflect.deleteProperty(node, key);
 	Object.assign(node, next);
@@ -462,7 +464,7 @@ function strings(value: unknown): string[] {
 	return arrayOrEmpty(value).filter((s): s is string => typeof s === "string");
 }
 
-/** Undoes JSON Pointer escaping: `~1` is `/` and `~0` is `~`. */
+// Undoes JSON Pointer escaping: `~1` is `/` and `~0` is `~`.
 function decodePointer(segment: string): string {
 	return segment.replace(/~1/g, "/").replace(/~0/g, "~");
 }
