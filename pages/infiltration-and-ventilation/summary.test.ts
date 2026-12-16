@@ -81,6 +81,8 @@ const intermittentMevData: MechanicalVentilationData = {
 		unit: "litres per second",
 	},
 	midHeightOfAirFlowPath: 2,
+	backDraughtProtectionType: "damperOnFanBody",
+	airPathDiameter: 100,
 	associatedItemId: "none",
 	hasAssociatedItem: false,
 	pitch: 90,

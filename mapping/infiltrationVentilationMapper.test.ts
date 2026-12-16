@@ -398,6 +398,8 @@ describe("infiltration ventilation mapper", () => {
 				airFlowRate: unitValue(40, litrePerSecond),
 				specificFanPower: 50,
 				midHeightOfAirFlowPath: 10,
+				backDraughtProtectionType: "damperOnFanBody",
+				airPathDiameter: 100,
 				associatedItemId: "none",
 				hasAssociatedItem: false,
 				pitch: 90,
