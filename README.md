@@ -169,11 +169,18 @@ Form data is mapped from the stored format, to the format required by the ECaaS 
 An access token is obtained from the ECaaS authentication server using client credentials which is then subsequently used in the Authorization header of the ECaaS API calculation request.
 
 ### API Schema in TypeScript
-The ECaaS API provides an OpenAPI schema which the front-end consumes on generates TypeScript types for using ['@hey-api/typescript'](https://heyapi.dev/docs/openapi/typescript/).
+The ECaaS API provides an OpenAPI schema which the front-end consumes and generates TypeScript types for using ['@hey-api/typescript'](https://heyapi.dev/docs/openapi/typescript/).
 
 The types can be updated by running:
 ```
 npm run openapi-ts"
+```
+
+By default this will use the openapi spec published in the ECaaS API docs. If you want to regenerate types using
+a local spec file instead, set the OPENAPI_SPEC env variable before running the script. Set it to a path relative
+to where the openapi-ts.config.ts lives, e.g.:
+```
+OPENAPI_SPEC=../../epb-ecaas-api-spec/openapi.0.1.0.yaml npm run openapi-ts
 ```
 
 ## Contributing

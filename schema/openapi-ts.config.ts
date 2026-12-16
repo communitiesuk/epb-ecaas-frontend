@@ -1,5 +1,7 @@
 import { defineConfig } from "@hey-api/openapi-ts";
+import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
 import { transformIfThenElse } from "./transformIfThenElse";
 
@@ -12,6 +14,7 @@ import { transformIfThenElse } from "./transformIfThenElse";
 //   3. rewrite its if/then/else into unions hey-api understands (transformIfThenElse),
 //   4. move it and its $defs into the openapi spec's components/schemas and point the spec's $refs at it.
 
+// DEFAULT location for openapi.yaml unless overwritten by OPENAPI_SPEC env variable
 const OPENAPI_SPEC_URL = "https://docs.building-energy-calculator.communities.gov.uk/openapi.yaml";
 
 // Name the external input schema gets in components/schemas 
@@ -20,7 +23,12 @@ const INPUT_SCHEMA_NAME = "FhsInputSchema";
 type JsonObject = Record<string, unknown>;
 type OpenApiSpec = JsonObject & { components: { schemas: JsonObject } };
 
-const spec = await loadSpecWithInlinedSchemas(new URL(OPENAPI_SPEC_URL));
+// Set OPENAPI_SPEC to a path relative to this folder to use a local spec, e.g. OPENAPI_SPEC=../../epb-ecaas-api-spec/openapi.0.1.0.yaml
+const specUrl = process.env.OPENAPI_SPEC
+	? pathToFileURL(resolve(import.meta.dirname, process.env.OPENAPI_SPEC))
+	: new URL(OPENAPI_SPEC_URL);
+
+const spec = await loadSpecWithInlinedSchemas(specUrl);
 
 export default defineConfig({
 	input: { path: spec },
@@ -55,13 +63,18 @@ async function loadSpecWithInlinedSchemas(specUrl: URL): Promise<OpenApiSpec> {
 	return spec;
 }
 
-// Fetches a YAML or JSON document (JSON is valid YAML, so one parser handles both).
+//  Reads a local file or fetches a URL, then parses it as YAML (JSON is valid YAML, so one parser handles both).
 async function loadJsonObject(url: URL): Promise<JsonObject> {
-	const response = await fetch(url);
-	if (!response.ok) throw new Error(`Failed to fetch ${url.href}: ${response.status} ${response.statusText}`);
-	const document: unknown = parse(await response.text());
+	const document: unknown = parse(await loadText(url));
 	if (!isJsonObject(document)) throw new Error(`${url.href} is not a JSON object`);
 	return document;
+}
+
+async function loadText(url: URL): Promise<string> {
+	if (url.protocol === "file:") return readFile(url, "utf8");
+	const response = await fetch(url);
+	if (!response.ok) throw new Error(`Failed to fetch ${url.href}: ${response.status} ${response.statusText}`);
+	return response.text();
 }
 
 type RefNode = JsonObject & { $ref: string };
