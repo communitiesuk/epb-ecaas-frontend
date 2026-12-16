@@ -9,6 +9,7 @@ import { installationLocationOptions, installationTypeOptions } from "~/utils/di
 import { hasPackagedProduct } from "~/utils/products";
 import { unitValue } from "~/utils/units";
 import { litrePerSecond } from "~/utils/units/flowRate";
+import type { BackDraughtProtectionType } from "~/stores/ecaasStore.schema";
 
 const title = "Mechanical ventilation";
 const store = useEcaasStore();
@@ -35,6 +36,13 @@ const ventTypeOptions: Record<MechanicalVentilationType, string> = {
 	"Intermittent MEV": "Intermittent MEV (Mechanical Extract Ventilation)",
 	"Centralised continuous MEV": "Centralised continuous MEV (Mechanical Extract Ventilation)",
 	"Decentralised continuous MEV": "Decentralised continuous MEV (Mechanical Extract Ventilation)",
+};
+
+const backDraughtProtectionOptions: Record<BackDraughtProtectionType, string> = {
+	damperOnFanBody: "Damper on the fan body",
+	flapOrCowlOnOutsideTerminal: "Flap or cowl on the outside terminal",
+	both: "Both of the above",
+	none: "None of the above",
 };
 
 const mvhrLocationOptions: Record<MVHRLocation, SnakeToSentenceCase<MVHRLocation>> = {
@@ -381,6 +389,17 @@ const { handleInvalidSubmit, errorMessages } = useErrorSummary();
 				validation="required"
 				data-field="InfiltrationVentilation.MechanicalVentilation.design_outdoor_air_flow_rate"
 			/>
+			<template v-if="model?.typeOfMechanicalVentilationOptions === 'Intermittent MEV'">
+				<FormKit
+					id="backDraughtProtectionType"
+					type="govRadios"
+					:options="backDraughtProtectionOptions"
+					label="Type of back draught protection"
+					help="Extract fans usually have a damper or flap that closes when the fan is off, to stop outside air blowing back in. Select the type fitted."
+					name="backDraughtProtectionType"
+					validation="required"
+				/>
+			</template>
 			<template v-if="model?.typeOfMechanicalVentilationOptions === 'MVHR' || model?.typeOfMechanicalVentilationOptions === 'Centralised MV'">
 				<FormKit
 					id="mvhrLocation"
