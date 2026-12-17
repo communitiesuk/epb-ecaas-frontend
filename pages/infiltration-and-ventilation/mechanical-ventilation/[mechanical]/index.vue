@@ -45,6 +45,11 @@ const backDraughtProtectionOptions: Record<BackDraughtProtectionType, string> = 
 	none: "None of the above",
 };
 
+const airPathDiameterOptions = {
+	100: "100 mm",
+	150: "150 mm",
+};
+
 const mvhrLocationOptions: Record<MVHRLocation, SnakeToSentenceCase<MVHRLocation>> = {
 	inside: "Inside",
 	outside: "Outside",
@@ -399,6 +404,19 @@ const { handleInvalidSubmit, errorMessages } = useErrorSummary();
 					name="backDraughtProtectionType"
 					validation="required"
 				/>
+				<FormKit
+					v-if="'backDraughtProtectionType' in model && model.backDraughtProtectionType && model.backDraughtProtectionType !== 'none'"
+					id="airPathDiameter"
+					type="govRadios"
+					:options="airPathDiameterOptions"
+					value-type="number"
+					label="Diameter of air path"
+					help="This is the nominal size of the connection to the duct, usually stated in the product data"
+					name="airPathDiameter"
+					validation="required"
+				>
+					<FieldsAirPathDiameterGuidance />
+				</FormKit>
 			</template>
 			<template v-if="model?.typeOfMechanicalVentilationOptions === 'MVHR' || model?.typeOfMechanicalVentilationOptions === 'Centralised MV'">
 				<FormKit
