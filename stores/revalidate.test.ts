@@ -246,6 +246,8 @@ const intermittentMevWithoutMeasuredValues = {
 					airFlowRate: unitValue(12, "litres per second"),
 					specificFanPower: 40,
 					midHeightOfAirFlowPath: 2,
+					backDraughtProtectionType: "damperOnFanBody",
+					airPathDiameter: 100,
 					hasAssociatedItem: true,
 				},
 				complete: true,
