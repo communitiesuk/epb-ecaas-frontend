@@ -2,8 +2,8 @@ import type { TaggedUnion } from "type-fest";
 import * as z from "zod";
 import type { PageId } from "~/data/pages/pages";
 import type { TechnologyType } from "~/pcdb/pcdb.types";
-import type { FloorType, MassDistributionClass } from "~/schema/aliases";
-import type { SchemaFhsComplianceResponse, SchemaJsonApiOnePointOneErrorLinks, SchemaJsonApiOnePointOneErrorSource, SchemaJsonApiOnePointOneMeta } from "~/schema/api-schema.types";
+import type { SchemaFloorType } from "~/schema/aliases";
+import type { SchemaFhsComplianceResponse, SchemaJsonApiOnePointOneError, SchemaMassDistributionClass } from "~/schema/generated";
 import { addConstraints, zodUnit } from "~/utils/units/zod";
 import { standardPitchOption } from "./../utils/pitchOptions";
 import { arealHeatCapacityZod, batteryLocationZod, boilerLocationZod, colourZod, ductShapeZod, heatPumpSinkTypeZod, inverterTypeZod, massDistributionClassZod, mvhrLocationZod, partyWallCavityTypeZod, partyWallLiningTypeZod, photovoltaicVentilationStrategyZod, shadingObjectTypeZod, terrainClassZod, testPressureZod, ventilationShieldClassZod, waterPipeContentsTypeZod, windowTreatmentTypeZod, zodLiteralFromUnionType } from "./zod";
@@ -18,7 +18,7 @@ const namedWithId = named.extend({
 
 // local simpler MassDistributionClass containing e.g. "M" instead of "M: Mass concentrated inside"
 type Prefixes<T extends string> = T extends `${infer Prefix}:${string}` ? Prefix : never;
-export type ConciseMassDistributionClass = Prefixes<MassDistributionClass>;
+export type ConciseMassDistributionClass = Prefixes<SchemaMassDistributionClass>;
 
 // some standard field definitions
 const orientation = z.number().min(0).lt(360);
@@ -233,7 +233,7 @@ const baseGroundFloorData = namedWithId.extend({
 export const heightUpperSurfaceZod = z.number().gt(0).max(100);
 
 const slabEdgeInsulationBase = baseGroundFloorData.extend({
-	typeOfGroundFloor: zodLiteralFromUnionType<FloorType, "Slab_edge_insulation">("Slab_edge_insulation"),
+	typeOfGroundFloor: zodLiteralFromUnionType<SchemaFloorType, "Slab_edge_insulation">("Slab_edge_insulation"),
 });
 
 const horizontalEdgeInsulation = z.object({
@@ -265,10 +265,10 @@ const groundFloorDataZod = z.union(
 		slabEdgeInsulationBase.extend(verticalEdgeInsulation.shape),
 		slabEdgeInsulationBase.extend(horizontalAndVerticalEdgeInsulation.shape),
 		baseGroundFloorData.extend({
-			typeOfGroundFloor: zodLiteralFromUnionType<FloorType, "Slab_no_edge_insulation">("Slab_no_edge_insulation"),
+			typeOfGroundFloor: zodLiteralFromUnionType<SchemaFloorType, "Slab_no_edge_insulation">("Slab_no_edge_insulation"),
 		}),
 		baseGroundFloorData.extend({
-			typeOfGroundFloor: zodLiteralFromUnionType<FloorType, "Suspended_floor">("Suspended_floor"),
+			typeOfGroundFloor: zodLiteralFromUnionType<SchemaFloorType, "Suspended_floor">("Suspended_floor"),
 			heightOfFloorUpperSurface: heightUpperSurfaceZod,
 			underfloorSpaceThermalResistance: z.number(),
 			thermalTransmittanceOfWallsAboveGround: z.number(),
@@ -276,12 +276,12 @@ const groundFloorDataZod = z.union(
 			smartAirBricks: z.boolean(),
 		}),
 		baseGroundFloorData.extend({
-			typeOfGroundFloor: zodLiteralFromUnionType<FloorType, "Heated_basement">("Heated_basement"),
+			typeOfGroundFloor: zodLiteralFromUnionType<SchemaFloorType, "Heated_basement">("Heated_basement"),
 			depthOfBasementFloorBelowGround: z.number(),
 			thermalResistanceOfBasementWalls: z.number(),
 		}),
 		baseGroundFloorData.extend({
-			typeOfGroundFloor: zodLiteralFromUnionType<FloorType, "Unheated_basement">("Unheated_basement"),
+			typeOfGroundFloor: zodLiteralFromUnionType<SchemaFloorType, "Unheated_basement">("Unheated_basement"),
 			thermalTransmittanceOfFloorAboveBasement: z.number(),
 			thermalTransmittanceOfWallsAboveGround: z.number(),
 			thermalResistanceOfBasementWalls: z.number(),
@@ -541,7 +541,7 @@ const obstacleShadingDataZod = named.extend({
 	transparency: z.number(),
 });
 
-const typeOfShadingZod = z.enum(["left_side_fin", "right_side_fin", "overhang", "frame_or_reveal"]);
+const typeOfShadingZod = z.enum(["left_side_fin", "right_side_fin", "overhang"]);
 
 const otherShadingDataZod = named.extend({
 	typeOfShading: typeOfShadingZod,
@@ -774,7 +774,6 @@ const baseMechanicalVentilationData = namedWithId.extend({
 
 const mvhrFields = {
 	installedUnderApprovedScheme: z.boolean(),
-	measuredFanPowerAndAirFlowRateKnown: z.boolean(),
 	mvhrLocation: mvhrLocationZod,
 	associatedItemIdForIntake: z.string().trim().min(1).optional(),
 	associatedItemIdForExhaust: z.string().trim().min(1).optional(),
@@ -814,7 +813,6 @@ const baseCentralisedContinuousMevData = baseMechanicalVentilationData
 	.extend({
 		typeOfMechanicalVentilationOptions: z.literal("Centralised continuous MEV"),
 		installedUnderApprovedScheme: z.boolean(),
-		measuredFanPowerAndAirFlowRateKnown: z.boolean(),
 		midHeightOfAirFlowPath: z.number(),
 	});
 
@@ -829,104 +827,49 @@ const decentralisedContinuousMevData = baseMechanicalVentilationData
 		midHeightOfAirFlowPath: z.number(),
 	});
 
-const baseMeasuredFanPowerAndAirFlowRateKnown = {
-	measuredFanPowerAndAirFlowRateKnown: z.literal(true),
-	measuredFanPower: z.number(),
-	measuredAirFlowRate: z.number(),
+const mechanicalVentilationAssociatedItemFields = {
+	discriminator: "hasAssociatedItem",
+	variants: [
+		z.object({
+			hasAssociatedItem: z.literal(false),
+			pitch: z.number().min(0).lt(180),
+			orientation: z.number().min(0).lt(360),
+		}),
+		z.object({ hasAssociatedItem: z.literal(true) }),
+	] satisfies Tuple,
 };
 
-function makeMVWithAssociatedItem<
-	T extends z.ZodRawShape & { hasAssociatedItem?: never },
->(base: z.ZodObject<T>) {
-	return base.extend({
-		hasAssociatedItem: z.literal(false),
-		pitch: z.number().min(0).lt(180),
-		orientation: z.number().min(0).lt(360),
-	});
-}
+const mechanicalVentilationMeasuredValuesFields = {
+	discriminator: "measuredFanPowerAndAirFlowRateKnown",
+	variants: [
+		z.object({ measuredFanPowerAndAirFlowRateKnown: z.literal(false) }),
+		z.object({
+			measuredFanPowerAndAirFlowRateKnown: z.literal(true),
+			measuredFanPower: z.number(),
+			measuredAirFlowRate: z.number(),
+		}),
+	] satisfies Tuple,
+};
 
-function makeMVWithoutAssociatedItem<
-	T extends z.ZodRawShape & { hasAssociatedItem?: never },
->(base: z.ZodObject<T>) {
-	return base.extend({
-		hasAssociatedItem: z.literal(true),
-	});
-}
-
-const mechanicalVentilationDataZod = z.discriminatedUnion("hasAssociatedItem",
-	[
-		z.discriminatedUnion("typeOfMechanicalVentilationOptions",
-			[
-				z.discriminatedUnion("measuredFanPowerAndAirFlowRateKnown",
-					[
-						makeMVWithAssociatedItem(baseMechanicalVentilationData)
-							.extend(baseMvhrData.shape)
-							.extend({ measuredFanPowerAndAirFlowRateKnown: z.literal(false) }),
-						makeMVWithAssociatedItem(baseMechanicalVentilationData)
-							.extend(baseMvhrData.shape)
-							.extend(baseMeasuredFanPowerAndAirFlowRateKnown),
-						makeMVWithAssociatedItem(baseMechanicalVentilationData)
-							.extend(baseCentralisedMvData.shape)
-							.extend({ measuredFanPowerAndAirFlowRateKnown: z.literal(false) }),
-
-						makeMVWithAssociatedItem(baseMechanicalVentilationData)
-							.extend(baseCentralisedMvData.shape)
-							.extend(baseMeasuredFanPowerAndAirFlowRateKnown),
-					],
-				),
-				makeMVWithAssociatedItem(baseMechanicalVentilationData)
-					.extend(intermittentMevData.shape),
-				z.discriminatedUnion("measuredFanPowerAndAirFlowRateKnown",
-					[
-						makeMVWithAssociatedItem(baseMechanicalVentilationData)
-							.extend(baseCentralisedContinuousMevData.shape)
-							.extend({ measuredFanPowerAndAirFlowRateKnown: z.literal(false) }),
-						makeMVWithAssociatedItem(baseMechanicalVentilationData)
-							.extend(baseCentralisedContinuousMevData.shape)
-							.extend(baseMeasuredFanPowerAndAirFlowRateKnown),
-					],
-				),
-				makeMVWithAssociatedItem(baseMechanicalVentilationData)
-					.extend(decentralisedContinuousMevData.shape),
-			],
-		),
-
-		z.discriminatedUnion("typeOfMechanicalVentilationOptions",
-			[
-				z.discriminatedUnion("measuredFanPowerAndAirFlowRateKnown",
-					[
-						makeMVWithoutAssociatedItem(baseMechanicalVentilationData)
-							.extend(baseMvhrData.shape)
-							.extend({ measuredFanPowerAndAirFlowRateKnown: z.literal(false) }),
-						makeMVWithoutAssociatedItem(baseMechanicalVentilationData)
-							.extend(baseMvhrData.shape)
-							.extend(baseMeasuredFanPowerAndAirFlowRateKnown),
-						makeMVWithoutAssociatedItem(baseMechanicalVentilationData)
-							.extend(baseCentralisedMvData.shape)
-							.extend({ measuredFanPowerAndAirFlowRateKnown: z.literal(false) }),
-						makeMVWithoutAssociatedItem(baseMechanicalVentilationData)
-							.extend(baseCentralisedMvData.shape)
-							.extend(baseMeasuredFanPowerAndAirFlowRateKnown),
-					],
-				),
-				makeMVWithoutAssociatedItem(baseMechanicalVentilationData)
-					.extend(intermittentMevData.shape),
-				z.discriminatedUnion("measuredFanPowerAndAirFlowRateKnown",
-					[
-						makeMVWithoutAssociatedItem(baseMechanicalVentilationData)
-							.extend(baseCentralisedContinuousMevData.shape)
-							.extend({ measuredFanPowerAndAirFlowRateKnown: z.literal(false) }),
-						makeMVWithoutAssociatedItem(baseMechanicalVentilationData)
-							.extend(baseCentralisedContinuousMevData.shape)
-							.extend(baseMeasuredFanPowerAndAirFlowRateKnown),
-					],
-				),
-				makeMVWithoutAssociatedItem(baseMechanicalVentilationData)
-					.extend(decentralisedContinuousMevData.shape),
-			],
-		),
-	],
-);
+const mechanicalVentilationDataZod = z.discriminatedUnion("typeOfMechanicalVentilationOptions", [
+	nestedDiscriminatedUnion(
+		baseMvhrData,
+		mechanicalVentilationAssociatedItemFields,
+		mechanicalVentilationMeasuredValuesFields,
+	),
+	nestedDiscriminatedUnion(
+		baseCentralisedMvData,
+		mechanicalVentilationAssociatedItemFields,
+		mechanicalVentilationMeasuredValuesFields,
+	),
+	nestedDiscriminatedUnion(intermittentMevData, mechanicalVentilationAssociatedItemFields),
+	nestedDiscriminatedUnion(
+		baseCentralisedContinuousMevData,
+		mechanicalVentilationAssociatedItemFields,
+		mechanicalVentilationMeasuredValuesFields,
+	),
+	nestedDiscriminatedUnion(decentralisedContinuousMevData, mechanicalVentilationAssociatedItemFields),
+]);
 
 export type MechanicalVentilationData = z.infer<typeof mechanicalVentilationDataZod>;
 
@@ -1789,20 +1732,9 @@ export type ComplianceResult = TaggedUnion<"resultType", {
 		response: SchemaFhsComplianceResponse,
 	},
 	err: {
-		errors: CorrectedJsonApiError[],
+		errors: SchemaJsonApiOnePointOneError[],
 	}
 }>;
-
-export type CorrectedJsonApiError = {
-	id?: string;
-	links?: SchemaJsonApiOnePointOneErrorLinks;
-	status?: string;
-	code?: string;
-	title?: string;
-	detail?: string;
-	source?: SchemaJsonApiOnePointOneErrorSource;
-	meta?: SchemaJsonApiOnePointOneMeta;
-};
 
 export interface AssociatedItemValues {
 	id: string;

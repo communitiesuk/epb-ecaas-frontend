@@ -44,13 +44,19 @@ export function verifyBrelDownloadToken(token: string): BrelDownloadPayload | nu
 		return null;
 	}
 
-	const payload = JSON.parse(
-		Buffer.from(encodedPayload, "base64url").toString("utf-8"),
-	) as BrelDownloadPayload;
+	try {
+		const payload = JSON.parse(
+			Buffer.from(encodedPayload, "base64url").toString("utf-8"),
+		) as BrelDownloadPayload;
 
-	if (Math.floor(Date.now() / 1000) > payload.exp) {
+		if (!payload.bucket || !payload.key || typeof payload.exp !== "number") {
+			return null;
+		}
+		if (Math.floor(Date.now() / 1000) > payload.exp) {
+			return null;
+		}
+		return payload;
+	} catch {
 		return null;
 	}
-
-	return payload;
 }

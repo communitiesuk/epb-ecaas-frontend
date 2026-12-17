@@ -198,9 +198,23 @@ function heatSourceRequiresWaterStorage() {
 		"heatPump",
 	];
 
-	const requiresWaterStorage = store.domesticHotWater.heatSources.data.some(
+	return store.domesticHotWater.heatSources.data.some(
 		(heatSource) => {
 			const heatSourceType = getDhwHeatSourceType(heatSource);
+
+			if (heatSourceType === "heatPump") {
+				const actualHeatSource = getActualHeatSource(heatSource.data);
+				if (actualHeatSource?.typeOfHeatSource === "heatPump" && actualHeatSource.typeOfHeatPump === "hybridHeatPump") {
+					const hasPackagedCombiBoiler = store.domesticHotWater.heatSources.data.some((hs) => {
+						const boiler = getActualHeatSource(hs.data);
+						return boiler?.typeOfHeatSource === "boiler"
+							&& boiler.typeOfBoiler === "combiBoiler"
+							&& actualHeatSource.packageProductIds?.includes(boiler.id)
+							&& boiler.packagedProductReference === actualHeatSource.productReference;
+					});
+					if (hasPackagedCombiBoiler) return false;
+				}
+			}
 
 			if (heatSourceType === "boiler") {
 				const actualHeatSource = getActualHeatSource(heatSource.data);
@@ -213,23 +227,6 @@ function heatSourceRequiresWaterStorage() {
 			return heatSourceType ? dhwHeatSourcesRequiringWaterStorage.includes(heatSourceType) : false;
 		},
 	);
-
-	const hasSpaceHeatingHeatPump =
-		hasReferenceToExistingSpaceHeatingHeatPump();
-	
-	return requiresWaterStorage || hasSpaceHeatingHeatPump;
-}
-
-function hasReferenceToExistingSpaceHeatingHeatPump(): boolean {
-	return store.domesticHotWater.heatSources.data.some((dhwHeatSource) => {
-		if (!dhwHeatSource.data.isExistingHeatSource) return false;
-
-		const linkedHeatSource = store.spaceHeating.heatSource.data.find(
-			(shHeatSource) => shHeatSource.data.id === dhwHeatSource.data.heatSourceId,
-		);
-
-		return linkedHeatSource?.data.typeOfHeatSource === "heatPump";
-	});
 }
 
 const waterStorageConflictMessage = computed<ConflictMessage | undefined>(() => {

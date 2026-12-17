@@ -1,14 +1,14 @@
-import type { StripDefs } from "./mapping.types";
-import type { SchemaEnergySupplyElectricity, SchemaFhsInputSchema } from "~/schema/api-schema.types";
-import { mapDwellingDetailsData } from "./dwellingDetailsMapper";
 import merge from "deepmerge";
-import { mapInfiltrationVentilationData } from "./infiltrationVentilationMapper";
-import { mapLivingSpaceFabricData as mapDwellingFabricData } from "./dwellingFabricMapper";
-import { mapPvAndElectricBatteriesData } from "./pvAndElectricBatteriesMapper";
-import { mapDomesticHotWaterData } from "./domesticHotWaterMapper";
-import { defaultElectricityEnergySupplyName } from "~/mapping/common";
 import type { Simplify, SimplifyDeep } from "type-fest";
+import { defaultElectricityEnergySupplyName } from "~/mapping/common";
+import type { SchemaFhsInputSchema } from "~/schema/generated";
 import { mapCoolingData } from "./coolingMapper";
+import { mapDomesticHotWaterData } from "./domesticHotWaterMapper";
+import { mapDwellingDetailsData } from "./dwellingDetailsMapper";
+import { mapLivingSpaceFabricData as mapDwellingFabricData } from "./dwellingFabricMapper";
+import { mapInfiltrationVentilationData } from "./infiltrationVentilationMapper";
+import type { StripDefs } from "./mapping.types";
+import { mapPvAndElectricBatteriesData } from "./pvAndElectricBatteriesMapper";
 import { mapSpaceHeatingHeatSources, mapSpaceHeatSystem } from "./spaceHeatingMapper";
 
 export type ResolvedState = SimplifyDeep<Resolved<EcaasState>>;
@@ -31,7 +31,7 @@ export function mapFhsInputData(state: Resolved<EcaasState>): FhsInputSchema {
 		...coolingData,
 		EnergySupply: {
 			[defaultElectricityEnergySupplyName]: {
-				...fuelType![defaultElectricityEnergySupplyName] as SchemaEnergySupplyElectricity,
+				...fuelType![defaultElectricityEnergySupplyName],
 				...electricBatteries,
 				...diverter,
 			},

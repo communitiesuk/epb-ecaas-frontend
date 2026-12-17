@@ -1,4 +1,4 @@
-import type { BuildingElementGroundForSchema, BuildingElementOfType, SchemaEdgeInsulationHorizontal, SchemaEdgeInsulationVertical, SchemaThermalBridgingLinearFhs, SchemaThermalBridgingPoint } from "~/schema/aliases";
+import type { SchemaBuildingElementGround, SchemaBuildingElementOfType, SchemaEdgeInsulationHorizontal, SchemaEdgeInsulationVertical, SchemaThermalBridgingLinear, SchemaThermalBridgingPoint } from "~/schema/aliases";
 import type {
 	DwellingSpaceLightingData,
 	DwellingSpaceZoneParametersData,
@@ -12,11 +12,11 @@ import { asMetres, centimetre, metre, millimetre } from "~/utils/units/length";
 import { defaultZoneName } from "./common";
 import { mapDoorData, mapFloorData, mapLightingData, mapRoofData, mapThermalBridgingData, mapWallData, mapWindowData, mapZoneParametersData } from "./dwellingFabricMapper";
 
-type BuildingElementOpaque = BuildingElementOfType<"BuildingElementOpaque">;
-type BuildingElementAdjacentConditionedSpace = BuildingElementOfType<"BuildingElementAdjacentConditionedSpace">;
-type BuildingElementAdjacentUnconditionedSpaceSimple = BuildingElementOfType<"BuildingElementAdjacentUnconditionedSpace_Simple">;
-type BuildingElementTransparent = BuildingElementOfType<"BuildingElementTransparent">;
-type BuildingElementPartyWall = BuildingElementOfType<"BuildingElementPartyWall">;
+type BuildingElementOpaque = SchemaBuildingElementOfType<"BuildingElementOpaque">;
+type BuildingElementAdjacentConditionedSpace = SchemaBuildingElementOfType<"BuildingElementAdjacentConditionedSpace">;
+type BuildingElementAdjacentUnconditionedSpaceSimple = SchemaBuildingElementOfType<"BuildingElementAdjacentUnconditionedSpace_Simple">;
+type BuildingElementTransparent = SchemaBuildingElementOfType<"BuildingElementTransparent">;
+type BuildingElementPartyWall = SchemaBuildingElementOfType<"BuildingElementPartyWall">;
 
 const baseForm = {
 	data: [],
@@ -441,21 +441,21 @@ describe("dwelling fabric mapper", () => {
 		const fhsInputData = mapFloorData(resolveState(store.$state));
 
 		// Assert
-		const groundFloorElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloor.name + floorSuffix]! as BuildingElementGroundForSchema;
-		const groundFloorWithHorizontalEdgeInsulationElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloorWithHorizontalEdgeInsulation.name + floorSuffix]! as BuildingElementGroundForSchema;
-		const groundFloorWithVerticalEdgeInsulationElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloorWithVerticalEdgeInsulation.name + floorSuffix]! as BuildingElementGroundForSchema;
-		const groundFloorWithHorizontalAndVerticalEdgeInsulationElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloorWithHorizontalAndVerticalEdgeInsulation.name + floorSuffix]! as BuildingElementGroundForSchema;
-		const groundFloorWithSuspendedFloorElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloorWithSuspendedFloor.name + floorSuffix]! as BuildingElementGroundForSchema;
-		const groundFloorWithHeatedBasementElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloorWithHeatedBasement.name + floorSuffix]! as BuildingElementGroundForSchema;
-		const groundFloorWithUnheatedBasementElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloorWithUnheatedBasement.name + floorSuffix]! as BuildingElementGroundForSchema;
+		const groundFloorElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloor.name + floorSuffix]! as SchemaBuildingElementGround;
+		const groundFloorWithHorizontalEdgeInsulationElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloorWithHorizontalEdgeInsulation.name + floorSuffix]! as SchemaBuildingElementGround;
+		const groundFloorWithVerticalEdgeInsulationElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloorWithVerticalEdgeInsulation.name + floorSuffix]! as SchemaBuildingElementGround;
+		const groundFloorWithHorizontalAndVerticalEdgeInsulationElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloorWithHorizontalAndVerticalEdgeInsulation.name + floorSuffix]! as SchemaBuildingElementGround;
+		const groundFloorWithSuspendedFloorElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloorWithSuspendedFloor.name + floorSuffix]! as SchemaBuildingElementGround;
+		const groundFloorWithHeatedBasementElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloorWithHeatedBasement.name + floorSuffix]! as SchemaBuildingElementGround;
+		const groundFloorWithUnheatedBasementElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[groundFloorWithUnheatedBasement.name + floorSuffix]! as SchemaBuildingElementGround;
 		const internalFloorUnheatedSpaceElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[internalFloorUnheatedSpace.name + floorSuffix] as BuildingElementAdjacentUnconditionedSpaceSimple;
 		const internalFloorHeatedSpaceElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[internalFloorHeatedSpace.name + floorSuffix] as BuildingElementAdjacentConditionedSpace;
 		const exposedFloorElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[exposedFloor.name + floorSuffix] as BuildingElementOpaque;
-		const floorAboveUnheatedBasementElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[floorAboveUnheatedBasement.name + floorSuffix] as BuildingElementGroundForSchema;
-		const floorAboveHeatedBasementElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[floorAboveHeatedBasement.name + floorSuffix] as BuildingElementGroundForSchema;
+		const floorAboveUnheatedBasementElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[floorAboveUnheatedBasement.name + floorSuffix] as SchemaBuildingElementGround;
+		const floorAboveHeatedBasementElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[floorAboveHeatedBasement.name + floorSuffix] as SchemaBuildingElementGround;
 		const partyFloorElement = fhsInputData.Zone[defaultZoneName]!.BuildingElement[partyFloor.name + floorSuffix] as BuildingElementAdjacentConditionedSpace;
 
-		const expectedGroundFloor: BuildingElementGroundForSchema = {
+		const expectedGroundFloor: SchemaBuildingElementGround = {
 			type: "BuildingElementGround",
 			area: groundFloor.surfaceArea,
 			total_area: groundFloor.totalArea,
@@ -502,7 +502,7 @@ describe("dwelling fabric mapper", () => {
 
 		expect("edge_insulation" in groundFloorWithHorizontalAndVerticalEdgeInsulationElement && groundFloorWithHorizontalAndVerticalEdgeInsulationElement.edge_insulation).toEqual(expectedHorizontalAndVerticalEdgeInsulation);
 
-		const expectedGroundFloorSuspendedFloor: BuildingElementGroundForSchema = {
+		const expectedGroundFloorSuspendedFloor: SchemaBuildingElementGround = {
 			...expectedGroundFloor,
 			floor_type: groundFloorWithSuspendedFloor.typeOfGroundFloor,
 			height_upper_surface: groundFloorWithSuspendedFloor.heightOfFloorUpperSurface / 1000,
@@ -510,7 +510,7 @@ describe("dwelling fabric mapper", () => {
 			thermal_resist_insul: groundFloorWithSuspendedFloor.underfloorSpaceThermalResistance,
 			thermal_transm_walls: groundFloorWithSuspendedFloor.thermalTransmittanceOfWallsAboveGround,
 			area_per_perimeter_vent: groundFloorWithSuspendedFloor.ventilationOpeningsArea / 1e6,
-			smart_air_bricks: groundFloorWithSuspendedFloor.smartAirBricks,
+			smart_air_bricks: true,
 			vents_open_during_airtightness_test: true,
 		};
 
@@ -518,11 +518,11 @@ describe("dwelling fabric mapper", () => {
 		expect("vents_open_during_airtightness_test" in groundFloorWithSuspendedFloorElement
 			&& groundFloorWithSuspendedFloorElement.vents_open_during_airtightness_test).toBe(true);
 
-		const expectedGroundFloorWithThicknessInMillimetres: BuildingElementGroundForSchema = {
+		const expectedGroundFloorWithThicknessInMillimetres: SchemaBuildingElementGround = {
 			...expectedGroundFloor,
 			thickness_walls: groundFloor.thicknessOfWalls.amount,
 		};
-		const expectedGroundFloorWithHeatedBasement: BuildingElementGroundForSchema = {
+		const expectedGroundFloorWithHeatedBasement: SchemaBuildingElementGround = {
 			...expectedGroundFloorWithThicknessInMillimetres,
 			floor_type: groundFloorWithHeatedBasement.typeOfGroundFloor,
 			depth_basement_floor: groundFloorWithHeatedBasement.depthOfBasementFloorBelowGround,
@@ -531,7 +531,7 @@ describe("dwelling fabric mapper", () => {
 
 		expect(groundFloorWithHeatedBasementElement).toEqual(expectedGroundFloorWithHeatedBasement);
 
-		const expectedGroundFloorWithUnheatedBasement: BuildingElementGroundForSchema = {
+		const expectedGroundFloorWithUnheatedBasement: SchemaBuildingElementGround = {
 			...expectedGroundFloorWithThicknessInMillimetres,
 			floor_type: groundFloorWithUnheatedBasement.typeOfGroundFloor,
 			thermal_transm_envi_base: groundFloorWithUnheatedBasement.thermalTransmittanceOfFloorAboveBasement,
@@ -581,7 +581,7 @@ describe("dwelling fabric mapper", () => {
 
 		expect(exposedFloorElement).toEqual(expectedExposedFloor);
 
-		const expectedFloorAboveUnheatedBasement: BuildingElementGroundForSchema = {
+		const expectedFloorAboveUnheatedBasement: SchemaBuildingElementGround = {
 			type: "BuildingElementGround",
 			thermal_resistance_construction: floorAboveUnheatedBasement.thermalResistance,
 			u_value: floorAboveUnheatedBasement.uValue,
@@ -603,7 +603,7 @@ describe("dwelling fabric mapper", () => {
 
 		expect(floorAboveUnheatedBasementElement).toEqual(expectedFloorAboveUnheatedBasement);
 
-		const expectedFloorOfHeatedBasement: BuildingElementGroundForSchema = {
+		const expectedFloorOfHeatedBasement: SchemaBuildingElementGround = {
 			type: "BuildingElementGround",
 			total_area: floorAboveHeatedBasement.totalArea,
 			mass_distribution_class: fullMassDistributionClass(floorAboveHeatedBasement.massDistributionClass),
@@ -844,7 +844,7 @@ describe("dwelling fabric mapper", () => {
 
 		expect(wallToUnheatedSpaceElement).toEqual(expectedWallToUnheatedSpace);
 
-		const expectedWallOfHeatedBasement: BuildingElementGroundForSchema = {
+		const expectedWallOfHeatedBasement: SchemaBuildingElementGround = {
 			type: "BuildingElementGround",
 			floor_type: "Heated_basement",
 			area: wallOfHeatedBasement.data.netSurfaceArea,
@@ -1645,10 +1645,10 @@ describe("dwelling fabric mapper", () => {
 		// Assert
 		const thermalBridging = fhsInputData.Zone[defaultZoneName]!.ThermalBridging;
 
-		const linearThermalBridgeElement = thermalBridging[linearThermalBridge.name + bridgeSuffix]! as SchemaThermalBridgingLinearFhs;
+		const linearThermalBridgeElement = thermalBridging[linearThermalBridge.name + bridgeSuffix]! as SchemaThermalBridgingLinear;
 		const pointThermalBridgeElement = thermalBridging[pointThermalBridge.name + bridgeSuffix]! as SchemaThermalBridgingPoint;
 
-		const expectedLinearThermalBridge: SchemaThermalBridgingLinearFhs = {
+		const expectedLinearThermalBridge: SchemaThermalBridgingLinear = {
 			type: "ThermalBridgeLinear",
 			junction_type: "E1",
 			linear_thermal_transmittance: linearThermalBridge.linearThermalTransmittance,

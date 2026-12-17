@@ -1,5 +1,4 @@
-import type { SchemaWindowShadingObject } from "~/schema/aliases";
-import type { SchemaElectricBattery, SchemaEnergySupplyElectricity } from "~/schema/api-schema.types";
+import type { SchemaElectricBattery, SchemaEnergySupplyElectricity, SchemaWindowShadingObject } from "~/schema/aliases";
 import type { FhsInputSchema } from "./fhsInputMapper";
 import { mapDiverterEnergySupplyData, mapElectricBatteryData, mapPvData, mapPvDiverterData } from "./pvAndElectricBatteriesMapper";
 
@@ -447,12 +446,6 @@ describe("PV and electric batteries mapper", () => {
 					distance: 5,
 					transparency: 0,
 				},
-				{
-					name: "reveal",
-					typeOfShading: "frame_or_reveal",
-					depth: 1,
-					distance: 1,
-				},
 				],
 			},
 			complete: true,
@@ -479,11 +472,6 @@ describe("PV and electric batteries mapper", () => {
 				height: 10,
 				distance: 5,
 				transparency: 0,
-			},
-			{
-				type: "reveal",
-				depth: 1,
-				distance: 1,
 			},
 		];
 		expect(result?.OnSiteGeneration?.["Shaded array"]?.shading).toEqual(expectedResult);

@@ -5,7 +5,6 @@ import type { GovTagProps } from "~/common.types";
 import formStatus from "~/constants/formStatus";
 import pagesData from "~/data/pages/pages";
 import type { Page } from "~/data/pages/pages.types";
-import { patchState } from "./patch";
 
 type KeysToDeleteCascade = "associatedItemId" | "heatSource" | "dhwHeatSourceId" | "waterStorage" | "boosterHeatPumpId" | "wetHeatSourceId";
 
@@ -168,16 +167,14 @@ export const useEcaasStore = defineStore("ecaas", {
 			this.$reset();
 		},
 		revalidate() {
-			const patchedState = patchState(this.$state as unknown as Record<string, unknown>);
-			
-			const { newState: newValidatedState } = revalidateState(patchedState);
+			const { newState: newValidatedState } = revalidateState(this.$state as unknown as Record<string, unknown>);
 
 			this.$patch({
 				...getInitialState(),
 				...newValidatedState,
 				lastResult: undefined,
 			});
-			
+
 		},
 	},
 	persist: {

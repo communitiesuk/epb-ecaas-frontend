@@ -838,7 +838,8 @@
 						}
 					},
 					"required": [
-						"heat_network_type"
+						"heat_network_type",
+						"EnergySupply"
 					],
 					"dependentRequired": {
 						"heat_network_reference": ["product_reference"],
@@ -1738,49 +1739,76 @@
 																	},
 																	"then": {
 																		"$comment": "The charging circuit's heat exchanger and flow characteristics are given separately from the battery's own, because charging and discharging may use different pipework and a different exchanger.",
-																		"required": [
-																			"name",
-																			"temp_flow_limit_upper",
-																			"flow_rate_charging_l_per_min",
-																			"A",
-																			"B",
-																			"velocity_in_HEX_tube_at_1_l_per_min_m_per_s",
-																			"inlet_diameter_mm"
-																		],
-																		"properties": {
-																			"name": {
-																				"description": "Name of the HeatSourceWet that charges the battery, such as a heat pump.",
-																				"type": "string"
+																		"oneOf": [
+																			{
+																				"required": [
+																					"name",
+																					"temp_flow_limit_upper",
+																					"product_reference"
+																				],
+																				"properties": {
+																					"name": {
+																						"description": "Name of the HeatSourceWet that charges the battery, such as a heat pump.",
+																						"type": "string"
+																					},
+																					"temp_flow_limit_upper": {
+																						"description": "Maximum flow temperature the heat source may be asked for when charging, reflecting the charging circuit's limits (unit: °C). It should exceed the battery's phase change temperature, or the battery stores only sensible heat.",
+																						"type": "number",
+																						"minimum": -273.15
+																					},
+																					"product_reference": {
+																						"description": "A unique reference to a product held within the HEM database (PCDB",
+																						"title": "Reference to the product in the HEM database",
+																						"type": "string"
+																					}
+																				}
 																			},
-																			"temp_flow_limit_upper": {
-																				"description": "Maximum flow temperature the heat source may be asked for when charging, reflecting the charging circuit's limits (unit: °C). It should exceed the battery's phase change temperature, or the battery stores only sensible heat.",
-																				"type": "number",
-																				"minimum": -273.15
-																			},
-																			"flow_rate_charging_l_per_min": {
-																				"description": "Flow rate through the heat exchanger when charging hydronically (unit: litre/minute).",
-																				"type": "number",
-																				"exclusiveMinimum": 0
-																			},
-																			"A": {
-																				"description": "Slope of the charging heat exchanger's conductance correlation UA = A x ln(Re x flow rate) + B, which returns the exchanger's overall heat transfer coefficient in W/K, Re being the Reynolds number at 1 litre/minute (unit: W/K). Obtained by fitting the exchanger's measured performance. It may differ from the battery's own A where charging and discharging use different exchangers.",
-																				"type": "number"
-																			},
-																			"B": {
-																				"description": "Intercept of the charging heat exchanger's conductance correlation UA = A x ln(Re x flow rate) + B, which returns the exchanger's overall heat transfer coefficient in W/K (unit: W/K). Obtained by fitting the exchanger's measured performance. It may differ from the battery's own B where charging and discharging use different exchangers.",
-																				"type": "number"
-																			},
-																			"velocity_in_HEX_tube_at_1_l_per_min_m_per_s": {
-																				"description": "Water velocity in the charging heat exchanger's tubes at a flow rate of 1 litre/minute, from which the velocity at the charging flow rate is scaled (unit: m/s).",
-																				"type": "number",
-																				"exclusiveMinimum": 0
-																			},
-																			"inlet_diameter_mm": {
-																				"description": "Internal diameter of the charging heat exchanger's inlet tube, used with the velocity to obtain the Reynolds number (unit: mm).",
-																				"type": "number",
-																				"exclusiveMinimum": 0
+																			{
+																				"required": [
+																					"name",
+																					"temp_flow_limit_upper",
+																					"flow_rate_charging_l_per_min",
+																					"A",
+																					"B",
+																					"velocity_in_HEX_tube_at_1_l_per_min_m_per_s",
+																					"inlet_diameter_mm"
+																				],
+																				"properties": {
+																					"name": {
+																						"description": "Name of the HeatSourceWet that charges the battery, such as a heat pump.",
+																						"type": "string"
+																					},
+																					"temp_flow_limit_upper": {
+																						"description": "Maximum flow temperature the heat source may be asked for when charging, reflecting the charging circuit's limits (unit: °C). It should exceed the battery's phase change temperature, or the battery stores only sensible heat.",
+																						"type": "number",
+																						"minimum": -273.15
+																					},
+																					"flow_rate_charging_l_per_min": {
+																						"description": "Flow rate through the heat exchanger when charging hydronically (unit: litre/minute).",
+																						"type": "number",
+																						"exclusiveMinimum": 0
+																					},
+																					"A": {
+																						"description": "Slope of the charging heat exchanger's conductance correlation UA = A x ln(Re x flow rate) + B, which returns the exchanger's overall heat transfer coefficient in W/K, Re being the Reynolds number at 1 litre/minute (unit: W/K). Obtained by fitting the exchanger's measured performance. It may differ from the battery's own A where charging and discharging use different exchangers.",
+																						"type": "number"
+																					},
+																					"B": {
+																						"description": "Intercept of the charging heat exchanger's conductance correlation UA = A x ln(Re x flow rate) + B, which returns the exchanger's overall heat transfer coefficient in W/K (unit: W/K). Obtained by fitting the exchanger's measured performance. It may differ from the battery's own B where charging and discharging use different exchangers.",
+																						"type": "number"
+																					},
+																					"velocity_in_HEX_tube_at_1_l_per_min_m_per_s": {
+																						"description": "Water velocity in the charging heat exchanger's tubes at a flow rate of 1 litre/minute, from which the velocity at the charging flow rate is scaled (unit: m/s).",
+																						"type": "number",
+																						"exclusiveMinimum": 0
+																					},
+																					"inlet_diameter_mm": {
+																						"description": "Internal diameter of the charging heat exchanger's inlet tube, used with the velocity to obtain the Reynolds number (unit: mm).",
+																						"type": "number",
+																						"exclusiveMinimum": 0
+																					}
+																				}
 																			}
-																		}
+																		]
 																	}
 																}
 															]

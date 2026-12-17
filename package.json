@@ -12,7 +12,7 @@
     "lint:fix": "eslint . --fix",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "schema-ts": "npx openapi-typescript https://docs.building-energy-calculator.communities.gov.uk/openapi.yaml -o schema/api-schema.types.ts --path-params-as-types --make-paths-enum --root-types --default-non-nullable=false",
+    "openapi-ts": "openapi-ts -f ./schema/openapi-ts.config.ts",
     "test": "vitest --typecheck",
     "typecheck": "nuxt typecheck",
     "typedtest": "nuxt typecheck && vitest run",
@@ -52,6 +52,7 @@
   },
   "devDependencies": {
     "@formkit/inputs": "^1.6.9",
+    "@hey-api/openapi-ts": "0.99.0",
     "@nuxt/eslint": "^1.0.0",
     "@nuxt/test-utils": "^4.3.3",
     "@pinia/testing": "^1.0.2",
@@ -74,7 +75,6 @@
     "govuk-frontend": "^6.0.0",
     "happy-dom": "^21.0.4",
     "object-path-immutable": "4.1.2",
-    "openapi-typescript": "^7.13.0",
     "sass": "^1.81.0",
     "ts-extras": "^0.14.0",
     "tsx": "^4.19.2",
@@ -85,10 +85,15 @@
     "yn": "^5.0.0"
   },
   "engines": {
-    "node": ">=22.22.2 <27"
+    "node": "~26.14.0"
   },
   "overrides": {
     "@vercel/nft": "^0.27.4",
-    "h3": "^1.15.11"
+    "h3": "^1.15.11",
+    "cross-spawn": "^7.1.2",
+    "js-yaml": "^4.3.2",
+    "@hey-api/shared": {
+      "semver": "^7.8.6"
+    }
   }
 }

@@ -354,5 +354,21 @@ describe("Get BREL Report", () => {
 
 			expect(navigateToMock).not.toHaveBeenCalled();
 		});
+
+		it("handles failures when calling the assessor verification endpoint", async () => {
+			fetchMock.mockRejectedValueOnce(new Error("Network failure"));
+
+			await renderSuspended(GetBrelReport);
+			await populateForm();
+
+			await user.type(screen.getByLabelText(/assessor name/i), "Test Assessor");
+			await user.type(screen.getByLabelText(/assessor id/i), "TEST123");
+
+			await user.click(screen.getByTestId("getBrelReport"));
+
+			const errorSummary = await screen.findByTestId("getBrelReportErrorSummary");
+			expect(errorSummary.textContent).toContain(notRegisteredMessage);
+			expect(navigateToMock).not.toHaveBeenCalled();
+		});
 	});
 });

@@ -1,6 +1,5 @@
 import { objectFromEntries } from "ts-extras";
-import type { SchemaWindowShadingObject } from "~/schema/aliases";
-import type { SchemaEnergySupplyElectricity } from "~/schema/api-schema.types";
+import type { SchemaEnergySupplyElectricity, SchemaWindowShadingObject } from "~/schema/aliases";
 import { defaultElectricityEnergySupplyName } from "./common";
 import type { FhsInputSchema, ResolvedState } from "./fhsInputMapper";
 
@@ -69,13 +68,6 @@ export function mapPvShadingData(shading: ShadingObjectData[]): SchemaWindowShad
 	return shading.map((shadingItem) => {
 		const { typeOfShading } = shadingItem;
 		switch (typeOfShading) {
-			case "frame_or_reveal": {
-				return {
-					type: "reveal",
-					distance: shadingItem.distance,
-					depth: shadingItem.depth,
-				};
-			}
 			case "obstacle": {
 				return {
 					type: "obstacle",

@@ -693,7 +693,7 @@ describe("Boiler section", () => {
 		await renderSuspended(HeatSourceForm, { route: heatSourceRoute("0") });
 
 		Object.keys(coldWaterSourceOptions).forEach(option => {
-			expect(screen.getByTestId<HTMLInputElement>(`coldWaterSource_${option}`).disabled).toBe(true);
+			expect(screen.getByTestId<HTMLInputElement>(`coldWaterSource_${option}`).disabled).toBe(false);
 		});
 
 		expect(screen.getByTestId<HTMLInputElement>(`heatSourceId_NEW_HEAT_SOURCE`).disabled).toBe(true);

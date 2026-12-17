@@ -49,6 +49,7 @@ export default defineEventHandler(async (event) => {
 		if (
 			!process.env.BREL_DOWNLOAD_SECRET ||
 			!process.env.GOV_NOTIFY_API_KEY ||
+			!process.env.APP_BASE_URL ||
 			!templateId
 		) {
 			throw createError({
@@ -111,7 +112,7 @@ export default defineEventHandler(async (event) => {
 		}
 
 		const token = createBrelDownloadToken(lambdaResult.bucket, lambdaResult.key, 14);
-		const baseUrl = process.env.APP_BASE_URL || getRequestURL(event, { xForwardedHost: true, xForwardedProto: true }).origin;
+		const baseUrl = process.env.APP_BASE_URL.replace(/\/+$/, "");
 		const downloadLink = `${baseUrl}/api/brel-report/download/${token}`;
 
 		const now = new Date();
@@ -127,20 +128,21 @@ export default defineEventHandler(async (event) => {
 			timeZone: "Europe/London",
 		});
 
+		const basePersonalisation = {
+			site_reference: formBody.siteReference,
+			report_download_link: downloadLink,
+			time: formattedTime,
+			date: formattedDate,
+		};
+
 		const personalisation = isBuild
 			? {
+				...basePersonalisation,
 				address: toAddressLines(formBody.dwellingAddress).join(", "),
-				site_reference: formBody.siteReference,
-				report_download_link: downloadLink,
-				time: formattedTime,
-				date: formattedDate,
 			}
 			: {
+				...basePersonalisation,
 				plot_reference: formBody.plotReference,
-				site_reference: formBody.siteReference,
-				report_download_link: downloadLink,
-				time: formattedTime,
-				date: formattedDate,
 			};
 
 		const notifyClient = new NotifyClient(process.env.GOV_NOTIFY_API_KEY);
@@ -153,7 +155,7 @@ export default defineEventHandler(async (event) => {
 			success: true,
 		};
 	} catch (error) {
-		console.error("BREL request failed:");
+		console.error("BREL request failed");
 		throw error;
 	}
 });

@@ -72,16 +72,19 @@ export function mapEnergySupplyFuelTypeData(
 
 	const canExportToGrid = generalDetails.canExportToGrid === "yes";
 	const maxPowerExported = generalDetails.maxPowerExported?.amount;
-
+	
 	return {
 		EnergySupply: {
-			[defaultElectricityEnergySupplyName]: {
-				fuel: "electricity",
-				is_export_capable: canExportToGrid,
-				...(canExportToGrid && maxPowerExported !== undefined && {
-					power_limit_export: maxPowerExported,
-				}),
-			},
+			[defaultElectricityEnergySupplyName]: canExportToGrid
+				? {
+					fuel: "electricity",
+					is_export_capable: true,
+					...(maxPowerExported !== undefined && { power_limit_export: maxPowerExported }),
+				}
+				: {
+					fuel: "electricity",
+					is_export_capable: false,
+				},
 			...objectFromEntries(
 				fuelType.map((fuelType) => [
 					fuelType,
