@@ -147,6 +147,10 @@ const saveForm = async (fields: MechanicalVentilationData) => {
 					typeOfMechanicalVentilationOptions: fields.typeOfMechanicalVentilationOptions,
 					specificFanPower: fields.specificFanPower,
 					midHeightOfAirFlowPath: fields.midHeightOfAirFlowPath,
+					backDraughtProtectionType: fields.backDraughtProtectionType,
+					...(fields.backDraughtProtectionType !== "none" ? {
+						airPathDiameter: fields.airPathDiameter,
+					} : {}),
 					associatedItemId: fields.associatedItemId,
 					...(fields.hasAssociatedItem ? {
 						hasAssociatedItem: fields.hasAssociatedItem,
