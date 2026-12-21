@@ -5,11 +5,10 @@ import { useAssociatedItems } from "~/composables/associatedItems";
 import { useProductData } from "~/composables/productData";
 import type { Product } from "~/pcdb/pcdb.types";
 import type { MVHRLocation } from "~/schema/aliases";
-import { installationLocationOptions, installationTypeOptions } from "~/utils/display";
+import { backDraughtProtectionOptions, installationLocationOptions, installationTypeOptions } from "~/utils/display";
 import { hasPackagedProduct } from "~/utils/products";
 import { unitValue } from "~/utils/units";
 import { litrePerSecond } from "~/utils/units/flowRate";
-import type { BackDraughtProtectionType } from "~/stores/ecaasStore.schema";
 
 const title = "Mechanical ventilation";
 const store = useEcaasStore();
@@ -36,13 +35,6 @@ const ventTypeOptions: Record<MechanicalVentilationType, string> = {
 	"Intermittent MEV": "Intermittent MEV (Mechanical Extract Ventilation)",
 	"Centralised continuous MEV": "Centralised continuous MEV (Mechanical Extract Ventilation)",
 	"Decentralised continuous MEV": "Decentralised continuous MEV (Mechanical Extract Ventilation)",
-};
-
-const backDraughtProtectionOptions: Record<BackDraughtProtectionType, string> = {
-	damperOnFanBody: "Damper on the fan body",
-	flapOrCowlOnOutsideTerminal: "Flap or cowl on the outside terminal",
-	both: "Both of the above",
-	none: "None of the above",
 };
 
 const airPathDiameterOptions = {

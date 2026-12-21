@@ -3,7 +3,7 @@ import type { Split } from "type-fest";
 import { immersionHeaterPositionValues } from "~/mapping/common";
 import type { StandardDisplayProduct, TechnologyGroup, TechnologyType } from "~/pcdb/pcdb.types";
 import type { SchemaApplianceType, SchemaBoilerLocationType, SchemaColour, SchemaConvectiveType, SchemaFuelType, SchemaLeaksTestPressure, SchemaMechanicalVentilationInstallationLocation, SchemaMechanicalVentilationInstallationType } from "~/schema/aliases";
-import type { AdjacentSpaceType, ConciseMassDistributionClass, GeneralDetailsData, HeatEmitterType, HeatEmittingProductType, HeatPumpType, HeatSourceProductType, HotWaterOutletType, ImmersionHeaterPosition, MechanicalVentilationProductType, ShowerProductType, TypeOfBoiler, WaterCylinderConfiguration, WaterStorageProductType, WwhrsProductType } from "~/stores/ecaasStore.schema";
+import type { AdjacentSpaceType, BackDraughtProtectionType, ConciseMassDistributionClass, GeneralDetailsData, HeatEmitterType, HeatEmittingProductType, HeatPumpType, HeatSourceProductType, HotWaterOutletType, ImmersionHeaterPosition, MechanicalVentilationProductType, ShowerProductType, TypeOfBoiler, WaterCylinderConfiguration, WaterStorageProductType, WwhrsProductType } from "~/stores/ecaasStore.schema";
 import { applianceTypes } from "~/stores/zod";
 import type { UnitForName, UnitName, UnitValue } from "./units/types";
 import { asUnit } from "./units/units";
@@ -499,6 +499,13 @@ export const installationTypeOptions: Record<SchemaMechanicalVentilationInstalla
 export const installationLocationOptions: Record<SchemaMechanicalVentilationInstallationLocation, string> = {
 	kitchen: "Kitchen",
 	other_wet_room: "Other wet room",
+};
+
+export const backDraughtProtectionOptions: Record<BackDraughtProtectionType, string> = {
+	damperOnFanBody: "Damper on the fan body",
+	flapOrCowlOnOutsideTerminal: "Flap or cowl on the outside terminal",
+	both: "Both of the above",
+	none: "None of the above",
 };
 
 export const canExportToGridDisplay = {
