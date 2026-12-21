@@ -64,6 +64,14 @@ function handleComplete() {
 
 	const { waterStorage, preheatedWaterStorage, pipework, hotWaterOutlets } = store.domesticHotWater;
 
+	if (dhwHeatSources.data.length === 0) {
+		addError({
+			id: "heatSourceRequiredError",
+			text: "You must add a heat source for domestic hot water.",
+			href: getUrl("heatSourcesCreate"),
+		});
+	}
+
 	const hasOtherHotWaterOutlet = hotWaterOutlets.data.some(
 		(outlet) => outlet.data.typeOfHotWaterOutlet === "otherHotWaterOutlet",
 	);

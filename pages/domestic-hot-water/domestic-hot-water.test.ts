@@ -1715,6 +1715,27 @@ describe("Domestic hot water", () => {
 			);
 		});
 
+		it("displays an error when no heat source is added", async () => {
+			store.$patch({
+				domesticHotWater: {
+					heatSources: {
+						data: [],
+					},
+					hotWaterOutlets: {
+						data: [otherHotWaterOutlet],
+						complete: true,
+					},
+				},
+			});
+
+			await renderSuspended(DomesticHotWater);
+			await user.click(screen.getByTestId("markAsCompleteButton"));
+
+			const errorSummary = await screen.findByTestId("domesticHotWaterErrorSummary");
+
+			expect(errorSummary.textContent).toContain("You must add a heat source for domestic hot water.");
+		});
+
 		it("displays all error messages if there are more than one", async () => {
 			const heatPump = {
 				data: {
