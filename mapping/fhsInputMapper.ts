@@ -1,8 +1,7 @@
 import merge from "deepmerge";
 import type { Simplify, SimplifyDeep } from "type-fest";
 import { defaultElectricityEnergySupplyName } from "~/mapping/common";
-import type { SchemaFhsInputSchema } from "~/schema/aliases";
-import type { SchemaEnergySupplyElectricity } from "~/schema/api-schema.types";
+import type { SchemaFhsInputSchema } from "~/schema/generated";
 import { mapCoolingData } from "./coolingMapper";
 import { mapDomesticHotWaterData } from "./domesticHotWaterMapper";
 import { mapDwellingDetailsData } from "./dwellingDetailsMapper";
@@ -32,7 +31,7 @@ export function mapFhsInputData(state: Resolved<EcaasState>): FhsInputSchema {
 		...coolingData,
 		EnergySupply: {
 			[defaultElectricityEnergySupplyName]: {
-				...fuelType![defaultElectricityEnergySupplyName] as SchemaEnergySupplyElectricity,
+				...fuelType![defaultElectricityEnergySupplyName],
 				...electricBatteries,
 				...diverter,
 			},

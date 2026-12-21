@@ -1,6 +1,6 @@
 import merge from "deepmerge";
 import { arrayIncludes } from "ts-extras";
-import type { BuildingElementGroundForSchema, BuildingElementPartyWallForSchema, SchemaBuildingElement, SchemaEdgeInsulation, SchemaLighting, SchemaThermalBridgingLinearFhs, SchemaThermalBridgingPoint, SchemaWindowPart, SchemaWindowShadingObject, SchemaWindowShadingType, SchemaZoneInput } from "~/schema/aliases";
+import type { SchemaBuildingElement, SchemaBuildingElementGround, SchemaBuildingElementPartyWall, SchemaEdgeInsulation, SchemaLighting, SchemaThermalBridgingLinear, SchemaThermalBridgingPoint, SchemaWindowPart, SchemaWindowShadingObject, SchemaWindowShadingType, SchemaZone } from "~/schema/aliases";
 import type { TypeOfShading } from "~/stores/ecaasStore.schema";
 import { asMetres, type Length } from "../utils/units/length";
 import { defaultZoneName } from "./common";
@@ -75,7 +75,7 @@ export function mapZoneParametersData(
 		volume: dwellingSpaceZoneParameters.volume,
 		livingroom_area: dwellingSpaceZoneParameters.livingZoneArea,
 		restofdwelling_area: dwellingSpaceZoneParameters.restOfDwellingArea,
-	} as Partial<SchemaZoneInput>;
+	} as Partial<SchemaZone>;
 
 	if (spaceHeatingSystemNames.length) {
 		zone.SpaceHeatSystem = singleOrArray(spaceHeatingSystemNames);
@@ -108,7 +108,7 @@ export function mapLightingData(state: ResolvedState): Pick<FhsInputSchema, "Zon
 		Zone: {
 			[defaultZoneName]: {
 				Lighting: lightingData,
-			} as Partial<SchemaZoneInput>,
+			} as Partial<SchemaZone>,
 		},
 	} as Pick<FhsInputSchema, "HeatingControlType" | "Zone">;
 }
@@ -146,10 +146,10 @@ export function mapFloorData(state: ResolvedState): Pick<FhsInputSchema, "Zone">
 		return insulation;
 	}
 
-	const groundFloorData: { [key: string]: BuildingElementGroundForSchema }[] = dwellingSpaceGroundFloor.map(x => {
+	const groundFloorData: { [key: string]: SchemaBuildingElementGround }[] = dwellingSpaceGroundFloor.map(x => {
 		const nameWithSuffix = suffixName(x.name, floorSuffix);
 
-		let groundFloor: BuildingElementGroundForSchema;
+		let groundFloor: SchemaBuildingElementGround;
 
 		const groundFloorThermalBridges = dwellingSpaceLinearThermalBridges.filter(b => b.typeOfThermalBridge === "E5" && b.associatedItemId === x.id);
 
@@ -207,8 +207,9 @@ export function mapFloorData(state: ResolvedState): Pick<FhsInputSchema, "Zone">
 					area_per_perimeter_vent: x.ventilationOpeningsArea / 1e6,
 					thermal_resist_insul: x.underfloorSpaceThermalResistance,
 					thermal_transm_walls: x.thermalTransmittanceOfWallsAboveGround,
-					smart_air_bricks: x.smartAirBricks ?? false,
-					vents_open_during_airtightness_test: x.smartAirBricks ? smartAirBricksOpen : undefined,
+					...(x.smartAirBricks
+						? { smart_air_bricks: true, vents_open_during_airtightness_test: smartAirBricksOpen ?? false }
+						: { smart_air_bricks: false }),
 				};
 				break;
 			}
@@ -397,7 +398,7 @@ export function mapFloorData(state: ResolvedState): Pick<FhsInputSchema, "Zone">
 					...floorOfHeatedBasementData,
 					...partyFloorData,
 				),
-			} as Partial<SchemaZoneInput>,
+			} as Partial<SchemaZone>,
 		},
 	} as Pick<FhsInputSchema, "Zone">;
 }
@@ -449,6 +450,7 @@ export function mapWallData(state: ResolvedState): Pick<FhsInputSchema, "Zone"> 
 
 	const partyWallData = dwellingSpacePartyWall?.map(x => {
 		const nameWithSuffix = suffixName(x.name, wallSuffix);
+		const cavityTypesRequiringLining = ["unfilled_unsealed", "unfilled_sealed", "filled_unsealed"] as const;
 
 		return {
 			[nameWithSuffix]: {
@@ -459,13 +461,13 @@ export function mapWallData(state: ResolvedState): Pick<FhsInputSchema, "Zone"> 
 				thermal_resistance_construction: x.thermalResistanceHalfWall,
 				areal_heat_capacity: x.arealHeatCapacity,
 				mass_distribution_class: fullMassDistributionClass(x.massDistributionClass),
-				...(arrayIncludes(["unfilled_unsealed", "unfilled_sealed", "filled_unsealed"], x.partyWallCavityType) ? {
+				...(arrayIncludes(cavityTypesRequiringLining, x.partyWallCavityType) ? {
 					party_wall_cavity_type: x.partyWallCavityType,
 					party_wall_lining_type: x.partyWallLiningType!,
 				} : {
 					party_wall_cavity_type: x.partyWallCavityType,
 				}),
-			} as const satisfies BuildingElementPartyWallForSchema,
+			} as const satisfies SchemaBuildingElementPartyWall,
 		};
 	}) || [];
 
@@ -485,7 +487,7 @@ export function mapWallData(state: ResolvedState): Pick<FhsInputSchema, "Zone"> 
 		};
 	}) || [];
 
-	const wallOfHeatedBasementData: { [key: string]: BuildingElementGroundForSchema }[] = dwellingSpaceWallOfHeatedBasement?.map(wall => {
+	const wallOfHeatedBasementData: { [key: string]: SchemaBuildingElementGround }[] = dwellingSpaceWallOfHeatedBasement?.map(wall => {
 		const nameWithSuffix = suffixName(wall.name, wallSuffix);
 		const floorOfHeatedBasement = state.dwellingFabric.dwellingSpaceFloors.dwellingSpaceFloorOfHeatedBasement?.find(floor => floor.id === wall.associatedBasementFloorId);
 		const { dwellingSpaceLinearThermalBridges } = state.dwellingFabric.dwellingSpaceThermalBridging;
@@ -527,7 +529,7 @@ export function mapWallData(state: ResolvedState): Pick<FhsInputSchema, "Zone"> 
 					...wallToUnheatedSpaceData,
 					...wallOfHeatedBasementData,
 				),
-			} as Partial<SchemaZoneInput>,
+			} as Partial<SchemaZone>,
 		},
 	} as Pick<FhsInputSchema, "Zone">;
 }
@@ -565,7 +567,7 @@ export function mapRoofData(state: ResolvedState): Pick<FhsInputSchema, "Zone"> 
 					{},
 					...roofData,
 				),
-			} as Partial<SchemaZoneInput>,
+			} as Partial<SchemaZone>,
 		},
 	} as Pick<FhsInputSchema, "Zone">;
 }
@@ -719,7 +721,7 @@ export function mapDoorData(state: ResolvedState): Pick<FhsInputSchema, "Zone"> 
 					...externalGlazedDoorData,
 					...externalUnglazedDoorData,
 				),
-			} as Partial<SchemaZoneInput>,
+			} as Partial<SchemaZone>,
 		},
 	} as Pick<FhsInputSchema, "Zone">;
 }
@@ -785,7 +787,7 @@ export function mapWindowData(state: ResolvedState): Pick<FhsInputSchema, "Zone"
 		Zone: {
 			[defaultZoneName]: {
 				BuildingElement: Object.assign({}, ...windowData),
-			} as Partial<SchemaZoneInput>,
+			} as Partial<SchemaZone>,
 		},
 	} as Pick<FhsInputSchema, "Zone">;
 }
@@ -801,7 +803,7 @@ export function mapThermalBridgingData(
 
 	const linearThermalBridgesData: Record<
 		string,
-		SchemaThermalBridgingLinearFhs
+		SchemaThermalBridgingLinear
 	>[] = dwellingSpaceLinearThermalBridges.map((x) => {
 		const nameWithSuffix = suffixName(x.name, bridgeSuffix);
 
@@ -833,7 +835,7 @@ export function mapThermalBridgingData(
 					...linearThermalBridgesData,
 					...pointThermalBridgesData,
 				),
-			} as Partial<SchemaZoneInput>,
+			} as Partial<SchemaZone>,
 		},
 	} as Pick<FhsInputSchema, "Zone">;
 }

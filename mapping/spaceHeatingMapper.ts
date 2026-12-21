@@ -1,23 +1,25 @@
 import { objectFromEntries } from "ts-extras";
-import type { SchemaBoilerWithProductReference, SchemaBufferTank, SchemaHeatSourceWetDetails, SchemaHeatSourceWetHeatPumpInput, SchemaHeatSourceWetHiuInput, SchemaSpaceHeatSystem } from "~/schema/aliases";
-import { asMetres } from "~/utils/units/length";
 import type {
+	SchemaBoilerWithProductReference, SchemaBufferTank,
 	SchemaEcoDesignControllerNoWeatherCompensator,
 	SchemaEcoDesignControllerWeatherCompensator,
 	SchemaElecStorageHeaterWithProductReference,
 	SchemaFancoilWithProductReference,
 	SchemaHeatBatteryWithProductReference,
+	SchemaHeatSourceWetDetails, SchemaHeatSourceWetHeatPump, SchemaHeatSourceWetHiuInput,
 	SchemaInstantElecHeater,
 	SchemaRadiatorWithProductReference,
+	SchemaSpaceHeatSystem,
 	SchemaUfhWithProductReference,
 	SchemaWarmAir,
 	SchemaWetDistribution,
-} from "../schema/api-schema.types";
+} from "~/schema/aliases";
+import { asMetres } from "~/utils/units/length";
 import type { HeatEmittingData, WetDistributionEmitterData } from "../stores/ecaasStore.schema";
 import { defaultElectricityEnergySupplyName, defaultZoneName } from "./common";
 import type { ResolvedState } from "./fhsInputMapper";
 
-export function mapHeatPumps(state: ResolvedState): Record<string, SchemaHeatSourceWetHeatPumpInput> {
+export function mapHeatPumps(state: ResolvedState): Record<string, SchemaHeatSourceWetHeatPump> {
 	const heatSources = state.spaceHeating.heatSource;
 
 	const heatPumps = heatSources.filter(
@@ -46,7 +48,7 @@ export function mapHeatPumps(state: ResolvedState): Record<string, SchemaHeatSou
 				};
 			}
 
-			const mappedHeatPump: SchemaHeatSourceWetHeatPumpInput = {
+			const mappedHeatPump: SchemaHeatSourceWetHeatPump = {
 				type: "HeatPump",
 				product_reference: heatPump.productReference,
 				EnergySupply: defaultElectricityEnergySupplyName,

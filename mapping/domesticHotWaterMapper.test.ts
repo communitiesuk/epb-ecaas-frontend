@@ -1,4 +1,4 @@
-import type { SchemaMixerShower } from "~/schema/api-schema.types";
+import type { SchemaMixerShower } from "~/schema/aliases";
 import type { BathData, DomesticHotWaterHeatSourceData, EcaasForm, HeatSourceData, PreheatedWaterStorageData, WaterStorageData, WwhrsData } from "~/stores/ecaasStore.schema";
 import { kilowatt } from "~/utils/units/power";
 import { celsius } from "~/utils/units/temperature";
@@ -506,36 +506,6 @@ describe("domestic hot water mapper", () => {
 						} as const satisfies Partial<FhsInputSchema>,
 					},
 					{
-						heatSource: combiBoiler, waterStorage: storageTank,
-						expected: {
-							HotWaterSource: {
-								"hw cylinder": {
-									type: "StorageTank",
-									ColdWaterSource: "mains water",
-									volume: storageTank.data.storageCylinderVolume.amount,
-									daily_losses: storageTank.data.dailyEnergyLoss,
-									HeatSource: {
-										[combiBoiler.data.name]: {
-											type: "HeatSourceWet",
-											name: combiBoiler.data.name,
-											heater_position: storageTank.data.heaterPosition,
-											thermostat_position: storageTank.data.thermostatPosition,
-											temp_flow_limit_upper: combiBoiler.data.maxFlowTemp.amount,
-										},
-									},
-								},
-							},
-							HeatSourceWet: {
-								[combiBoiler.data.name]: {
-									type: "Boiler",
-									is_heat_network: false,
-									product_reference: combiBoiler.data.productReference,
-									EnergySupply: "mains elec",
-								},
-							},
-						} as const satisfies Partial<FhsInputSchema>,
-					},
-					{
 						heatSource: heatInterfaceUnit, waterStorage: smartHotWaterTank,
 						expected: {
 							HotWaterSource: {
@@ -784,6 +754,56 @@ describe("domestic hot water mapper", () => {
 					expect(mapHotWaterSourcesData(resolveState(store.$state))).toEqual(expected);
 				},
 			);
+			// The boiler should always be before the hybrid heat pump in the mapping this is just a safety net.
+			it.each([false, true])("maps a packaged combi boiler without storage to its hybrid heat pump (boiler first: %s)", (boilerFirst) => {
+				const hybrid = {
+					data: {
+						...heatPump.data,
+						id: "hybrid",
+						name: "Hybrid heat pump",
+						typeOfHeatPump: "hybridHeatPump",
+						productReference: "693014",
+						packageProductIds: ["packaged-boiler"],
+					},
+					complete: true,
+				} as const satisfies EcaasForm<DomesticHotWaterHeatSourceData>;
+				const boiler = {
+					data: {
+						...combiBoiler.data,
+						id: "packaged-boiler",
+						productReference: "690201",
+						coldWaterSource: "headerTank",
+						packagedProductReference: "693014",
+					},
+					complete: true,
+				} as const satisfies EcaasForm<DomesticHotWaterHeatSourceData>;
+
+				store.$patch({
+					domesticHotWater: {
+						heatSources: { data: boilerFirst ? [boiler, hybrid] : [hybrid, boiler], complete: true },
+						waterStorage: { data: [], complete: true },
+					},
+				});
+
+				expect(mapHotWaterSourcesData(resolveState(store.$state))).toEqual({
+					HotWaterSource: {
+						"hw cylinder": {
+							type: "CombiBoiler",
+							product_reference: "690201",
+							ColdWaterSource: "header tank",
+							HeatSourceWet: "Hybrid heat pump",
+						},
+					},
+					HeatSourceWet: {
+						"Hybrid heat pump": {
+							type: "HeatPump",
+							product_reference: "693014",
+							EnergySupply: defaultElectricityEnergySupplyName,
+							is_heat_network: false,
+						},
+					},
+				});
+			});
 
 			// TODO: Remove building_level_distribution_losses from the expected result when Alpha 8 makes this field optional.
 			it("maps building level losses as 0 for a HIU in a house", async () => {
