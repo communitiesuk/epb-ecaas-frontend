@@ -81,6 +81,8 @@ const intermittentMevData: MechanicalVentilationData = {
 		unit: "litres per second",
 	},
 	midHeightOfAirFlowPath: 2,
+	backDraughtProtectionType: "damperOnFanBody",
+	airPathDiameter: 100,
 	associatedItemId: "none",
 	hasAssociatedItem: false,
 	pitch: 90,
@@ -401,6 +403,8 @@ describe("Infiltration and ventilation summary", () => {
 			"Type of mechanical ventilation": "Intermittent MEV",
 			"Specific fan power": `10 ${wattsPerLitrePerSecond.suffix}`,
 			"Design air flow rate": `12 ${litrePerSecond.suffix}`,
+			"Type of back draught protection": "Damper on the fan body",
+			"Diameter of air path": `100 ${millimetre.suffix}`,
 			"Mid-height of airflow path": `2 ${metre.suffix}`,
 			"Orientation of vent": `180 ${degrees.suffix}`,
 			"Pitch of vent": `90 ${degrees.suffix}`,
@@ -411,6 +415,31 @@ describe("Infiltration and ventilation summary", () => {
 			expect((lineResult).querySelector("dt")?.textContent).toBe(key);
 			expect((lineResult).querySelector("dd")?.textContent).toBe(value);
 		}
+	});
+
+	it("should not display diameter of air path for Intermittent MEV when back draught protection is none", async () => {
+		const { airPathDiameter: _, ...intermittentMevWithoutDiameter } = intermittentMevData;
+
+		store.$patch({
+			infiltrationAndVentilation: {
+				mechanicalVentilation: {
+					data: [
+						{
+							data: {
+								...intermittentMevWithoutDiameter,
+								backDraughtProtectionType: "none",
+							},
+						},
+					],
+				},
+			},
+		});
+
+		await renderSuspended(Summary);
+
+		const backDraughtLine = await screen.findByTestId("summary-mechanicalVentilation-type-of-back-draught-protection");
+		expect(backDraughtLine.querySelector("dd")?.textContent).toBe("None of the above");
+		expect(screen.queryByTestId("summary-mechanicalVentilation-diameter-of-air-path")).toBeNull();
 	});
 
 	it("should display associated item orientation and pitch for Intermittent MEV", async () => {

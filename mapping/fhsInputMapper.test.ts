@@ -1152,6 +1152,8 @@ describe("FHS input mapper", () => {
 						},
 						specificFanPower: 1.5,
 						midHeightOfAirFlowPath: 2,
+						backDraughtProtectionType: "damperOnFanBody" as const,
+						airPathDiameter: 100 as const,
 						associatedItemId: "none",
 						hasAssociatedItem: false,
 						pitch: 90,

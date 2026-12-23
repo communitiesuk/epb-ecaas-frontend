@@ -182,6 +182,181 @@ describe("mechanical ventilation form", () => {
 		expect(screen.queryByText("Select whether the centralised MV unit is located inside or outside the thermal envelope")).toBeNull();
 	});
 
+	test("back draught protection question is displayed when type of mechanical ventilation is Intermittent MEV", async () => {
+		await renderSuspended(MechanicalVentilationForm, {
+			route: {
+				params: { mechanical: "create" },
+			},
+		});
+
+		await user.click(
+			screen.getByTestId("typeOfMechanicalVentilationOptions_Intermittent_MEV"),
+		);
+
+		expect(screen.getByText("Type of back draught protection")).toBeDefined();
+		expect(screen.getByTestId("backDraughtProtectionType_damperOnFanBody")).toBeDefined();
+		expect(screen.getByTestId("backDraughtProtectionType_flapOrCowlOnOutsideTerminal")).toBeDefined();
+		expect(screen.getByTestId("backDraughtProtectionType_both")).toBeDefined();
+		expect(screen.getByTestId("backDraughtProtectionType_none")).toBeDefined();
+	});
+
+	test("back draught protection question is not displayed when type of mechanical ventilation is MVHR", async () => {
+		await renderSuspended(MechanicalVentilationForm, {
+			route: {
+				params: { mechanical: "create" },
+			},
+		});
+
+		await user.click(
+			screen.getByTestId("typeOfMechanicalVentilationOptions_MVHR"),
+		);
+
+		expect(screen.queryByText("Type of back draught protection")).toBeNull();
+	});
+
+	describe("diameter of air path", () => {
+		const renderIntermittentMev = async () => {
+			await renderSuspended(MechanicalVentilationForm, {
+				route: {
+					params: { mechanical: "create" },
+				},
+			});
+
+			await user.click(
+				screen.getByTestId("typeOfMechanicalVentilationOptions_Intermittent_MEV"),
+			);
+		};
+
+		test("is not displayed before back draught protection is selected", async () => {
+			await renderIntermittentMev();
+
+			expect(screen.queryByText("Diameter of air path")).toBeNull();
+		});
+
+		test.each([
+			"damperOnFanBody",
+			"flapOrCowlOnOutsideTerminal",
+			"both",
+		])("is displayed when back draught protection is %s", async (backDraughtProtectionType) => {
+			await renderIntermittentMev();
+			await user.click(screen.getByTestId(`backDraughtProtectionType_${backDraughtProtectionType}`));
+
+			expect(screen.getByText("Diameter of air path")).toBeDefined();
+			expect(screen.getByTestId("airPathDiameter_100")).toBeDefined();
+			expect(screen.getByTestId("airPathDiameter_150")).toBeDefined();
+		});
+
+		test("is not displayed when back draught protection is none", async () => {
+			await renderIntermittentMev();
+			await user.click(screen.getByTestId("backDraughtProtectionType_none"));
+
+			expect(screen.queryByText("Diameter of air path")).toBeNull();
+		});
+
+		test("displays help with this input guidance", async () => {
+			await renderIntermittentMev();
+			await user.click(screen.getByTestId("backDraughtProtectionType_damperOnFanBody"));
+
+			expect(screen.getByText("To measure the diameter, measure the outside diameter of the spigot where the duct connects to the fan.")).toBeDefined();
+			expect(screen.getByText("If the size is not 100 mm or 150 mm, pick the closest size.")).toBeDefined();
+		});
+
+		test("is displayed after mid-height of airflow path", async () => {
+			await renderIntermittentMev();
+			await user.click(screen.getByTestId("backDraughtProtectionType_damperOnFanBody"));
+
+			const midHeight = screen.getByTestId("midHeightOfAirFlowPath");
+			const diameter = screen.getByTestId("airPathDiameter");
+
+			expect(midHeight.compareDocumentPosition(diameter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		});
+
+		test("saves selected diameter to store as a number", async () => {
+			await renderIntermittentMev();
+			await user.type(screen.getByTestId("name"), "Bathroom fan");
+			await user.click(screen.getByTestId("backDraughtProtectionType_damperOnFanBody"));
+			await user.click(screen.getByTestId("airPathDiameter_150"));
+			await user.tab();
+
+			const { data } = store.infiltrationAndVentilation.mechanicalVentilation;
+			expect(data[0]?.data).toEqual(expect.objectContaining({
+				backDraughtProtectionType: "damperOnFanBody",
+				airPathDiameter: 150,
+			}));
+		});
+	});
+
+	describe("saving Intermittent MEV with back draught protection", () => {
+		const fillInIntermittentMevForm = async () => {
+			await renderSuspended(MechanicalVentilationForm, {
+				route: {
+					params: { mechanical: "create" },
+				},
+			});
+
+			await user.type(screen.getByTestId("name"), "Bathroom fan");
+			await user.click(screen.getByTestId("typeOfMechanicalVentilationOptions_Intermittent_MEV"));
+			await user.type(screen.getByTestId("specificFanPower"), "40");
+			await user.type(screen.getByTestId("airFlowRate"), "14");
+			await user.type(screen.getByTestId("orientation"), "90");
+			await user.type(screen.getByTestId("pitch"), "90");
+			await user.type(screen.getByTestId("midHeightOfAirFlowPath"), "2");
+		};
+
+		beforeEach(() => {
+			vi.mocked(uuidv4).mockReturnValue("5124f2fe-f15b-4a56-ba5a-1a7751ac506f" as unknown as Buffer);
+		});
+
+		test("saves back draught protection and diameter when marked as complete", async () => {
+			await fillInIntermittentMevForm();
+			await user.click(screen.getByTestId("backDraughtProtectionType_flapOrCowlOnOutsideTerminal"));
+			await user.click(screen.getByTestId("airPathDiameter_150"));
+			await user.click(screen.getByTestId("saveAndComplete"));
+
+			const { data } = store.infiltrationAndVentilation.mechanicalVentilation;
+			expect(data[0]?.complete).toBe(true);
+			expect(data[0]?.data).toEqual(expect.objectContaining({
+				backDraughtProtectionType: "flapOrCowlOnOutsideTerminal",
+				airPathDiameter: 150,
+			}));
+		});
+
+		test("does not save a diameter when back draught protection is none", async () => {
+			await fillInIntermittentMevForm();
+			await user.click(screen.getByTestId("backDraughtProtectionType_none"));
+			await user.click(screen.getByTestId("saveAndComplete"));
+
+			const { data } = store.infiltrationAndVentilation.mechanicalVentilation;
+			expect(data[0]?.complete).toBe(true);
+			expect(data[0]?.data).toEqual(expect.objectContaining({ backDraughtProtectionType: "none" }));
+			expect(data[0]?.data).not.toHaveProperty("airPathDiameter");
+		});
+
+		test("removes a previously selected diameter when back draught protection is changed to none", async () => {
+			await fillInIntermittentMevForm();
+			await user.click(screen.getByTestId("backDraughtProtectionType_damperOnFanBody"));
+			await user.click(screen.getByTestId("airPathDiameter_150"));
+			await user.click(screen.getByTestId("backDraughtProtectionType_none"));
+			await user.click(screen.getByTestId("saveAndComplete"));
+
+			const { data } = store.infiltrationAndVentilation.mechanicalVentilation;
+			expect(data[0]?.complete).toBe(true);
+			expect(data[0]?.data).not.toHaveProperty("airPathDiameter");
+		});
+
+		test("shows required errors for back draught protection and diameter", async () => {
+			await renderSuspended(MechanicalVentilationForm);
+
+			await user.click(screen.getByTestId("typeOfMechanicalVentilationOptions_Intermittent_MEV"));
+			await user.click(screen.getByTestId("saveAndComplete"));
+			expect(screen.getByTestId("backDraughtProtectionType_error")).toBeDefined();
+
+			await user.click(screen.getByTestId("backDraughtProtectionType_both"));
+			await user.click(screen.getByTestId("saveAndComplete"));
+			expect(screen.getByTestId("airPathDiameter_error")).toBeDefined();
+		});
+	});
+
 	test("data is saved to store state when form is valid and typeOfMechanicalVentilationOptions is Centralised MV", async () => {
 		vi.mocked(uuidv4).mockReturnValue("5124f2fe-f15b-4a56-ba5a-1a7751ac506p" as unknown as Buffer);
 

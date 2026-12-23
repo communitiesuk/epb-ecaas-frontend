@@ -2,7 +2,7 @@
 import { getTabItems, getUrl, type VentData } from "#imports";
 import type { SummarySection } from "~/common.types";
 import { useProductReferences } from "~/composables/productReferences";
-import { installationLocationOptions, installationTypeOptions } from "~/utils/display";
+import { backDraughtProtectionOptions, installationLocationOptions, installationTypeOptions } from "~/utils/display";
 
 const title = "Infiltration and ventilation summary";
 const store = useEcaasStore();
@@ -84,6 +84,10 @@ const mechanicalVentilationSummary: SummarySection = {
 			} : {}),
 			...(x.typeOfMechanicalVentilationOptions === "Intermittent MEV" ? {
 				"Specific fan power": dim(x.specificFanPower, "watts per litre per second"),
+				"Type of back draught protection": backDraughtProtectionOptions[x.backDraughtProtectionType] ?? emptyValueRendering,
+				...(x.backDraughtProtectionType !== "none" ? {
+					"Diameter of air path": dim(x.airPathDiameter, "millimetres"),
+				} : {}),
 			} : {}),
 			...(x.typeOfMechanicalVentilationOptions === "Decentralised continuous MEV" ? {
 				"Where is the vent installed?": installationTypeOptions[x.installationType],

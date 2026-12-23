@@ -75,6 +75,8 @@ describe("mechanical ventilation overview", () => {
 		},
 		specificFanPower: 50,
 		midHeightOfAirFlowPath: 10,
+		backDraughtProtectionType: "damperOnFanBody",
+		airPathDiameter: 100,
 		associatedItemId: "none",
 		hasAssociatedItem: false,
 		pitch: 90,

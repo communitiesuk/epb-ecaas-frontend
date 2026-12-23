@@ -801,10 +801,15 @@ const baseCentralisedMvData = baseMechanicalVentilationData
 		...mvhrFields,
 	});
 
+export const backDraughtProtectionTypes = ["damperOnFanBody", "flapOrCowlOnOutsideTerminal", "both", "none"] as const;
+export type BackDraughtProtectionType = typeof backDraughtProtectionTypes[number];
+
 const intermittentMevData = baseMechanicalVentilationData.extend({
 	typeOfMechanicalVentilationOptions: z.literal("Intermittent MEV"),
 	specificFanPower: z.number(),
 	midHeightOfAirFlowPath: z.number(),
+	backDraughtProtectionType: z.enum(backDraughtProtectionTypes),
+	airPathDiameter: z.union([z.literal(100), z.literal(150)]).optional(),
 });
 
 const baseCentralisedContinuousMevData = baseMechanicalVentilationData
@@ -851,7 +856,7 @@ const mechanicalVentilationMeasuredValuesFields = {
 	] satisfies Tuple,
 };
 
-const mechanicalVentilationDataZod = z.discriminatedUnion("typeOfMechanicalVentilationOptions", [
+export const mechanicalVentilationDataZod = z.discriminatedUnion("typeOfMechanicalVentilationOptions", [
 	nestedDiscriminatedUnion(
 		baseMvhrData,
 		mechanicalVentilationAssociatedItemFields,
