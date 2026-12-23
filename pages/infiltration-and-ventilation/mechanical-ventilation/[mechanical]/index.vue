@@ -400,19 +400,6 @@ const { handleInvalidSubmit, errorMessages } = useErrorSummary();
 					name="backDraughtProtectionType"
 					validation="required"
 				/>
-				<FormKit
-					v-if="'backDraughtProtectionType' in model && model.backDraughtProtectionType && model.backDraughtProtectionType !== 'none'"
-					id="airPathDiameter"
-					type="govRadios"
-					:options="airPathDiameterOptions"
-					value-type="number"
-					label="Diameter of air path"
-					help="This is the nominal size of the connection to the duct, usually stated in the product data"
-					name="airPathDiameter"
-					validation="required"
-				>
-					<FieldsAirPathDiameterGuidance />
-				</FormKit>
 			</template>
 			<template v-if="model?.typeOfMechanicalVentilationOptions === 'MVHR' || model?.typeOfMechanicalVentilationOptions === 'Centralised MV'">
 				<FormKit
@@ -556,6 +543,23 @@ const { handleInvalidSubmit, errorMessages } = useErrorSummary();
 					name="midHeightOfAirFlowPath"
 					validation="required | number"
 				/>
+				<FormKit
+					v-if="model?.typeOfMechanicalVentilationOptions === 'Intermittent MEV' && 'backDraughtProtectionType' in model && model.backDraughtProtectionType && model.backDraughtProtectionType !== 'none'"
+					id="airPathDiameter"
+					type="govRadios"
+					:options="airPathDiameterOptions"
+					value-type="number"
+					label="Diameter of air path"
+					help="This is the nominal size of the connection to the duct, usually stated in the product data"
+					name="airPathDiameter"
+					validation="required"
+				>
+					<GovDetails summary-text="Help with this input">
+						<p class="govuk-body">If the size information is not stated in the product data or on the fan itself, it may need to be measured.</p>
+						<p class="govuk-body">To measure the diameter, measure the outside diameter of the spigot where the duct connects to the fan.</p>
+						<p class="govuk-body">If the size is not 100 mm or 150 mm, pick the closest size.</p>
+					</GovDetails>
+				</FormKit>
 			</template>
 			<template
 				v-if="model?.typeOfMechanicalVentilationOptions === 'Centralised continuous MEV' 

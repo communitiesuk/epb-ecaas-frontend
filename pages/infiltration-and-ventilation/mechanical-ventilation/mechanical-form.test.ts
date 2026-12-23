@@ -261,6 +261,16 @@ describe("mechanical ventilation form", () => {
 			expect(screen.getByText("If the size is not 100 mm or 150 mm, pick the closest size.")).toBeDefined();
 		});
 
+		test("is displayed after mid-height of airflow path", async () => {
+			await renderIntermittentMev();
+			await user.click(screen.getByTestId("backDraughtProtectionType_damperOnFanBody"));
+
+			const midHeight = screen.getByTestId("midHeightOfAirFlowPath");
+			const diameter = screen.getByTestId("airPathDiameter");
+
+			expect(midHeight.compareDocumentPosition(diameter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		});
+
 		test("saves selected diameter to store as a number", async () => {
 			await renderIntermittentMev();
 			await user.type(screen.getByTestId("name"), "Bathroom fan");
